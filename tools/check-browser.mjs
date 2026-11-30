@@ -555,10 +555,11 @@ async function checkVisitorLinks(page, mobile) {
     'An open project or venue has a plain heading and a separate link to its own page');
   for (const project of selected) {
     const action = features.getByRole('link', { name: project.overviewLinkLabel, exact: true });
-    assert.equal(await action.getAttribute('href'), project.href);
+    const href = project.href.replace('@@ROOT@@', base);
+    assert.equal(await action.getAttribute('href'), href);
+    assert.equal(await features.locator('a[href="' + href + '"]').count(), 1);
   }
-  for (const project of selected) assert.equal(await features.locator('a[href="' + project.href + '"]').count(), 1);
-  const portfolios = selected.find(project => project.feature.portfolios).feature.portfolios;
+  const portfolios = selected.find(project => project.feature?.portfolios).feature.portfolios;
   assert.deepEqual(await features.locator('.home-project-portfolios h4 a').evaluateAll(links => links.map(link => link.href)), portfolios.map(item => item.href));
   const editions = page.locator('section[aria-labelledby="collection-editions"]');
   await editions.locator('.home-press-release video').waitFor();
@@ -1413,7 +1414,7 @@ async function checkHomeRoutes(page, mobile) {
     assert.ok(rows.length > 1 && Math.max(...rows) - Math.min(...rows) < 2, 'Desktop destinations must share one visible row');
   }
   if (mobile) {
-    const houses = page.locator('.home-tools > a');
+    const houses = page.locator('.home-tools > a[href$="#visit"]');
     await menu.focus();
     await menu.scrollIntoViewIfNeeded();
     const housesClosed = await houses.boundingBox();
@@ -1456,7 +1457,7 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await media.getByRole('heading', {name:'A–Index', exact:true}).count(), 0);
   const news = media.getByRole('article', {name:'A–News', exact:true});
   const newsLink = news.getByRole('link', {name:'Читать журнал A–News'});
-  assert.equal(await newsLink.getAttribute('href'), 'https://news.ahouseproject.com/');
+  assert.equal(await newsLink.evaluate(link => link.href), url + 'news/');
   await page.goto(url + '#a-news');
   const article = news.locator('.project-examples a').first();
   assert.ok(await article.isVisible(), 'The reading selection must open an individual editorial item');
@@ -1508,6 +1509,63 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await housesCurrent.count(), 1);
 }
 
+async function checkJournalAndSearch(page, mobile) {
+  const activate = link => mobile ? link.tap() : link.press('Enter');
+  const header = page.locator('#t-header');
+  await page.goto(url);
+  if (!mobile) {
+    const viewport = page.viewportSize();
+    const menu = header.getByRole('button', { name: 'Открыть меню' });
+    await page.setViewportSize({ ...viewport, width: 1024 });
+    await menu.waitFor();
+    await page.setViewportSize(viewport);
+    await menu.waitFor({ state: 'hidden' });
+  }
+  if (mobile) await header.getByRole('button', { name: 'Открыть меню' }).tap();
+  await activate(header.getByRole('link', { name: 'Журнал', exact: true }));
+  await page.waitForURL(url + 'news/');
+  await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
+  await activate(page.locator('.journal-lead').getByRole('link'));
+  await page.waitForURL(url + 'news/bilbao/');
+  await activate(page.getByRole('link', { name: 'фотоистории о пространстве выставки' }));
+  await page.waitForURL(url + 'news/ges-2/');
+  assert.equal(await page.locator('.journal-reader figure img').count(), 3);
+
+  await activate(header.getByRole('link', { name: 'Поиск', exact: true }));
+  await page.waitForURL(url + 'search/');
+  const input = page.getByRole('searchbox', { name: 'Поиск по A–House' });
+  const suggestions = page.getByRole('navigation', { name: 'Примеры запросов' });
+  const first = page.locator('.search-results h2 a').first();
+  const index = page.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
+  for (const [query, destination] of [
+    ['Найти бюро', 'https://aindexproject.com/services/architecture/'],
+    ['Представить своё бюро', 'https://aindexproject.com/submit-organisation/'],
+    ['Почитать об архитектуре', url + 'news/'],
+    ['Посмотреть ближайшие дискуссии', url + 'calendar/'],
+    ['Вступить в клуб', url + 'club/#programs']
+  ]) {
+    await activate(suggestions.getByRole('link', { name: query, exact: true }));
+    await page.waitForURL(current => current.searchParams.get('q') === query);
+    await first.waitFor();
+    assert.equal(await input.inputValue(), query);
+    assert.equal(await first.evaluate(link => link.href), destination);
+    assert.equal(await first.locator('.external-link-mark').count(), Number(new URL(destination).origin !== new URL(url).origin));
+    assert.equal(await index.isVisible(), false);
+  }
+  await input.fill('figura A');
+  await activate(page.getByRole('button', { name: 'Найти', exact: true }));
+  await page.waitForURL(current => current.searchParams.get('q') === 'figura A');
+  await index.waitFor();
+  assert.equal(await first.evaluate(link => link.href), 'https://aindexproject.com/organisations/figura-a/');
+  assert.equal(new URL(await index.getAttribute('href')).searchParams.get('s'), 'figura A');
+
+  await input.fill('Бильбао');
+  await input.press('Enter');
+  await page.waitForURL(current => current.searchParams.get('q') === 'Бильбао');
+  await first.waitFor();
+  assert.equal(await first.evaluate(link => link.href), url + 'news/bilbao/');
+}
+
 let browser;
 async function browserPage(options) {
   const page = await browser.newPage(options);
@@ -1520,6 +1578,7 @@ async function checkWebKit() {
   const nextTab = process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   const phone = await browserPage({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
   await checkPublicationEntry(phone, true);
+  await checkJournalAndSearch(phone, true);
   await checkHomeIllustratedEvent(phone);
   await checkMobileExhibition(phone);
   await phone.goto(url + '#visit');
@@ -1567,6 +1626,7 @@ async function checkChrome(launchOptions) {
     });
     await checkMembershipLayout(page);
     await checkSharedPageLayout(page);
+    await checkJournalAndSearch(page, mobile);
     await checkHomeRoutes(page, mobile);
     const link = page.getByRole('main').getByRole('heading', { name: /^Дом\s+A[–‑-]House$/i, level: 1 });
     const [gap] = await renderedWordGaps(link);

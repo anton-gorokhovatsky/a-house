@@ -132,7 +132,7 @@ if (header) {
   const presence = header.querySelector('.site-nav-presence');
   const trigger = presence?.querySelector('button');
   const submenu = presence?.querySelector('.site-submenu');
-  const compact = matchMedia('(max-width: 61.25em)');
+  const compact = matchMedia('(max-width: 76em)');
   const coveredRegions = [document.getElementById('site-content'), document.getElementById('t-footer')];
   const regionsToRestore = new Set();
 

@@ -18,6 +18,13 @@
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/calendar.css"]
   },
   {
+    "slug": "search",
+    "title": "Поиск — A–House",
+    "description": "Найти событие, статью, раздел A–House или бюро в A–Index.",
+    "icon": "media/favicon-2-8b77dfa15dce.ico",
+    "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/search.css"]
+  },
+  {
     "slug": "a_pass",
     "title": "A–PASS — A–House",
     "description": "",

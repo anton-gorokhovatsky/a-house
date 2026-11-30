@@ -18,6 +18,9 @@ import { venues } from '../src/data/institution-pages.mjs';
 import { renderRentalPage } from './rental.mjs';
 import { clubPrograms } from '../src/data/club-programs.mjs';
 import { compareEventStarts } from '../src/js/schedule-dates.js';
+import { journalRoutes } from '../src/data/journal.mjs';
+import { renderJournal } from './journal.mjs';
+import { renderSearchCatalogue } from './search-catalogue.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const file = (...parts) => path.join(projectRoot, ...parts);
@@ -186,7 +189,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const directions = JSON.parse(await source('data/projects.json'));
   const projectNavigation = renderProjectNavigation(directions);
   const projects = directions.flatMap(group => group.projects);
-  const aIndexEntries = projects.find(project => project.overview === 'directory').entryLinks;
+  const directoryProject = projects.find(project => project.overview === 'directory');
+  const aIndexEntries = directoryProject.entryLinks;
   const aIndexHomeLinks = renderAIndexEntryLinks(aIndexEntries, true);
   const aIndexDirectoryLinks = renderAIndexEntryLinks(aIndexEntries);
   const houseProjects = projects.filter(project => project.venue);
@@ -205,8 +209,9 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const pressInterviewPath = 'media/press/a-news-01-daria-belyakova.pdf';
   const [mediaKit, focusMediaKit, pressInterview] = await Promise.all([mediaKitPath, focusMediaKitPath, pressInterviewPath].map(name => stat(file(name))));
   const projectGroups = renderProjectDirectory(directions);
-  const pages = JSON.parse(await source('routes.json'));
+  const pages = [...JSON.parse(await source('routes.json')), ...journalRoutes];
   const routes = routesWithEvents(pages, events);
+  const searchCatalogue = renderSearchCatalogue(routes, directoryProject, base);
   const aBuild = pages.find(page => page.slug === 'press/a-build');
   const aBuildPeriodical = {
     name: 'Газета ' + aBuild.pressIssue.edition,
@@ -282,6 +287,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (page.slug === 'member' || page.slug === 'a-friend') return [...scripts, 'js/membership.js'];
     if (page.slug === 'press') return [...scripts, 'js/press.js'];
     if (page.slug === 'calendar') return [...scripts, 'js/calendar.js'];
+    if (page.slug === 'search') return [...scripts, 'js/search.js'];
     if (page.rental === 'overview') return [...scripts, 'js/rental.js'];
     if (page.event) return [...scripts, 'js/event.js'];
     return scripts;
@@ -295,6 +301,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   function pageStyles(page) {
     const {slug} = page;
     if (page.rental) return ['styles/source/grid-3.0.css', 'styles/chrome.css', 'styles/pages/home.css', 'styles/pages/rental.css'];
+    if (page.journal) return ['styles/source/grid-3.0.css', 'styles/chrome.css', 'styles/pages/home.css', 'styles/pages/reader.css', 'styles/pages/journal.css'];
     let style;
     if (isInstitutionPage(slug)) style = 'institution';
     else if (readerPage(page)) style = 'reader';
@@ -334,6 +341,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const programPage = page.slug === 'calendar' || Boolean(page.event);
     const template = page.event ? 'event' : page.slug;
     let pageContent = page.pressIssue ? ''
+      : page.journal ? renderJournal(page)
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
       : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug) : await source('pages/' + template + '.html'));
     if (readerPage(page)) pageContent = renderPublication(page, pageContent);
@@ -346,6 +354,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
         .replace('{{programCurrent}}', programPage ? ' aria-current="location"' : '')
         .replace('{{housesCurrent}}', housePages.has(page.slug) ? ' aria-current="location"' : '')
         .replace('{{pressCurrent}}', pressPages.has(page.slug) ? ' aria-current="' + (page.slug === 'press' ? 'page' : 'location') + '"' : '')
+        .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : '')
         .replace('{{clubCurrent}}', clubPages.has(page.slug) ? ' aria-current="location"' : '')
         .replace('{{friendCurrent}}', page.slug === 'a-friend' ? ' aria-current="page"' : '')
         .replace('{{partnershipCurrent}}', page.slug === 'partnership' ? ' aria-current="page"'
@@ -364,6 +373,9 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- A-HOUSE JOBS -->', () => jobs)
       .replace('<!-- A-INDEX HOME LINKS -->', () => aIndexHomeLinks)
       .replace('<!-- A-INDEX DIRECTORY LINKS -->', () => aIndexDirectoryLinks)
+      .replace('<!-- SEARCH CATALOGUE -->', () => searchCatalogue.data)
+      .replace('<!-- SEARCH SUGGESTIONS -->', () => searchCatalogue.suggestions)
+      .replace('<!-- SEARCH FALLBACK -->', () => searchCatalogue.fallback)
       .replace('<!-- PROJECT NAVIGATION -->', () => projectNavigation)
       .replace(/<!-- PROJECTS (\w+) -->/g, (_, group) => renderHomeProjects(projects, events, group))
       .replace('<!-- PRESS PRINT RELEASE -->', () => printReleases.map(release => release.press).join('\n'))
@@ -427,7 +439,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       SHARE:share, TITLE:escape(page.title), DESCRIPTION:escape(page.description), SLUG:escape(page.slug), THEME_SCRIPT:urls.get('js/theme.js'),
       REFERRER_POLICY:page.slug === 'member' && member ? 'strict-origin' : 'no-referrer',
       CONNECT_SOURCE:escape((page.slug === 'member' ? member : null)?.action.origin ?? "'none'"),
-      FORM_ACTION:escape((page.slug === 'a-friend' ? friend : page.slug === 'member' ? member : null)?.action.origin ?? "'none'"),
+      FORM_ACTION:escape(page.slug === 'search' ? "'self'" : (page.slug === 'a-friend' ? friend : page.slug === 'member' ? member : null)?.action.origin ?? "'none'"),
       STYLE:cssFor(page).map(name=>'<link rel="stylesheet" href="'+urls.get(name)+'">').join('\n'), SCRIPTS:pageScripts,
       FAVICON:page.icon?'<link rel="icon" href="'+base+escape(page.icon)+'">':'', BODY:contentBody
     };

@@ -4,6 +4,7 @@ import { formatSiteVersion, membershipSettings, projectRoot, readEventCatalog, s
 import { eventDestination, routesWithEvents } from './calendar.mjs';
 import { printArchiveFileNames } from './archive.mjs';
 import { typesetText } from './typography.mjs';
+import { journalRoutes } from '../src/data/journal.mjs';
 
 const dist = path.resolve(process.argv[2] ?? path.join(projectRoot, 'dist'));
 const base = siteBase(process.env.SITE_BASE);
@@ -67,7 +68,7 @@ const [pages, events] = await Promise.all([
   readFile(path.join(projectRoot, 'src/routes.json'), 'utf8').then(JSON.parse),
   readEventCatalog()
 ]);
-const routes = routesWithEvents(pages, events);
+const routes = routesWithEvents([...pages, ...journalRoutes], events);
 const membershipPages = new Map([
   ['index.html', { kind: 'friend', settings: membershipSettings('friend') }],
   ['member/index.html', { kind: 'member', settings: membershipSettings('member') }]
@@ -186,7 +187,10 @@ for (const file of htmlFiles) {
       const enabled = memberPage && id === memberPage.kind + '-form' && memberPage.settings;
       const method = tag[0].match(/\smethod="([^"]+)"/i)?.[1]?.toLowerCase();
       const action = tag[0].match(/\saction="([^"]*)"/i)?.[1]?.replaceAll('&amp;', '&');
-      if (enabled ? method !== 'post' || action !== enabled.action.href : method !== 'dialog' || action !== undefined) {
+      const searchForm = file === 'search/index.html' && id === 'site-search-form';
+      const expectedMethod = searchForm ? 'get' : enabled ? 'post' : 'dialog';
+      const expectedAction = searchForm ? base + 'search/' : enabled?.action?.href;
+      if (method !== expectedMethod || action !== expectedAction) {
         errors.push(file + ' has an unexpected form method or recipient');
       }
     }

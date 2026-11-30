@@ -498,11 +498,11 @@
   text-underline-offset: var(--link-underline-offset);
 }
 .home-page .home-editorial .home-action:focus-visible { outline-color: var(--ink); }
-@media (61.25em < width <= 74em) {
+@media (76em < width <= 80em) {
   .home-header-inner { column-gap: 1rem; }
   .home-page #t-header .site-navigation { --nav-gap: .65rem; }
 }
-@media(max-width:61.25em) {
+@media(max-width:76em) {
   .home-header-inner { display: block; min-height: 0; padding-block: .4rem; }
   .home-page #t-header .site-header-bar { min-height: 3.25rem; }
   .home-page #t-header[data-nav-ready] .home-tools { display: flex; align-items: center; gap: clamp(12px, 3.5vw, 24px); font-size: .94rem; }
@@ -520,6 +520,7 @@
   html:has(.home-masthead[data-nav-ready]) { scroll-padding-block-start: var(--site-header-height); }
   html:has(.home-masthead .site-menu-toggle[aria-expanded="true"]) { overflow: hidden; }
   .home-page #t-header .site-navigation :is(ul,.home-menu-extra,.menu-visit) { display: block; }
+  .home-page #t-header .site-navigation .home-menu-search { display: none; }
   .home-page #t-header .site-navigation a { font-size: 1rem; overflow-wrap: anywhere; }
   .home-page #t-header .menu-sections a {
     display: block; width: fit-content; min-height: 44px; padding-block: max(.16em, calc((44px - 1.18em) / 2));

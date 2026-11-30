@@ -94,11 +94,7 @@
           {"title": "Как ярмарка |catalog| выбирает галереи", "date": "2026-11-17", "source": "Интервью", "text": "Соосновательница ярмарки Алина Крюкова рассказывает, почему от приглашений перешли к открытому конкурсу.", "href": "https://news.ahouseproject.com/alina-kryukova-o-budushhem-yarmarki-catalog/"}
         ],
         "description": "Онлайн-журнал об архитектуре, дизайне и культуре. Редакция показывает здания и интерьеры, беседует с авторами проектов и публикует репортажи с ярмарок.",
-        "href": "https://news.ahouseproject.com/",
-        "feature": {
-          "story": { "title": "«Мемфис» на Ибице", "href": "https://news.ahouseproject.com/memfis-na-ibicze-otkrytie-seth-mannis/", "text": "Тоби Голи и Memphis Milano собрали в кафе предметы группы «Мемфис». Среди них — стеллажи Этторе Соттсасса и табурет First Микеле де Лукки." },
-          "photo": { "src": "media/home/a-news-ibiza-640-1e4170bc3dc0.webp", "width": 640, "height": 422, "large": "media/home/a-news-ibiza-1200-146d877d0d56.webp", "largeWidth": 1200, "alt": "Синие стулья и полосатые столики в кафе на Ибице", "caption": "Кафе Seth & Manni’s. Фото Nacho Dorado." }
-        }
+        "href": "@@ROOT@@news/"
       },
       {
         "name": "A–Press",
@@ -224,7 +220,7 @@
         "indexDescription": "Особняк в Большом Афанасьевском",
         "venue": "house",
         "works": [
-          {"title": "Как устроен Дом в Большом Афанасьевском", "text": "На первом этаже за чашкой кофе можно рассмотреть предметы дизайнеров, а в Малом кабинете — архитектурные макеты.", "href": "https://news.ahouseproject.com/novyj-dom-a-house-v-bolshom-afanasevskom-pereulke/"}
+          {"title": "Как устроен Дом в Большом Афанасьевском", "text": "На первом этаже за чашкой кофе можно рассмотреть предметы дизайнеров, а в Малом кабинете — архитектурные макеты.", "href": "@@ROOT@@news/dom-a-house/"}
         ],
         "description": "Особняк в Большом Афанасьевском переулке, где проходят выставки и клубные встречи. В Доме работают резиденты и кафе A–House × FINCH.",
         "href": "@@ROOT@@residents/"

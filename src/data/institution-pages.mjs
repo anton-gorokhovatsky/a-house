@@ -2,7 +2,7 @@ import { ambassadors, patrons } from './institution-people.mjs';
 
 const link = (label, href) => ({ label, href });
 const photo = (file, width, height, alt, caption) => ({ file, width, height, alt, caption });
-const houseStory = 'https://news.ahouseproject.com/novyj-dom-a-house-v-bolshom-afanasevskom-pereulke/';
+const houseStory = '@@ROOT@@news/dom-a-house/';
 const museumProgram = 'https://mmoma.ru/learn/lectures/special_courses/mmoma_x_a-house/description';
 const partners = 'mailto:partners@ahouseproject.com';
 
@@ -98,7 +98,7 @@ export const institutionPages = {
         paragraphs: ['Штаб-квартира A–House занимает бывший доходный дом 1895 года. В Салоне на втором этаже проходят выставки, лекции и клубные ужины. Рядом находится Малый кабинет с архитектурными макетами.',
           'На третьем этаже — Гостиная с библиотекой и Большой кабинет. В мансарде устроен пиано-бар T–Private.'],
         photos: [photo('01_View150000-f2b1799ea399.png', 1789, 1047, 'Светлый зал с длинными рядами столов и стульев')],
-        links: [link('История здания и фотографии интерьеров', houseStory)]
+        links: [link('Как устроен Дом в Большом Афанасьевском', houseStory)]
       },
       {
         id: 'cafe', title: 'A–House Café × Finch',

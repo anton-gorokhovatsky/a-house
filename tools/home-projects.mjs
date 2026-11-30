@@ -1,4 +1,5 @@
 import { eventDate, eventDestination } from './calendar.mjs';
+import { journalStories } from '../src/data/journal.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const link = (href, title, className = '') => `<a${className ? ' class="' + className + '"' : ''} href="${escape(href)}">${escape(title)}</a>`;
@@ -109,6 +110,15 @@ export function renderHomeProjects(projects, events, group) {
     }).join('\n');
   }
   return entries.map(project => {
+    if (group === 'news') {
+      const [cover] = journalStories;
+      const { image } = cover;
+      return projectFeature({ ...project, feature: {
+        story: { title: cover.title, href: '@@ROOT@@news/' + cover.slug + '/', text: cover.lead },
+        photo: { src: image.small, width: image.smallWidth, height: image.height * image.smallWidth / image.width,
+          large: image.file, largeWidth: image.width, alt: image.alt, caption: image.credit }
+      } });
+    }
     if (project.feature) return projectFeature(project);
     if (group === 'community') {
       return `<article class="home-community-project"${project.bookmark ? ' id="' + escape(project.bookmark) + '"' : ''}><h3${project.legacyBookmark ? ' id="' + escape(project.legacyBookmark) + '"' : ''}>${escape(project.name)}</h3>

@@ -1,0 +1,37 @@
+.journal-page {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+  padding: var(--page-entry) var(--edge) var(--chapter);
+}
+.journal-page .journal-masthead { margin-block-end: var(--group); }
+.journal-masthead h1 {
+  margin: 0;
+  font: 400 var(--lead-size)/1.05 var(--display);
+}
+.journal-page .journal-masthead p { margin-block-start: .55rem; font-size: var(--type-lead); }
+.journal-page .journal-masthead nav { margin-block-start: .5rem; row-gap: 0; }
+.journal-page .journal-masthead a { min-block-size: 44px; align-content: center; }
+.journal-lead, .journal-stories { display: grid; gap: var(--story-gap) var(--group); }
+.journal-lead { align-items: start; }
+.journal-page .journal-lead h2, .journal-page .journal-card h3 { margin-block: .22em 0; font-family: var(--display); }
+.journal-page :is(.journal-lead h2, .journal-card h3) a, .journal-related a {
+  text-decoration: underline;
+  text-decoration-thickness: var(--link-press-thickness, 1px);
+  text-decoration-color: var(--link-underline-color);
+  text-underline-offset: var(--link-underline-offset);
+}
+.journal-page .journal-summary, .journal-reader .journal-summary { margin-block-start: .65em; max-inline-size: 55ch; }
+.journal-page img, .journal-reader .journal-photo img { display: block; inline-size: 100%; block-size: auto; }
+.journal-photo figcaption { margin-block-start: .34rem; }
+.journal-page #architecture { margin-block-start: var(--chapter); }
+.journal-page #architecture > h2 { margin-block-end: var(--story-gap); }
+.journal-card { display: grid; gap: .7rem; align-content: start; min-inline-size: 0; }
+.journal-card img { aspect-ratio: 3 / 2; object-fit: cover; }
+.journal-reader .journal-photo { margin-block-end: var(--story-gap); }
+.journal-reader .journal-related { margin-block-start: var(--group); }
+.journal-related a { display: inline-block; min-block-size: 44px; align-content: center; }
+@media (min-width: 48.001em) {
+  .journal-masthead { display: flex; align-items: end; justify-content: space-between; gap: var(--group); }
+  .journal-lead { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .journal-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
