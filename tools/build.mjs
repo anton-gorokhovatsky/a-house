@@ -10,7 +10,7 @@ import { markExternalLinks } from './external-links.mjs';
 import { loadImageDelivery } from './images.mjs';
 import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, routesWithEvents } from './calendar.mjs';
 import { renderProgram, renderVenueProgram } from './program.mjs';
-import { renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
+import { renderAIndexEntryLinks, renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
@@ -186,6 +186,9 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const directions = JSON.parse(await source('data/projects.json'));
   const projectNavigation = renderProjectNavigation(directions);
   const projects = directions.flatMap(group => group.projects);
+  const aIndexEntries = projects.find(project => project.overview === 'directory').entryLinks;
+  const aIndexHomeLinks = renderAIndexEntryLinks(aIndexEntries, true);
+  const aIndexDirectoryLinks = renderAIndexEntryLinks(aIndexEntries);
   const houseProjects = projects.filter(project => project.venue);
   const printEditions = JSON.parse(await source('data/print-editions.json'));
   const printReleases = printEditions.filter(series => series.printRelease)
@@ -359,6 +362,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace(/<!-- VENUE PROGRAM (\w+) -->/g, (_, key) => renderVenueProgram(home ? homeEvents : scheduledEvents, venues[key].name, base))
       .replace(/<!-- HOUSE WORK (\w+) -->/g, (_, key) => renderProjectWorks(houseProjects.find(project => project.venue === key)))
       .replace('<!-- A-HOUSE JOBS -->', () => jobs)
+      .replace('<!-- A-INDEX HOME LINKS -->', () => aIndexHomeLinks)
+      .replace('<!-- A-INDEX DIRECTORY LINKS -->', () => aIndexDirectoryLinks)
       .replace('<!-- PROJECT NAVIGATION -->', () => projectNavigation)
       .replace(/<!-- PROJECTS (\w+) -->/g, (_, group) => renderHomeProjects(projects, events, group))
       .replace('<!-- PRESS PRINT RELEASE -->', () => printReleases.map(release => release.press).join('\n'))

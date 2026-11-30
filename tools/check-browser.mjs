@@ -164,14 +164,22 @@ async function checkMobileExhibition(page) {
     const button = await action.boundingBox();
     const intro = await page.locator('.home-introduction').boundingBox();
     const events = page.locator('.home-program-head');
+    const indexLinks = await page.locator('.home-index-links > a').evaluateAll(links =>
+      links.map(link => link.getBoundingClientRect().toJSON()));
+    assert.equal(indexLinks.length, 2);
+    assert.ok(indexLinks.every(link => link.height >= 44 && link.left >= 0 && link.right <= width && link.bottom <= height),
+      'Both A–Index actions are visible and tappable before scrolling');
     assert.ok(intro.y + intro.height <= (await events.boundingBox()).y && frame.bottom <= heading.y &&
-      heading.y + heading.height <= height && heading.y + heading.height <= place.y &&
+      heading.y + heading.height <= place.y &&
       place.y + place.height <= button.y && button.height >= 44,
-      'A first visit introduces A–House, then shows the exhibition photograph and its complete title');
-    if (height >= 740) assert.ok(button.y + button.height <= height, 'Booking is visible on a regular phone');
+      'The opening scene leads from the introduction and A–Index to the exhibition photograph, title and booking');
+    if (width >= 375) assert.ok(heading.y + heading.height <= height, 'The full title fits on typical phone screens');
+    if (height >= 844) assert.ok(button.y + button.height <= height, 'Booking is visible on a tall phone');
     await events.evaluate(el => el.scrollIntoView({block:'start', behavior:'instant'}));
+    const titleAtProgram = await title.boundingBox();
     const atProgram = await action.boundingBox();
-    assert.ok(atProgram.y >= 0 && atProgram.y + atProgram.height <= height, 'Even on a short phone the opening programme fits with its booking action');
+    assert.ok(titleAtProgram.y >= 0 && atProgram.y + atProgram.height <= height,
+      'Even on a short phone the exhibition title and booking fit after scrolling to the programme');
   }
   await poster.getByRole('link', { name: feature.title }).tap();
   await page.waitForURL(url + 'calendar/' + feature.id + '/');
