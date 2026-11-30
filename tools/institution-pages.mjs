@@ -17,10 +17,9 @@ function figure(photo, first = false) {
 }
 
 function partnershipFormat(format) {
-  const headingTarget = format.id ? ` id="${escape(format.id)}" tabindex="-1"` : '';
   return `<article class="institution-format${format.photo ? ' institution-format-photo editorial-pair' : ''}">
     <div>
-      <h3 class="editorial-pair-title"${headingTarget}>${escape(format.title)}</h3>
+      <h3 class="editorial-pair-title" id="${escape(format.id)}" tabindex="-1">${escape(format.title)}</h3>
       <p>${escape(format.text)}</p>
       ${links(format.links)}
     </div>
@@ -46,6 +45,14 @@ function sectionContent(section) {
   return paragraphs + program + items + formats + people + links(section.links) + photos + video;
 }
 
+function sectionHeading(section) {
+  const id = escape(section.id) + '-title';
+  const heading = `<h2 id="${id}">${escape(section.title)}</h2>`;
+  if (!section.formats?.length) return heading;
+  const bookmarks = links(section.formats.map(format => ({ label: format.title, href: '#' + format.id })));
+  return `<div class="institution-formats-index">${heading}<nav aria-labelledby="${id}">${bookmarks}</nav></div>`;
+}
+
 export function isInstitutionPage(slug) {
   return Object.hasOwn(institutionPages, slug);
 }
@@ -58,7 +65,7 @@ export function renderInstitutionPage(slug) {
     .replace('Сотрудничество', 'Сотруд&shy;ничество');
   const sections = page.sections.map(section => `
     <section class="institution-section${section.people ? ' institution-section-people' : ''}${section.formats ? ' institution-section-formats' : ''}" id="${escape(section.id)}" aria-labelledby="${escape(section.id)}-title">
-      <h2 id="${escape(section.id)}-title">${escape(section.title)}</h2>
+      ${sectionHeading(section)}
       <div class="institution-copy">${sectionContent(section)}</div>
     </section>`).join('\n');
   return `<div id="allrecords" class="t-records home-page">

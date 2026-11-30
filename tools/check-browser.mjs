@@ -1121,7 +1121,12 @@ async function checkPublicationReading(page, mobile) {
 }
 
 async function checkRentalRequest(page) {
-  await page.goto(url + 'partnership/#rent');
+  await page.goto(url + 'partnership/');
+  const formats = page.getByRole('navigation', { name: 'Форматы партнёрства' });
+  assert.equal(await formats.getByRole('link').count(), 5);
+  const rental = formats.getByRole('link', { name: 'Аренда пространств' });
+  await rental.tap();
+  await page.waitForURL(url + 'partnership/#rent');
   await page.locator('.institution-format:has(#rent) a').click();
   await page.locator('a.rental-house-link[href$="/rent/entrepreneur/"]').click();
   await page.locator('#stroganovs a[href*="?space="]').click();
@@ -1129,8 +1134,13 @@ async function checkRentalRequest(page) {
   await form.waitFor();
   const space = form.locator('[name="space"]');
   assert.equal(await space.inputValue(), 'entrepreneur/stroganovs');
+  const date = form.getByLabel('Желаемая дата');
+  assert.equal(await date.getAttribute('placeholder'), 'дд.мм.гггг');
   await form.getByRole('button', {name: 'Следующий месяц'}).click();
-  await form.locator('[data-day]').first().click();
+  const day = form.locator('[data-day]:enabled').first();
+  const [year, month, number] = (await day.getAttribute('data-day')).split('-');
+  await day.tap();
+  assert.equal(await date.inputValue(), [number, month, year].join('.'));
   await form.locator('[name="start"]').fill('14:00');
   await form.locator('[name="end"]').fill('16:00');
   await form.locator('[name="format"]').fill('Лекция');
@@ -1142,8 +1152,14 @@ async function checkRentalRequest(page) {
   const draft = page.locator('[data-rental-draft]');
   assert.ok(!await draft.isVisible());
   await guests.fill('8');
+  await date.fill('31.02.2028');
+  await form.locator('[data-prepare]').click();
+  assert.equal(await date.getAttribute('aria-invalid'), 'true');
+  assert.ok(!await draft.isVisible());
+  await date.fill(number + month + year);
   await form.locator('[data-prepare]').click();
   await draft.waitFor();
+  assert.equal(await date.inputValue(), [number, month, year].join('.'));
   const mail = new URL(await draft.locator('a').getAttribute('href'));
   assert.equal(mail.protocol, 'mailto:');
   assert.equal(mail.pathname, 'event@dom-pred.ru');

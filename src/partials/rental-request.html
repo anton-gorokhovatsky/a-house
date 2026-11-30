@@ -6,7 +6,9 @@
   <form id="rental-form" method="dialog" hidden>
     <div class="rental-date-column">
       <label class="rental-field">Зал
-        <select name="space" required aria-describedby="rental-space-note"><option value="">Выберите зал</option>{{rentalOptions}}</select>
+        <span class="form-select">
+          <select name="space" required aria-describedby="rental-space-note"><option value="">Выберите зал</option>{{rentalOptions}}</select>
+        </span>
       </label>
       <p id="rental-space-note" aria-live="polite"></p>
       <div class="rental-calendar" data-rental-calendar hidden role="group" aria-label="Предварительный календарь">
@@ -18,7 +20,10 @@
         <div class="rental-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
         <div class="rental-days" data-month-days></div>
       </div>
-      <label class="rental-field">Желаемая дата<input type="date" name="date" required></label>
+      <label class="rental-field">Желаемая дата
+        <input type="text" name="date" inputmode="numeric" placeholder="дд.мм.гггг" aria-describedby="rental-date-format" required>
+      </label>
+      <span id="rental-date-format" class="screen-reader-only">День, месяц, год. Можно ввести восемь цифр подряд.</span>
     </div>
     <div class="rental-fields">
       <fieldset class="rental-times"><legend>Время в Москве</legend>

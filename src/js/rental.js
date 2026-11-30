@@ -14,19 +14,28 @@ const fields = [space, date, start, end, guests, format];
 const monthName = new Intl.DateTimeFormat('ru-RU', { month: 'long', timeZone: 'UTC' });
 const longDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'full', timeZone: 'UTC' });
 const moscowClock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Moscow' });
-const initialMin = date.min;
-const lastDate = date.max || '9999-12-31';
+const lastDate = '9999-12-31';
 const dayDate = iso => new Date(iso + 'T12:00:00Z');
+const dateLabel = iso => iso.split('-').reverse().join('.');
 let cursor;
 let renderedToday;
 
-function firstDate(today) {
-  return initialMin > today ? initialMin : today;
+function parseDate(value) {
+  const text = value.trim();
+  let iso = text;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const parts = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(text)
+      ?? /^(\d{2})(\d{2})(\d{4})$/.exec(text);
+    if (!parts) return '';
+    const [, day, month, year] = parts;
+    iso = year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
+  }
+  const day = dayDate(iso);
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === iso ? iso : '';
 }
 
 function withinBounds(day, today) {
-  const first = firstDate(today);
-  if (day < dayDate(first)) return first;
+  if (day < dayDate(today)) return today;
   if (day > dayDate(lastDate)) return lastDate;
   return day.toISOString().slice(0, 10);
 }
@@ -42,8 +51,7 @@ function changeMonth(iso, offset) {
 
 function showMonth(target, focusDay = false) {
   const today = moscowDay();
-  const first = firstDate(today);
-  date.min = first;
+  const selected = parseDate(date.value);
   renderedToday = today;
   cursor = withinBounds(target, today);
   const prefix = cursor.slice(0, 7);
@@ -53,7 +61,7 @@ function showMonth(target, focusDay = false) {
   const label = monthName.format(firstOfMonth);
   const heading = label[0].toLocaleUpperCase('ru') + label.slice(1) + ' ' + firstOfMonth.getUTCFullYear();
   if (month.textContent !== heading) month.textContent = heading;
-  prev.disabled = prefix <= first.slice(0, 7);
+  prev.disabled = prefix <= today.slice(0, 7);
   next.disabled = prefix >= lastDate.slice(0, 7);
 
   const cells = document.createDocumentFragment();
@@ -69,10 +77,10 @@ function showMonth(target, focusDay = false) {
     button.type = 'button';
     button.dataset.day = iso;
     button.textContent = String(number);
-    button.disabled = iso < first || iso > lastDate;
+    button.disabled = iso < today || iso > lastDate;
     button.tabIndex = iso === cursor ? 0 : -1;
     button.setAttribute('aria-label', longDate.format(dayDate(iso)));
-    button.setAttribute('aria-pressed', String(!button.disabled && iso === date.value));
+    button.setAttribute('aria-pressed', String(!button.disabled && iso === selected));
     if (iso === today) button.setAttribute('aria-current', 'date');
     cells.append(button);
   }
@@ -91,9 +99,9 @@ for (const [button, offset] of [[prev, -1], [next, 1]]) {
 days.addEventListener('click', event => {
   const iso = event.target.closest('button')?.dataset.day;
   if (!iso) return;
-  if (iso < firstDate(moscowDay())) { showMonth(dayDate(iso), true); return; }
-  date.value = iso;
-  date.dispatchEvent(new Event('change', { bubbles: true }));
+  if (iso < moscowDay()) { showMonth(dayDate(iso), true); return; }
+  date.value = dateLabel(iso);
+  date.dispatchEvent(new Event('input', { bubbles: true }));
   days.querySelector('[tabindex="0"]').focus({ preventScroll: true });
 });
 
@@ -112,7 +120,7 @@ days.addEventListener('keydown', event => {
 
 function updateConstraints(now = new Date()) {
   const today = moscowDay(now);
-  date.min = firstDate(today);
+  const selected = parseDate(date.value);
   const option = space.selectedOptions[0];
   const limit = Number(option?.dataset.capacity);
   const note = [limit > 0 ? 'До ' + limit + ' гостей.' : '', option?.dataset.eligibility].filter(Boolean).join(' ');
@@ -122,11 +130,11 @@ function updateConstraints(now = new Date()) {
 
   space.setCustomValidity(option?.value && option.parentElement.dataset.email ? '' : 'Выберите помещение.');
   let dateProblem = '';
-  if (!date.value) dateProblem = 'Введите дату встречи.';
-  else if (date.value < date.min) dateProblem = 'Выберите сегодняшнюю или будущую дату.';
-  else if (date.value.length !== 10 || date.value > lastDate) dateProblem = 'Проверьте дату встречи.';
+  if (!date.value.trim()) dateProblem = 'Введите дату встречи.';
+  else if (!selected) dateProblem = 'Укажите существующую дату в формате дд.мм.гггг.';
+  else if (selected < today) dateProblem = 'Выберите сегодняшнюю или будущую дату.';
   date.setCustomValidity(dateProblem);
-  const startPassed = date.value === today && start.value <= moscowClock.format(now);
+  const startPassed = selected === today && start.value <= moscowClock.format(now);
   start.setCustomValidity(!start.value ? 'Укажите время начала.' : startPassed ? 'Выберите время начала позже текущего времени в Москве.' : '');
   end.setCustomValidity(!end.value ? 'Укажите время окончания.' :
     start.value && end.value <= start.value ? 'Время окончания должно быть позже начала.' : '');
@@ -135,15 +143,16 @@ function updateConstraints(now = new Date()) {
   else if (limit > 0 && guests.valueAsNumber > limit) guestProblem = 'Уменьшите число гостей или выберите другое помещение. Вместимость — ' + limit + '.';
   guests.setCustomValidity(guestProblem);
   format.setCustomValidity(format.value.trim() ? '' : 'Напишите, в каком формате пройдёт встреча.');
+  return selected;
 }
 
 function validate() {
-  updateConstraints();
+  const selected = updateConstraints();
   for (const field of fields) {
     if (field.validity.valid) field.removeAttribute('aria-invalid');
     else field.setAttribute('aria-invalid', 'true');
   }
-  return form.reportValidity();
+  return form.reportValidity() ? selected : '';
 }
 
 function hideDraft() {
@@ -153,11 +162,15 @@ function hideDraft() {
 
 function edited(event) {
   hideDraft();
-  updateConstraints();
+  const selected = updateConstraints();
   for (const field of fields) if (field.validity.valid) field.removeAttribute('aria-invalid');
-  if (event.target === date && date.value.length === 10) showMonth(dayDate(date.value));
-  else if (event.target === date || renderedToday !== moscowDay()) showMonth(dayDate(cursor));
+  if (event.target === date && event.type === 'input') showMonth(dayDate(selected || cursor));
+  else if (renderedToday !== moscowDay()) showMonth(dayDate(cursor));
 }
+date.addEventListener('change', () => {
+  const selected = parseDate(date.value);
+  if (selected) date.value = dateLabel(selected);
+});
 form.addEventListener('input', edited);
 form.addEventListener('change', edited);
 
@@ -169,8 +182,7 @@ function refreshDay() {
   }
 }
 window.addEventListener('pageshow', () => {
-  const restored = date.value.length === 10 ? date.value : cursor;
-  showMonth(dayDate(restored));
+  showMonth(dayDate(parseDate(date.value) || cursor));
   updateConstraints();
 });
 window.addEventListener('focus', refreshDay);
@@ -181,10 +193,12 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   hideDraft();
   refreshDay();
-  if (!validate()) return;
+  const selected = validate();
+  if (!selected) return;
+  date.value = dateLabel(selected);
   const option = space.selectedOptions[0];
   const house = option.parentElement;
-  const when = longDate.format(dayDate(date.value));
+  const when = longDate.format(dayDate(selected));
   const subject = 'Запрос на аренду — ' + option.label + ', ' + when;
   const body = [
     'Здравствуйте!', '', 'Хочу уточнить условия аренды.',
@@ -206,7 +220,7 @@ mail.addEventListener('click', event => {
 
 const requested = new URLSearchParams(location.search).get('space');
 if (requested && !space.value) space.value = [...space.options].find(option => option.value === requested)?.value || '';
-showMonth(dayDate(date.value.length === 10 ? date.value : moscowDay()));
+showMonth(dayDate(parseDate(date.value) || moscowDay()));
 updateConstraints();
 form.noValidate = true;
 calendar.hidden = false;

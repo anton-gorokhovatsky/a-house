@@ -190,6 +190,7 @@ export const institutionPages = {
             links: [link('История Дома предпринимателя', 'https://news.ahouseproject.com/dom-predprinimatelya-intervyu-dari-belyakovoi-i-andreya-zavadskih/'), link('Как работает A–Presence', '@@ROOT@@presence/')]
           },
           {
+            id: 'residency',
             title: 'Резидентство в Доме',
             text: 'Клубы и компании могут проводить встречи и презентации в Доме A–House в Большом Афанасьевском переулке.',
             links: [link('Условия резидентства', '@@ROOT@@residents/#residency')]
