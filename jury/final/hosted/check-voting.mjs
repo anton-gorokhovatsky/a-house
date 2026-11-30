@@ -851,7 +851,11 @@ try {
       const steps = page.locator('.intro .step');
       assert.match(await steps.nth(0).innerText(), /^01/);
       assert.equal(await steps.nth(0).locator('[data-regulations]').count(), 1);
-      assert.match((await steps.nth(1).locator(':scope > p').allTextContents()).join(' ').replace(/\s+/g, ' '), /^У вас есть доступ.+До 9 декабря.+14 декабря/);
+      const briefCopy = steps.nth(1).locator('.brief-copy');
+      assert.match((await briefCopy.locator('p').allTextContents()).join(' ').replace(/\s+/g, ' '),
+        /^У вас есть доступ.+До 9 декабря включительно.+14 декабря/);
+      assert.equal(await briefCopy.locator('ol > li').count(), 2);
+      assert.equal(await briefCopy.locator('ul > li').count(), 4);
       assert.equal(await steps.nth(0).getByText('Перед началом оценки вы можете ознакомиться с подробным регламентом жюри.', { exact:true }).count(), 1);
       const brief = steps.nth(1).getByRole('button', { name:'Задание третьего этапа', exact:true });
       await brief.waitFor();

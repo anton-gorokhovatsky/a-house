@@ -580,15 +580,17 @@ body:has(.sheet-dialog[open]) { overflow: hidden; }
   line-height: 1.08;
   text-wrap: wrap;
 }
-.jury-introduction {
-  container-type: inline-size;
+:is(.jury-introduction, .brief-copy) {
   display: grid;
   gap: clamp(1.25rem, 2.5vw, 2rem);
   max-inline-size: 56rem;
-  margin-block-start: clamp(2rem, 5vw, 4.5rem);
   font-size: max(1.125rem, calc(24 * var(--archive-unit)));
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+.jury-introduction {
+  container-type: inline-size;
+  margin-block-start: clamp(2rem, 5vw, 4.5rem);
 }
 .jury-introduction-subtitle { font: 400 max(1rem, .8333em) / 1.4 var(--body-face); }
 .jury-introduction :is(.jury-introduction-subtitle, .jury-stage-dates) {
@@ -652,7 +654,32 @@ body:has(.sheet-dialog[open]) { overflow: hidden; }
   margin-block-start: .85em;
   overflow-wrap: anywhere;
 }
-.catalogue .step-head + p { margin-block-start: clamp(1.5rem, calc(40 * var(--archive-unit)), 2.5rem); }
+.catalogue .step-head + :is(p, .brief-copy) { margin-block-start: clamp(1.5rem, calc(40 * var(--archive-unit)), 2.5rem); }
+.catalogue .step .brief-copy p {
+  margin: 0;
+  max-inline-size: none;
+  font: inherit;
+}
+.brief-copy { container-type: inline-size; }
+.brief-group { display: grid; gap: .65em; }
+.brief-copy :is(ol, ul) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55em 2em;
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+.brief-copy li { padding-inline-start: .1em; }
+@container (width > 32em) {
+  .brief-copy :is(ol, ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (width < 12em) {
+  .brief-copy :is(p, li) {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 6 2 2;
+  }
+}
 .catalogue .step-head .materials { margin-block: 0; max-inline-size: 100%; }
 .catalogue .step-head > .status { flex-basis: 100%; margin-block: 0; font-size: inherit; line-height: 1.45; }
 .catalogue .rules-button {
