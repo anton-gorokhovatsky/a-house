@@ -68,6 +68,7 @@
 .calendar-archive-tools { display: none; }
 #past:target .calendar-archive-tools { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
 .calendar-event { min-width: 0; scroll-margin-block-start: 1.25rem; }
+.calendar-event[data-calendar-notice]:not(:target) { display: none; }
 .calendar-date { display: block; font-size: 1.13em; font-variant-numeric: lining-nums tabular-nums; }
 .calendar-time { display: inline-block; margin-inline-start: .6em; color: var(--quiet); font-size: var(--note-size); }
 .calendar-event-meta {
@@ -81,7 +82,7 @@
 }
 .home-page .calendar-event-copy .calendar-venue { margin-block-start: .3rem; color: var(--quiet); }
 .home-page .calendar-event-copy .calendar-description { max-width: 61ch; margin-block-start: .65rem; }
-.calendar-event-copy [data-calendar-price] { margin-top: .55rem; }
+.calendar-event-copy [data-calendar-admission] { margin-top: .55rem; }
 .calendar-event-links { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin-top: .28rem; }
 .calendar-stream [data-no-upcoming], .calendar-stream [data-calendar-reset] { margin-top: .6rem; }
 .calendar-sr {

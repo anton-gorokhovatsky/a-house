@@ -170,6 +170,8 @@
 .home-program-links { display: flex; flex-wrap: wrap; gap: 0 1.45rem; margin-top: clamp(.85rem, 1.8vw, 1.65rem); }
 .home-program-links a { display: inline-block; align-content: center; min-height: 44px; }
 .home-events { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: var(--group); }
+/* Show the next pair. Date rollover updates hidden rows, and shared event links still open in place. */
+[data-home-events] > article:nth-child(n + 3 of :not([hidden])):not(:target, :has(:target)) { display: none; }
 .home-today:not([hidden]) { margin-block-end: var(--group); }
 .home-program [data-relative-date] { color: var(--ink); font-weight: var(--emphasis-weight); }
 .home-event-main { position: relative; }

@@ -123,36 +123,23 @@ const mediaURL = filename => new URL(filename, mediaDirectory).href;
 })();
 
 (() => {
-  const EVENTS = [
-    {date:"1 декабря, вторник 18:30", title:"Инновации в строительстве: от задачи девелопера до пилотного проекта",
-     lead:"Презентация раздела «Инновации на A-Index»",
-     desc:"Паблик-ток объединит девелоперов, архитекторов, продуктологов и технических директоров. Участники познакомятся с инновационными решениями из раздела A-Index и каталога МИК, обсудят актуальные задачи строительного рынка и подберут объекты для пилотного внедрения технологий.",
-     reg:"https://a-housefest.timepad.ru/event/4321862/", img:"Rectangle_26-3ff2195a3632.webp", spk:"Главстрой, ЛСР, ФСК"},
-    {date:"11 декабря, пятница 18:30", title:"Иностранные таланты в Москве: как привлекать лучших специалистов",
-     lead:"", desc:"Текст-заглушка: разговор о найме иностранных специалистов, городских программах поддержки и адаптации сотрудников.", reg:"https://a-housefest.timepad.ru/event/4322469/", img:"Rectangle_25-095858c89629.webp", spk:"уточняются"},
-    {date:"14 декабря, понедельник 18:30", title:"Ритейл будущего: как роботы меняют магазины, склады и клиентский опыт",
-     lead:"", desc:"Текст-заглушка: кейсы автоматизации складов и торговых залов, экономика роботизации и реакция покупателей.", reg:"https://a-housefest.timepad.ru/event/4324817/", img:"Rectangle_24-72c8fb2f637d.png", spk:"уточняются"},
-    {date:"18 декабря, пятница 18:30", title:"За место на полке: как бренду попасть в большой ритейл",
-     lead:"", desc:"Текст-заглушка: требования сетей к поставщикам, переговоры о входе и первые полгода на полке.", reg:"https://a-housefest.timepad.ru/event/4322473/", img:"Rectangle_23-7453d33b68be.png", spk:"уточняются"},
-    {date:"23 декабря, среда 18:30", title:"Лонжевити: как на самом деле продлить жизнь и построить бизнес будущего",
-     lead:"", desc:"Текст-заглушка: что говорит наука о долголетии и какие бизнес-модели складываются вокруг этого рынка.", reg:"https://a-housefest.timepad.ru/event/4322478/", img:"Rectangle_22-83f8d12d6327.png", spk:"уточняются"}
-  ];
-
   const grid = document.getElementById('ah-grid');
+  const events = JSON.parse(grid.dataset.events);
   const modal = document.getElementById('ah-modal');
   const closeButton = document.getElementById('ah-m-close');
   const registration = document.getElementById('ah-m-reg');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const lead = document.getElementById('ah-m-lead');
+  const speakers = document.getElementById('ah-m-spk');
   const page = document.documentElement;
   let opener;
   let closing = false;
   let animationTimers = [];
 
-  EVENTS.forEach((event, index) => {
+  events.forEach((event, index) => {
     const card = document.createElement('article');
     card.className = 'card';
-    card.id = 'meeting-' + (index + 1);
+    card.id = event.anchor;
     card.dataset.eventIndex = index;
     card.innerHTML = [
       '<img class="img" alt="" loading="lazy" decoding="async">',
@@ -160,11 +147,13 @@ const mediaURL = filename => new URL(filename, mediaDirectory).href;
       '<button class="more caps" type="button" aria-haspopup="dialog" aria-controls="ah-modal">Подробнее</button>',
       '<a class="btn caps" target="_blank" rel="noopener">Регистрация</a>',
     ].join('');
-    card.querySelector('img').src = mediaURL(event.img);
+    card.querySelector('img').src = mediaURL(event.image);
     card.querySelector('.meta').textContent = event.date;
     card.querySelector('h3').textContent = event.title;
     card.querySelector('.more').setAttribute('aria-label', 'Подробнее: ' + event.title);
-    card.querySelector('a').href = event.reg;
+    const link = card.querySelector('a');
+    if (event.registrationUrl) link.href = event.registrationUrl;
+    else link.remove();
     grid.append(card);
   });
 
@@ -186,12 +175,15 @@ const mediaURL = filename => new URL(filename, mediaDirectory).href;
     opener = origin;
     document.getElementById('ah-m-meta').textContent = event.date;
     document.getElementById('ah-m-title').textContent = event.title;
-    document.getElementById('ah-m-img').src = mediaURL(event.img);
-    lead.textContent = event.lead;
+    document.getElementById('ah-m-img').src = mediaURL(event.image);
+    lead.textContent = event.lead || '';
     lead.hidden = !event.lead;
-    document.getElementById('ah-m-desc').textContent = event.desc;
-    document.getElementById('ah-m-spk').textContent = 'Спикеры: ' + event.spk;
-    registration.href = event.reg;
+    document.getElementById('ah-m-desc').textContent = event.description;
+    speakers.textContent = event.speakers ? 'Спикеры: ' + event.speakers : '';
+    speakers.hidden = !event.speakers;
+    registration.hidden = !event.registrationUrl;
+    if (event.registrationUrl) registration.href = event.registrationUrl;
+    else registration.removeAttribute('href');
     page.classList.add('moscow-dialog-open');
     modal.classList.add('instant');
     modal.showModal();
@@ -234,7 +226,7 @@ const mediaURL = filename => new URL(filename, mediaDirectory).href;
   grid.addEventListener('click', event => {
     const card = event.target.closest('.card');
     if (card && !event.target.closest('a[href]')) {
-      openModal(EVENTS[Number(card.dataset.eventIndex)], card.querySelector('.more'));
+      openModal(events[Number(card.dataset.eventIndex)], card.querySelector('.more'));
     }
   });
   new ResizeObserver(measureModal).observe(modal);
@@ -251,8 +243,9 @@ const mediaURL = filename => new URL(filename, mediaDirectory).href;
   });
   modal.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
-    const from = event.shiftKey ? closeButton : registration;
-    const to = event.shiftKey ? registration : closeButton;
+    const last = registration.hidden ? closeButton : registration;
+    const from = event.shiftKey ? closeButton : last;
+    const to = event.shiftKey ? last : closeButton;
     if (document.activeElement === from) {
       event.preventDefault();
       to.focus();

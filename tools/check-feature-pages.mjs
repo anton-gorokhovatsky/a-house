@@ -214,8 +214,9 @@ async function checkMoscow(page, url, activate, mobile) {
   assert.ok(ratios.every(ratio => ratio >= 4.5), 'Program captions and controls must reach 4.5:1');
 
   const details = main.getByRole('button', {name: /^Подробнее:/}).first();
+  const meetingTitle = await main.locator('#ah-grid h3').first().innerText();
   await activate(details);
-  const dialog = page.getByRole('dialog', {name: /Инновации в строительстве/});
+  const dialog = page.getByRole('dialog', {name: meetingTitle, exact: true});
   await dialog.waitFor();
   if (mobile) await activate(dialog.getByRole('button', {name: /закрыть/i}));
   else await page.keyboard.press('Escape');

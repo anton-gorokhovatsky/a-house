@@ -408,6 +408,12 @@ async function checkCalendar(page, mobile) {
   }
   await page.goto(url + 'calendar/');
   assert.equal(await page.locator('h3 a[href="https://dompred.ru/events/marketing-mastermind"]').count(), 1);
+  const notice = page.locator('#moscow-food-trade');
+  assert.equal(await notice.isVisible(), false);
+  await page.goto(url + 'calendar/#moscow-food-trade');
+  await activate(notice.getByRole('heading').getByRole('link'));
+  assert.match(await page.locator('.event-date').innerText(), /^Дата\s+не\s+подтверждена$/u);
+  assert.equal(await page.locator('[data-event-ended], [data-event-admission]').count(), 0);
 }
 
 async function checkArchiveMonths(page) {
@@ -667,6 +673,9 @@ async function checkVisitorLinks(page, mobile) {
   assert.equal(await periodicals.locator('a[href="#distribution"]').count(), 0);
   assert.equal(await periodicals.getByRole('link', {name:/Медиакит A–Press\s+PDF\s+·\s+10\s+МБ/}).getAttribute('href'),
     new URL('media/press/a-press-media-kit.pdf', url).pathname);
+  const focusKit = periodicals.locator('#a-focus .press-file');
+  assert.match(plainText(await focusKit.innerText()), /Условия и стоимость выпуска A–Focus\s+PDF\s+·\s+\d+(,\d+)?\s+МБ/);
+  assert.equal(await focusKit.getAttribute('href'), new URL('media/press/a-focus-media-kit.pdf', url).pathname);
   const publisherContents = page.getByRole('navigation', {name:'Разделы издательства'});
   const booksTab = publisherContents.getByRole('link', {name:'Книги A–Press', exact:true});
   const archiveTab = publisherContents.getByRole('link', {name:'Архив печатных номеров', exact:true});
@@ -1172,14 +1181,19 @@ async function checkMembershipForm(page, kind) {
   const footerPolicy = page.locator('.footer-legal a[href$="/politic_a-com/"]');
   assert.ok(await footerPolicy.isVisible());
   assert.equal(await footerPolicy.getAttribute('href'), base + 'politic_a-com/');
-  if (kind === 'friend' && !settings) {
+  if (kind === 'member') {
+    assert.ok(await form.locator('fieldset:first-child + .membership-field [name="name"]').isVisible(),
+      'The name field must immediately follow the club program choice');
+  }
+  if (!settings) {
     assert.equal(await policy.count(), 0);
     assert.equal(await form.locator('.membership-status').count(), 0);
   } else {
     assert.ok(await policy.isVisible());
     assert.equal(await policy.getAttribute('href'), await footerPolicy.getAttribute('href'));
-    assert.ok(await policy.evaluate(link =>
-      link.compareDocumentPosition(link.closest('form').elements.namedItem('name')) & Node.DOCUMENT_POSITION_FOLLOWING));
+    assert.ok(await policy.evaluate((link, nextField) =>
+      link.compareDocumentPosition(link.closest('form').elements.namedItem(nextField)) & Node.DOCUMENT_POSITION_FOLLOWING,
+      kind === 'member' ? 'consent' : 'name'));
   }
   await name.fill('Тестовый читатель');
   await email.fill('reader');
@@ -1200,8 +1214,6 @@ async function checkMembershipForm(page, kind) {
     assert.equal(await form.getAttribute('method'), 'dialog');
     assert.equal(await form.getAttribute('action'), null);
     assert.ok(await submit.isDisabled());
-    if (kind === 'member') assert.ok(await form.locator('.membership-status').evaluate(notice =>
-      notice.compareDocumentPosition(notice.closest('form').elements.namedItem('name')) & Node.DOCUMENT_POSITION_FOLLOWING));
     const address = page.url();
     const posted = [];
     const watch = request => { if (request.method() === 'POST') posted.push(request.url()); };
@@ -1417,7 +1429,7 @@ async function checkWebKit() {
   console.log('WebKit desktop: enlarged menu, project pages, keyboard controls and dialog focus.');
 }
 
-async function checkChrome() {
+async function checkChrome(launchOptions) {
   const narrowPage = await browserPage({ viewport: { width: 320, height: 844 } });
   await checkEnlargedMenu(narrowPage);
   await narrowPage.close();
@@ -1428,6 +1440,9 @@ async function checkChrome() {
   await checkHomeNavigation(motionPage);
   await motionPage.close();
   for (const width of [390, 1511]) {
+    // Each viewport loads the entire image-heavy site and navigates through its history.
+    await browser.close();
+    browser = await chromium.launch(launchOptions);
     const mobile = width === 390;
     const pageOptions = {
       viewport: { width, height: 844 }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1
@@ -1489,7 +1504,7 @@ try {
   } else {
     const launchOptions = { channel: 'chrome' };
     browser = await chromium.launch(launchOptions);
-    await checkChrome();
+    await checkChrome(launchOptions);
     await browser.close();
     // The image-heavy project pages and the local transport fixtures use separate browser processes.
     browser = await chromium.launch(launchOptions);

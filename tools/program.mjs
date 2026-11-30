@@ -27,9 +27,10 @@ function attributes(event, today) {
 function eventCard(event, today, base) {
   const href = eventDestination(event, base + 'calendar/');
   const heading = event.legacyHeading || event.id + '-home-title';
+  const terms = [event.access ? esc(event.access) : '', event.price ? '<span class="home-event-amount">' + esc(event.price) + '</span>' : ''];
   const admission = event.booking
     ? '<a class="home-event-admission" href="' + esc(event.booking.url) + '">' + bookingLabel(event) + '</a>'
-    : event.price ? '<span class="home-event-amount">' + esc(event.price) + '</span>' : '';
+    : terms.filter(Boolean).join(' · ');
   return `<article class="home-event" ${attributes(event, today)}>
     <div class="home-event-main">
       <p class="home-meta"><span>${scheduleDate(event, dateLine(event, today))}</span> <span class="home-event-venue">${esc(event.shortVenue || event.venue)}</span></p>

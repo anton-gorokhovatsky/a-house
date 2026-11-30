@@ -107,7 +107,7 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
       const matches = inMonth(event, month) && (!kids || event.dataset.audience === 'kids');
       event.hidden = !matches;
       if (today !== lastDate) updateScheduleDate(event, today);
-      for (const item of event.querySelectorAll('[data-calendar-booking], [data-calendar-price]')) item.hidden = expired;
+      for (const item of event.querySelectorAll('[data-calendar-booking], [data-calendar-admission]')) item.hidden = expired;
       for (const item of event.querySelectorAll('[data-booking-source]')) item.hidden = !expired;
       if (expired) {
         pastEvents.push(event);

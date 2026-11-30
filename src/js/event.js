@@ -18,6 +18,7 @@
     timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit'
   });
   const ended = article.querySelector('[data-event-ended]');
+  if (!ended) return;
   const admission = article.querySelector('[data-event-admission]');
   function update() {
     const past = article.dataset.end < moscowDate.format(new Date());

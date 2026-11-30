@@ -22,6 +22,10 @@ export function bookingLabel(event) {
   return escape(event.booking.label) + price;
 }
 
+export function isScheduledEvent(event) {
+  return event.listing !== 'unconfirmed';
+}
+
 export function eventDate({ start, end = start }) {
   const full = day => dateFormat.format(new Date(day + 'T12:00:00Z'));
   const year = day => day.slice(0, 4);
@@ -104,7 +108,8 @@ function renderFilters(events, calendar) {
   </aside>`;
 }
 
-function renderEvent(event, calendar) {
+function renderEvent(event, calendar, today) {
+  const scheduled = isScheduledEvent(event);
   const name = escape(event.title);
   const time = event.time ? '<time class="calendar-time" datetime="' + escape(event.start + 'T' + event.time + '+03:00') + '">' + escape(event.time) + '</time>' : '';
   const children = event.audience === 'kids'
@@ -115,20 +120,21 @@ function renderEvent(event, calendar) {
     '<a href="' + escape(link.url) + '"' + (link.url === event.booking?.url ? ' data-booking-source' : '') + '>' + escape(link.label) + '</a>'
   );
   if (event.booking) links.unshift('<a data-calendar-booking href="' + escape(event.booking.url) + '" hidden>' + bookingLabel(event) + '</a>');
-  const price = event.price && !event.booking ? '<p data-calendar-price hidden>' + escape(event.price) + '</p>' : '';
-  return `<article class="calendar-event" id="${escape(event.id)}" data-calendar-event ${scheduleAttributes(event)} data-audience="${escape(event.audience || '')}" tabindex="-1" aria-labelledby="${escape(event.id)}-title">
-    <div class="calendar-date">${scheduleDate(event, eventDate(event) + time)}</div>
+  const admission = event.booking ? '' : [event.access, event.price].filter(Boolean).map(escape).join(' · ');
+  return `<article class="calendar-event" id="${escape(event.id)}" ${scheduled ? 'data-calendar-event' : 'data-calendar-notice'} ${scheduleAttributes(event)} data-audience="${escape(event.audience || '')}" tabindex="-1" aria-labelledby="${escape(event.id)}-title">
+    <div class="calendar-date">${scheduled ? scheduleDate(event, eventDate(event) + time) : 'Дата не подтверждена'}</div>
     <div class="calendar-event-copy">
       <div class="calendar-event-meta">${event.kind ? '<span>' + escape(event.kind) + '</span>' : ''}${children}</div>
       <h3 id="${escape(event.id)}-title"><a href="${escape(destination)}"${eventPageLink(event) ? '' : ' referrerpolicy="same-origin"'}>${name}</a></h3>
       ${venue ? '<p class="calendar-venue">' + venue + '</p>' : ''}
       ${event.summary ? '<p class="calendar-description">' + escape(event.summary) + '</p>' : ''}
-      ${price}<div class="calendar-event-links">${links.join('')}</div>
+      ${admission ? '<p data-calendar-admission' + ((event.end || event.start) < today ? ' hidden' : '') + '>' + admission + '</p>' : ''}<div class="calendar-event-links">${links.join('')}</div>
     </div>
   </article>`;
 }
 
 export function renderEventPage(event, base, now = new Date()) {
+  const scheduled = isScheduledEvent(event);
   const end = event.end || event.start;
   const past = end < moscowDay(now);
   const calendar = base + 'calendar/';
@@ -143,6 +149,7 @@ export function renderEventPage(event, base, now = new Date()) {
   const paragraphs = event.paragraphs?.length ? event.paragraphs : [event.summary, event.detail].filter(Boolean);
   const reference = link => '<a href="' + escape(link.url) + '">' + escape(link.label) + '</a>';
   const links = (event.links || []).filter(link => link !== report && link.url !== event.booking?.url).map(reference);
+  if (event.moscowBusiness) links.unshift(reference({ url: base + 'moscow_business/#program', label: 'Программа «Бизнес Москвы»' }));
   const access = [];
   if (event.price && !event.booking) access.push('<p class="event-price">' + escape(event.price) + '</p>');
   if (event.access) access.push('<p>' + escape(event.access) + '</p>');
@@ -157,9 +164,9 @@ export function renderEventPage(event, base, now = new Date()) {
     </header>
     <div class="event-body">
       <div class="event-when">
-        <p class="event-date">${eventDate(event)}${clock}</p>
+        <p class="event-date">${scheduled ? eventDate(event) + clock : 'Дата не подтверждена'}</p>
         <p class="event-venue">${venue}</p>
-        <p class="event-ended" data-event-ended${past ? '' : ' hidden'}>Событие завершилось</p>
+        ${scheduled ? '<p class="event-ended" data-event-ended' + (past ? '' : ' hidden') + '>Событие завершилось</p>' : ''}
         ${access.length ? '<div class="event-admission" data-event-admission hidden>' + access.join('') + '</div>' : ''}
         ${fallback}
       </div>
@@ -175,12 +182,14 @@ export function renderEventPage(event, base, now = new Date()) {
 export function renderCalendar(events, base, now = new Date()) {
   const calendar = escape(base) + 'calendar/';
   const today = moscowDay(now);
-  const current = events.filter(event => (event.end || event.start) >= today)
+  const scheduled = events.filter(isScheduledEvent);
+  const notices = events.filter(event => !isScheduledEvent(event));
+  const current = scheduled.filter(event => (event.end || event.start) >= today)
     .sort((a, b) => compareUpcomingEvents(a, b, today));
-  const past = events.filter(event => (event.end || event.start) < today).sort((a, b) =>
+  const past = scheduled.filter(event => (event.end || event.start) < today).sort((a, b) =>
     (b.end || b.start).localeCompare(a.end || a.start) || compareEventStarts(b, a)
   );
-  const entries = list => list.map(event => renderEvent(event, calendar)).join('\n');
+  const entries = list => list.map(event => renderEvent(event, calendar, today)).join('\n');
   return `<header class="calendar-opening">
     <h1 class="section-title">Календарь событий</h1>
     <nav class="calendar-entry-links" aria-label="Разделы календаря">
@@ -189,8 +198,9 @@ export function renderCalendar(events, base, now = new Date()) {
     </nav>
   </header>
   <div class="calendar-layout" data-calendar>
-    ${renderFilters(events, calendar)}
+    ${renderFilters(scheduled, calendar)}
     <div class="calendar-stream" id="calendar-results" tabindex="-1">
+      ${entries(notices)}
       <div data-calendar-empty hidden><p data-empty-message></p><a href="${calendar}" data-calendar-reset>Сбросить фильтры</a></div>
       <section id="upcoming" aria-labelledby="calendar-upcoming-heading" tabindex="-1">
         <h2 id="calendar-upcoming-heading">Сейчас и скоро</h2>

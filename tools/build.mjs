@@ -8,7 +8,7 @@ import { formatDocumentTables } from './legal-documents.mjs';
 import { markDeferredBackgrounds } from './deferred-backgrounds.mjs';
 import { markExternalLinks } from './external-links.mjs';
 import { loadImageDelivery } from './images.mjs';
-import { eventDestination, renderCalendar, renderEventPage, routesWithEvents } from './calendar.mjs';
+import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, routesWithEvents } from './calendar.mjs';
 import { renderProgram, renderVenueProgram } from './program.mjs';
 import { renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
@@ -16,6 +16,7 @@ import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentP
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
 import { venues } from '../src/data/institution-pages.mjs';
 import { clubPrograms } from '../src/data/club-programs.mjs';
+import { compareEventStarts } from '../src/js/schedule-dates.js';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const file = (...parts) => path.join(projectRoot, ...parts);
@@ -29,6 +30,20 @@ export function siteBase(value = '/a-house/') {
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = name => readFile(file('src', name), 'utf8');
+
+function moscowBusinessMeetings(events) {
+  const dayAndMonth = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+  const weekday = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', weekday: 'long' });
+  return events.filter(event => event.moscowBusiness).sort(compareEventStarts).map(event => {
+    const day = new Date(event.start + 'T12:00:00Z');
+    const date = dayAndMonth.format(day) + ', ' + weekday.format(day);
+    return {
+      ...event.moscowBusiness, title: event.title, date: event.time ? date + ' ' + event.time : date,
+      description: [event.moscowBusiness.description || event.summary, event.detail].filter(Boolean).join(' '),
+      registrationUrl: event.booking?.url
+    };
+  });
+}
 
 function standaloneDocument(html, base, assetURLs, externalLinksStyle) {
   const policy = [
@@ -100,12 +115,11 @@ function renderMembership(kind, template, agreementTemplate, settings) {
   const policyNote = kind + '-policy-window';
   const fields = {
     formAttributes: settings ? `method="post" action="${escape(settings.action)}"` : 'method="dialog"',
-    formNotice: settings ? '' : '<p class="membership-status">Приём заявок пока закрыт.</p>',
-    formPolicy: friend && !settings ? '' : `<p class="membership-policy"><a href="@@ROOT@@politic_a-com/" target="_blank" rel="noopener noreferrer" aria-describedby="${policyNote}">Политика обработки персональных данных</a> <span id="${policyNote}">В&nbsp;новой вкладке</span></p>`,
+    formPolicy: settings ? `<p class="membership-policy"><a href="@@ROOT@@politic_a-com/" target="_blank" rel="noopener noreferrer" aria-describedby="${policyNote}">Политика обработки персональных данных</a> <span id="${policyNote}">В&nbsp;новой вкладке</span></p>` : '',
     agreements,
     submitState: settings ? '' : ' disabled'
   };
-  return template.replace(/\{\{(formAttributes|formNotice|formPolicy|agreements|submitState)\}\}/g, (_, key) => fields[key]);
+  return template.replace(/\{\{(formAttributes|formPolicy|agreements|submitState)\}\}/g, (_, key) => fields[key]);
 }
 
 function consentLink(link, hintId) {
@@ -166,6 +180,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const output = outputDirectory ?? file('dist');
   const delivery = await loadImageDelivery(projectRoot);
   const events = await readEventCatalog();
+  const scheduledEvents = events.filter(isScheduledEvent);
   const jobs = renderJobs(JSON.parse(await source('data/jobs.json')));
   const directions = JSON.parse(await source('data/projects.json'));
   const projectNavigation = renderProjectNavigation(directions);
@@ -182,8 +197,9 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const publicPrintFiles = printArchiveFileNames(printEditions);
   const printArchive = await renderPrintArchive(printEditions, async name => (await stat(path.join(printDirectory, name))).size);
   const mediaKitPath = 'media/press/a-press-media-kit.pdf';
+  const focusMediaKitPath = 'media/press/a-focus-media-kit.pdf';
   const pressInterviewPath = 'media/press/a-news-01-daria-belyakova.pdf';
-  const [mediaKit, pressInterview] = await Promise.all([mediaKitPath, pressInterviewPath].map(name => stat(file(name))));
+  const [mediaKit, focusMediaKit, pressInterview] = await Promise.all([mediaKitPath, focusMediaKitPath, pressInterviewPath].map(name => stat(file(name))));
   const projectGroups = renderProjectDirectory(directions);
   const pages = JSON.parse(await source('routes.json'));
   const routes = routesWithEvents(pages, events);
@@ -196,7 +212,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   };
   const periodicals = projects.flatMap(project => project.href === '@@ROOT@@press/#a-state'
     ? [project, aBuildPeriodical] : [project]);
-  const homeEvents = events.filter(event => event.home !== false);
+  const homeEvents = scheduledEvents.filter(event => event.home !== false);
   const program = renderProgram(homeEvents, await source('partials/program-feature.html'), base);
   const comfort = events.find(event => event.id === 'designing-comfort');
   const themeControl = await source('partials/theme-control.html');
@@ -304,7 +320,9 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     await mkdir(location,{ recursive:true });
     const home = page.slug === 'home';
     if (standalonePages.has(page.slug)) {
-      await writeFile(path.join(location, 'index.html'), standaloneDocument(standalonePages.get(page.slug), base, urls, externalLinksStyle));
+      const html = standalonePages.get(page.slug).replace('{{moscowBusinessMeetings}}',
+        () => escape(JSON.stringify(moscowBusinessMeetings(scheduledEvents))));
+      await writeFile(path.join(location, 'index.html'), standaloneDocument(html, base, urls, externalLinksStyle));
       continue;
     }
     const programPage = page.slug === 'calendar' || Boolean(page.event);
@@ -335,7 +353,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- TODAY EVENTS -->', () => program.todayCards)
       .replace('<!-- PROGRAM FEATURE -->', () => program.feature)
       .replace('<!-- PROGRAM EVENTS -->', () => program.cards)
-      .replace(/<!-- VENUE PROGRAM (\w+) -->/g, (_, key) => renderVenueProgram(home ? homeEvents : events, venues[key].name, base))
+      .replace(/<!-- VENUE PROGRAM (\w+) -->/g, (_, key) => renderVenueProgram(home ? homeEvents : scheduledEvents, venues[key].name, base))
       .replace(/<!-- HOUSE WORK (\w+) -->/g, (_, key) => renderProjectWorks(houseProjects.find(project => project.venue === key)))
       .replace('<!-- A-HOUSE JOBS -->', () => jobs)
       .replace('<!-- PROJECT NAVIGATION -->', () => projectNavigation)
@@ -351,6 +369,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PUBLISHER BOOKS -->', () => renderPressBooks(pressBooks))
       .replaceAll('{{friendAction}}', friendAction)
       .replace('<!-- PRESS MEDIA KIT -->', () => renderPrintFileLink('@@ROOT@@' + mediaKitPath, 'Медиакит A–Press', pdfMetadata(mediaKit.size)))
+      .replace('<!-- FOCUS MEDIA KIT -->', () => renderPrintFileLink('@@ROOT@@' + focusMediaKitPath, 'Условия и стоимость выпуска A–Focus', pdfMetadata(focusMediaKit.size)))
       .replace('<!-- PRESS INTERVIEW PDF -->', () => renderPrintFileLink('@@ROOT@@' + pressInterviewPath, 'Интервью в A–News № 1 «Дом»', pdfMetadata(pressInterview.size) + ' · с. 24–25'))
       .replace('<!-- PROJECT DIRECTIONS -->', () => projectGroups)
       .replace('<!-- PRINT ISSUES -->', () => printArchive)

@@ -114,8 +114,7 @@
   margin-top: .2rem; padding-block: .63em .73em; padding-inline: 1.14em;
   background: var(--ink); color: #fff;
 }
-.home-page .membership-request :is(.membership-status, .membership-policy) { font-size: var(--note-size); line-height: 1.4; }
-.home-page .membership-request .membership-status { color: var(--quiet); }
+.home-page .membership-request .membership-policy { font-size: var(--note-size); line-height: 1.4; }
 .membership-policy span { margin-inline-start: .45em; color: var(--quiet); }
 .home-page .membership-request .order-consent {
   display: flex; align-items: baseline; gap: .55rem; font: 400 1rem/1.45 var(--text); cursor: pointer;
