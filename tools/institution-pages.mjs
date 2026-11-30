@@ -5,8 +5,7 @@ const link = ({ label, href }) => `<a href="${escape(href)}">${escape(label)}</a
 
 function links(items) {
   return items?.length ? '<ul class="institution-links" role="list">' +
-    items.map(({ href, label }) => '<li><a class="word-underlined-link" href="' + escape(href) + '">' +
-      escape(label) + '</a></li>').join('') + '</ul>' : '';
+    items.map(item => '<li>' + link(item) + '</li>').join('') + '</ul>' : '';
 }
 
 function image(photo, first = false) {

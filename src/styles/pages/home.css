@@ -130,7 +130,7 @@
 .home-editorial .home-action { display: inline-block; padding-block: .42rem; }
 .home-section-head > a, .home-section-head .home-links > a { font-weight: var(--label-weight); }
 .home-page .home-editorial .home-links > a:not(:first-child) { color: var(--quiet); }
-.home-page .home-editorial :is(.home-introduction a,.home-links > a,.home-section-tail > a,.home-section-head > a,.home-program-links a,.home-venue-link,.home-places .home-address a,.home-feature-heading h3 a,.home-event-link,.calendar-event-copy h3 a) {
+.home-page .home-editorial :is(.home-introduction a,.home-links > a,.home-section-tail > a,.home-section-head > a,.home-program-links a,.venue-program a,.home-venue-link,.home-places .home-address a,.home-feature-heading h3 a,.home-event-link,.calendar-event-copy h3 a) {
   text-decoration: underline; text-decoration-thickness: var(--link-press-thickness, 1px); text-underline-offset: var(--link-underline-offset);
   text-decoration-color: var(--link-underline-color);
 }

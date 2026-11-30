@@ -132,7 +132,7 @@
   text-decoration: underline;
   text-decoration-color: var(--link-underline-color);
   text-underline-offset: var(--link-underline-offset);
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: var(--link-press-thickness, 1px);
 }
 
 .institution-page .institution-entries {
@@ -269,6 +269,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  .institution-page a .project-name { display: inline; }
 }
 .institution-section-people .institution-copy { container-type: inline-size; }
 @container (max-width: 16rem) {

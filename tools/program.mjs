@@ -61,7 +61,7 @@ export function renderVenueProgram(events, venue, base, today = moscowDay()) {
     .sort(compareEventStarts);
   const items = scheduled.map(event =>
     `<li data-venue-end="${esc(event.end)}"><span class="home-meta">${dateLine(event, today)}</span>
-      <a class="word-underlined-link" href="${esc(eventDestination(event, base + 'calendar/'))}">${esc(event.title)}</a></li>`
+      <a href="${esc(eventDestination(event, base + 'calendar/'))}">${esc(event.title)}</a></li>`
   ).join('');
   return `<div class="venue-program" data-venue-program><ul role="list">${items}</ul>
     <p data-venue-empty${items ? ' hidden' : ''}>Новые даты пока не объявлены.</p></div>`;
