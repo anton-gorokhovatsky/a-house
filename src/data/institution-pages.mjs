@@ -90,7 +90,7 @@ export const institutionPages = {
     lead: 'В пятиэтажном Доме в Большом Афанасьевском переулке проходят выставки, лекции и встречи клуба. Здесь работают резиденты, открыты архитектурная библиотека и кафе A–House × Finch.',
     intro: `${venues.house.address}. Часы работы Дома — ${venues.house.hours}, кафе A–House Cafe × Finch — ${venues.house.cafeHours}. Условия входа указаны на странице каждой выставки или встречи.`,
     photo: photo('home/house-facade-800.webp', 800, 600, 'Красный фасад Дома A–House с двумя чёрными маркизами', 'Фото Дианы Вешкурцевой'),
-    links: [link('Программа Дома', '#program-house'), link('На карте', venues.house.map), link('Резиденты Дома', '#residents')],
+    links: [link('Программа Дома', '#program-house'), link('На карте', venues.house.map), link('Резиденты Дома', '#residents'), link('Залы для мероприятий', '@@ROOT@@rent/house/')],
     sections: [
       { id: 'program-house', title: 'Программа Дома A–House', program: 'house', links: [link('Весь календарь A–House', '@@ROOT@@calendar/')] },
       {
@@ -143,7 +143,7 @@ export const institutionPages = {
     lead: 'A–House и Точка Банк открыли Дом в Малом Каретном переулке для предпринимателей. Здесь можно провести рабочую встречу, прийти на лекцию или открыть собственный цикл событий.',
     intro: `${venues.entrepreneur.address}. Открытую программу может посетить любой желающий. Для этого не требуется быть клиентом Точка Банка или владельцем Ключа от Дома.`,
     photo: photo('DI_09068-2_1-fe7d19b5f983.webp', 3000, 2000, 'Светлый зал Дома предпринимателя с рядами кресел'),
-    links: [link('Программа Дома', '#program-house'), link('На карте', venues.entrepreneur.map)],
+    links: [link('Программа Дома', '#program-house'), link('На карте', venues.entrepreneur.map), link('Залы для мероприятий', '@@ROOT@@rent/entrepreneur/')],
     sections: [
       { id: 'program-house', title: 'Программа Дома предпринимателя', program: 'entrepreneur', links: [link('Все встречи и регистрация на сайте Дома', 'https://dompred.ru/events')] },
       {
@@ -193,6 +193,11 @@ export const institutionPages = {
             title: 'Резидентство в Доме',
             text: 'Клубы и компании могут проводить встречи и презентации в Доме A–House в Большом Афанасьевском переулке.',
             links: [link('Условия резидентства', '@@ROOT@@residents/#residency')]
+          },
+          {
+            id: 'rent', title: 'Аренда пространств',
+            text: 'Для лекции, ужина или рабочей встречи можно выбрать зал в Доме A–House или в Доме предпринимателя.',
+            links: [link('Посмотреть залы и выбрать дату', '@@ROOT@@rent/')]
           }
         ]
       }

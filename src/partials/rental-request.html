@@ -1,0 +1,40 @@
+<section id="request" class="rental-request" tabindex="-1" aria-labelledby="request-title">
+  <header class="rental-section-head">
+    <h2 id="request-title">Запросить дату</h2>
+    <p id="rental-availability">Календарь предварительный. Выберите желаемую дату. Менеджер проверит, свободен ли зал, и подтвердит возможность аренды в ответном письме.</p>
+  </header>
+  <form id="rental-form" method="dialog" hidden>
+    <div class="rental-date-column">
+      <label class="rental-field">Зал
+        <select name="space" required aria-describedby="rental-space-note"><option value="">Выберите зал</option>{{rentalOptions}}</select>
+      </label>
+      <p id="rental-space-note" aria-live="polite"></p>
+      <div class="rental-calendar" data-rental-calendar hidden role="group" aria-label="Предварительный календарь">
+        <div class="rental-month">
+          <button type="button" data-month-prev aria-label="Предыдущий месяц">‹</button>
+          <h3 id="rental-month" aria-live="polite" aria-atomic="true"></h3>
+          <button type="button" data-month-next aria-label="Следующий месяц">›</button>
+        </div>
+        <div class="rental-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+        <div class="rental-days" data-month-days></div>
+      </div>
+      <label class="rental-field">Желаемая дата<input type="date" name="date" required></label>
+    </div>
+    <div class="rental-fields">
+      <fieldset class="rental-times"><legend>Время в Москве</legend>
+        <label class="rental-field">Начало<input type="time" name="start" required></label>
+        <label class="rental-field">Окончание<input type="time" name="end" required></label>
+      </fieldset>
+      <label class="rental-field">Сколько будет гостей<input type="number" name="guests" min="1" step="1" inputmode="numeric" required></label>
+      <label class="rental-field">Формат встречи<input type="text" name="format" required maxlength="400" placeholder="Например, лекция или ужин"></label>
+      <button type="submit" data-prepare hidden>Подготовить заявку</button>
+    </div>
+  </form>
+  <div data-rental-fallback><p>Напишите в выбранный Дом. Укажите зал, дату, время, число гостей и формат встречи.</p><div class="home-links">{{rentalContacts}}</div></div>
+  <div class="rental-draft" data-rental-draft hidden tabindex="-1" aria-labelledby="rental-draft-title">
+    <h3 id="rental-draft-title">Черновик письма</h3>
+    <p data-draft-to></p>
+    <pre data-draft-body></pre>
+    <a data-draft-link>Открыть письмо для отправки</a>
+  </div>
+</section>

@@ -15,6 +15,7 @@ import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
 import { venues } from '../src/data/institution-pages.mjs';
+import { renderRentalPage } from './rental.mjs';
 import { clubPrograms } from '../src/data/club-programs.mjs';
 import { compareEventStarts } from '../src/js/schedule-dates.js';
 
@@ -263,7 +264,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   }
   await styles('styles');
   const scripts = ['js/site.js', 'js/services.js', 'js/interactions.js'];
-  const scheduleScripts = new Set(['js/home.js', 'js/calendar.js']);
+  const scheduleScripts = new Set(['js/home.js', 'js/calendar.js', 'js/rental.js']);
   const scheduleImport = './schedule-dates.js';
   const scheduleBytes = await readFile(path.join(output, 'js', scheduleImport));
   const scheduleDigest = createHash('sha256').update(scheduleBytes).digest('hex').slice(0,12);
@@ -278,6 +279,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (page.slug === 'member' || page.slug === 'a-friend') return [...scripts, 'js/membership.js'];
     if (page.slug === 'press') return [...scripts, 'js/press.js'];
     if (page.slug === 'calendar') return [...scripts, 'js/calendar.js'];
+    if (page.rental === 'overview') return [...scripts, 'js/rental.js'];
     if (page.event) return [...scripts, 'js/event.js'];
     return scripts;
   }
@@ -289,6 +291,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const readerPage = page => page.pressIssue || page.slug.startsWith('tpost/');
   function pageStyles(page) {
     const {slug} = page;
+    if (page.rental) return ['styles/source/grid-3.0.css', 'styles/chrome.css', 'styles/pages/home.css', 'styles/pages/rental.css'];
     let style;
     if (isInstitutionPage(slug)) style = 'institution';
     else if (readerPage(page)) style = 'reader';
@@ -328,6 +331,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const programPage = page.slug === 'calendar' || Boolean(page.event);
     const template = page.event ? 'event' : page.slug;
     let pageContent = page.pressIssue ? ''
+      : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
       : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug) : await source('pages/' + template + '.html'));
     if (readerPage(page)) pageContent = renderPublication(page, pageContent);
     const markup = pageContent.includes('<!-- EDITORIAL HEADER -->') ? pageContent :
@@ -342,7 +346,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
         .replace('{{clubCurrent}}', clubPages.has(page.slug) ? ' aria-current="location"' : '')
         .replace('{{friendCurrent}}', page.slug === 'a-friend' ? ' aria-current="page"' : '')
         .replace('{{partnershipCurrent}}', page.slug === 'partnership' ? ' aria-current="page"'
-          : page.slug === 'special_projects' ? ' aria-current="location"' : ''))
+          : page.slug === 'special_projects' || page.rental ? ' aria-current="location"' : ''))
       .replace('<!-- MENU THEME CONTROL -->', () => menuTheme)
       .replaceAll('{{eventsLabel}}', 'События')
       .replaceAll('{{housesLabel}}', 'Дома и адреса')

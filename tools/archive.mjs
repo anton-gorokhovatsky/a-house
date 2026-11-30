@@ -8,9 +8,9 @@ const originalDimensions = {
 };
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
-export function renderPrintFileLink(href, label, metadata, context = '') {
+export function renderPrintFileLink(href, label, metadata, context = '', { download = false } = {}) {
   const issue = context ? `<span class="screen-reader-only"> · ${escape(context)}</span>` : '';
-  return `<a class="press-file" href="${escape(href)}"><span class="press-file-label">${escape(label)}</span>${issue} <small>${escape(metadata)}</small></a>`;
+  return `<a class="press-file" href="${escape(href)}"${download ? ' download' : ''}><span class="press-file-label">${escape(label)}</span>${issue} <small>${escape(metadata)}</small></a>`;
 }
 
 export function printArchiveFileNames(editions) {

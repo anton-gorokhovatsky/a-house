@@ -184,6 +184,27 @@
     ]
   },
   {
+    "slug": "rent",
+    "rental": "overview",
+    "title": "Аренда пространств — A–House",
+    "description": "Залы двух Домов в Москве для встреч и событий. Фотографии, оборудование, условия и запрос на дату.",
+    "icon": "media/favicon-2-8b77dfa15dce.ico"
+  },
+  {
+    "slug": "rent/house",
+    "rental": "house",
+    "title": "Залы Дома A–House в Большом Афанасьевском — аренда",
+    "description": "Пространства Дома A–House в Большом Афанасьевском переулке, 14. Залы, условия проведения мероприятий и запрос на дату.",
+    "icon": "media/favicon-2-8b77dfa15dce.ico"
+  },
+  {
+    "slug": "rent/entrepreneur",
+    "rental": "entrepreneur",
+    "title": "Залы Дома предпринимателя — аренда",
+    "description": "Лектории и переговорные в Малом Каретном переулке. Вместимость, оборудование и запрос на дату.",
+    "icon": "media/favicon-2-8b77dfa15dce.ico"
+  },
+  {
     "slug": "politic",
     "title": "Обновление Дома и сайта — A–House",
     "description": "",

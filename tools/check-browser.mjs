@@ -1120,6 +1120,41 @@ async function checkPublicationReading(page, mobile) {
     Math.abs(document.activeElement.getBoundingClientRect().top - top) <= 2, position);
 }
 
+async function checkRentalRequest(page) {
+  await page.goto(url + 'partnership/#rent');
+  await page.locator('.institution-format:has(#rent) a').click();
+  await page.locator('a.rental-house-link[href$="/rent/entrepreneur/"]').click();
+  await page.locator('#stroganovs a[href*="?space="]').click();
+  const form = page.locator('#rental-form');
+  await form.waitFor();
+  const space = form.locator('[name="space"]');
+  assert.equal(await space.inputValue(), 'entrepreneur/stroganovs');
+  await form.getByRole('button', {name: 'Следующий месяц'}).click();
+  await form.locator('[data-day]').first().click();
+  await form.locator('[name="start"]').fill('14:00');
+  await form.locator('[name="end"]').fill('16:00');
+  await form.locator('[name="format"]').fill('Лекция');
+  const guests = form.locator('[name="guests"]');
+  const limit = Number(await guests.getAttribute('max'));
+  assert.ok(limit > 0);
+  await guests.fill(String(limit + 1));
+  await form.locator('[data-prepare]').click();
+  const draft = page.locator('[data-rental-draft]');
+  assert.ok(!await draft.isVisible());
+  await guests.fill('8');
+  await form.locator('[data-prepare]').click();
+  await draft.waitFor();
+  const mail = new URL(await draft.locator('a').getAttribute('href'));
+  assert.equal(mail.protocol, 'mailto:');
+  assert.equal(mail.pathname, 'event@dom-pred.ru');
+  assert.match(mail.searchParams.get('body'), /Зал Строгановых/);
+  await space.selectOption('house/salon');
+  assert.ok(!await draft.isVisible());
+  assert.equal(await guests.inputValue(), '8');
+  await form.locator('[data-prepare]').click();
+  assert.equal(new URL(await draft.locator('a').getAttribute('href')).pathname, 'hello@ahouseproject.com');
+}
+
 async function checkClubApplication(page) {
   for (const bookmark of ['#club', '#rec2309637911']) {
     await page.goto(url + bookmark);
@@ -1414,6 +1449,7 @@ async function checkWebKit() {
   await phone.goto(url + '#visit');
   await checkSkipLink(phone, 'visit', nextTab);
   await checkArchiveMonths(phone);
+  await checkRentalRequest(phone);
   await checkFeaturePages(phone, url, {mobile: true, nextTab});
   await phone.close();
   console.log('WebKit iPhone 13: exhibition, skip link, calendar and project pages.');
