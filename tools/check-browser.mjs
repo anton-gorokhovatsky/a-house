@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, devices, webkit } from 'playwright-core';
+import { journalStories } from '../src/data/journal.mjs';
 import { membershipSettings, projectRoot, readEventCatalog, siteBase } from './build.mjs';
 import { eventDestination } from './calendar.mjs';
 import { previewServer } from './preview.mjs';
@@ -604,7 +605,9 @@ async function checkVisitorLinks(page, mobile) {
   for (const work of projects.filter(project => project.overview !== 'editions')
     .flatMap(project => (project.works || []).map(work => ({...work, href: work.href || project.href})))) {
     const example = page.locator('.project-examples a').filter({hasText: work.title});
-    assert.equal(await example.getAttribute('href'), work.href.replace('@@ROOT@@', new URL(url).pathname));
+    const story = journalStories.find(entry => entry.source === work.href);
+    const href = story ? base + 'news/' + story.slug + '/' : work.href.replace('@@ROOT@@', base);
+    assert.equal(await example.getAttribute('href'), href);
   }
   const gatherings = page.locator('#gatherings');
   const forum = gatherings.locator('article').filter({has: page.getByRole('heading', {name:'A–Forum', exact:true})});
@@ -1564,7 +1567,8 @@ async function checkJournalAndSearch(page, mobile) {
   for (const [query, destination] of [
     ['как стать членом клуба', 'club/#programs'],
     ['Клубная карта', 'club/#programs'],
-    ['Аренда зала', 'partnership/#rent']
+    ['Аренда зала', 'partnership/#rent'],
+    ['Бадаевский', 'news/badaevsky-design/']
   ]) {
     await input.fill(query);
     await input.press('Enter');
@@ -1572,6 +1576,14 @@ async function checkJournalAndSearch(page, mobile) {
     assert.equal(await first.evaluate(link => link.href), url + destination);
     assert.equal(await index.isVisible(), false);
   }
+  await input.fill('Новое');
+  await input.press('Enter');
+  await first.waitFor();
+  assert.equal(await first.evaluate(link => link.href), url + 'news/vyksa-residency/');
+  assert.equal(await first.innerText(), journalStories.find(story => story.slug === 'vyksa-residency').title);
+  await index.waitFor();
+  assert.equal(new URL(await index.getAttribute('href')).searchParams.get('s'), 'Новое');
+
   await input.fill('figura A');
   await activate(header.getByRole('button', { name: 'Найти', exact: true }));
   await index.waitFor();

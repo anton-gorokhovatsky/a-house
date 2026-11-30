@@ -1,6 +1,7 @@
 const stopWords = new Set(['а', 'бы', 'в', 'во', 'где', 'для', 'и', 'как', 'мне', 'на', 'об', 'по', 'про', 'с', 'свое', 'свою', 'у', 'хочу', 'я']);
 const plural = new Intl.PluralRules('ru');
 const resultNames = { one: 'результат', few: 'результата', many: 'результатов', other: 'результата' };
+const summaryMatch = 20;
 const catalogue = () => import('./search-catalogue.js').then(module => module.default);
 
 function words(text) {
@@ -19,12 +20,13 @@ function score(item, terms) {
   if (terms.every(term => contains(title, term))) return 60 + (item.guide ? 10 : 0);
   if (terms.every(term => contains(focused, term))) return item.guide ? 65 : 40;
   const all = [...focused, ...words(item.summary)];
-  return terms.every(term => contains(all, term)) ? 20 : 0;
+  return terms.every(term => contains(all, term)) ? summaryMatch : 0;
 }
 
 function maySearchDirectory(terms, matches) {
   if (matches.some(({ item }) => !item.guide && item.section === 'Справочник A–Index')) return true;
-  if (matches.length || !terms.length || terms.some(term => /^(клуб|член|аренд|зал|выстав|билет|календар|событи|встреч|подпис|скачат|газет|журнал|контакт|вход|адрес)/.test(term))) return false;
+  if (matches.some(match => match.score > summaryMatch) || !terms.length ||
+    terms.some(term => /^(клуб|член|аренд|зал|выстав|билет|календар|событи|встреч|подпис|скачат|газет|журнал|контакт|вход|адрес)/.test(term))) return false;
   return terms.length <= 3 || terms.some(term => /^(бюро|архитектор|проектиров|дизайнер|светодизайн|портфолио)/.test(term));
 }
 

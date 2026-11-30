@@ -19,7 +19,7 @@ import { renderRentalPage } from './rental.mjs';
 import { clubPrograms } from '../src/data/club-programs.mjs';
 import { compareEventStarts } from '../src/js/schedule-dates.js';
 import { journalRoutes } from '../src/data/journal.mjs';
-import { renderJournal } from './journal.mjs';
+import { linkJournalArticles, renderJournal } from './journal.mjs';
 import { renderSearchCatalogue } from './search-catalogue.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -427,7 +427,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (body.includes('<!-- THEME CONTROL -->')) themedBody = body.replace('<!-- THEME CONTROL -->', () => footerTheme);
     else if (body.includes('</footer>')) themedBody = body.replace('</footer>', () => footerTheme + '</footer>');
     else themedBody = body + '<footer class="theme-footer">' + footerTheme + '</footer>';
-    const pageBody = prepareConsentDocuments(themedBody);
+    const pageBody = prepareConsentDocuments(linkJournalArticles(themedBody));
     const typeset = typesetText(documents.has(page.slug) ? formatDocumentTables(pageBody) : pageBody);
     const contentBody = delivery.rewriteHTML(markDeferredBackgrounds(typeset), { base, slug: page.slug });
     const scriptTags = scriptsFor(page).map(name => {

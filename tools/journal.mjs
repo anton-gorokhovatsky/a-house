@@ -3,6 +3,14 @@ import { journalArchive, journalStories } from '../src/data/journal.mjs';
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const storyURL = story => '@@ROOT@@news/' + story.slug + '/';
+const articleDestinations = new Map(journalStories.map(story => [story.source, storyURL(story)]));
+
+export function linkJournalArticles(html) {
+  return html.replace(/(\shref=")([^"]+)"/g, (attribute, prefix, href) => {
+    const destination = articleDestinations.get(href);
+    return destination ? `${prefix}${destination}"` : attribute;
+  });
+}
 
 function metadata({ series, date }) {
   return `<p class="home-meta">${escape(series)} · <time datetime="${date}">${dates.format(new Date(date))}</time></p>`;
@@ -30,6 +38,7 @@ function storyCard(story, lead = false) {
 export async function renderJournal(page, readSource) {
   if (page.journal === true) {
     const [feature, ...more] = journalStories;
+    more.sort((left, right) => right.date.localeCompare(left.date));
     return `<main id="site-content" class="home-editorial journal-page" tabindex="-1" data-restore-fragment>
       <header class="journal-masthead">
         <div><h1>A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>

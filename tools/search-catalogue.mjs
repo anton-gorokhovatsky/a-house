@@ -44,8 +44,8 @@ export function renderSearchCatalogue(routes, project, base) {
     const href = event ? eventDestination(event, base + 'calendar/') : base + page.slug + '/';
     if (catalogue.has(href)) continue;
     catalogue.set(href, {
-      href, title: event?.title ?? page.title, summary: event?.summary ?? page.description,
-      keywords: event ? [event.venue, event.kind].filter(Boolean).join(' ') : '',
+      href, title: event?.title ?? page.searchTitle ?? page.title, summary: event?.summary ?? page.description,
+      keywords: event ? [event.venue, event.kind].filter(Boolean).join(' ') : page.searchKeywords ?? '',
       section: event ? 'Календарь' : page.journal ? 'Журнал A–News' : 'A–House'
     });
   }

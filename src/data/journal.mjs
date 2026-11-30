@@ -1,3 +1,5 @@
+import { journalAdditions } from './journal-additions.mjs';
+
 export const journalArchive = 'https://news.ahouseproject.com/';
 
 const picture = (file, width, height, alt, credit) => ({
@@ -51,13 +53,15 @@ export const journalStories = [
     source: journalArchive + 'novyj-dom-a-house-v-bolshom-afanasevskom-pereulke/',
     separateCover: true, related: ['bilbao', 'ges-2'],
     visitorLink: { href: '@@ROOT@@#visit', title: 'Адрес и часы Дома A–House' }
-  }
+  },
+  ...journalAdditions
 ];
 
 export const journalRoutes = [
   { slug: 'news', title: 'Журнал A–News — A–House', description: 'Онлайн-журнал A–House об архитектуре, дизайне и культуре.', journal: true },
   ...journalStories.map(story => ({
     slug: 'news/' + story.slug, title: story.title + ' — A–News', description: story.lead,
-    journal: story.slug, shareImage: story.image.file
+    journal: story.slug, shareImage: story.image.file,
+    searchTitle: story.title, searchKeywords: story.searchKeywords
   }))
 ];
