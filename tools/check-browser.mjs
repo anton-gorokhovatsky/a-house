@@ -1309,6 +1309,21 @@ async function checkHomeRoutes(page, mobile) {
   });
   await page.goto(url + '#visit');
   assert.equal(await page.title(), 'Дома и адреса — A–House');
+  const places = await section('visit').locator('.home-places > article').evaluateAll(async houses => {
+    await document.fonts.ready;
+    return houses.map(house => {
+      const links = house.querySelector('.home-links').getBoundingClientRect();
+      const photo = house.querySelector('.home-place-media').getBoundingClientRect();
+      const events = house.querySelector('[data-venue-program]').getBoundingClientRect();
+      return { linksEnd: links.bottom, photoStart: photo.top, photoEnd: photo.bottom, eventsStart: events.top };
+    });
+  });
+  assert.equal(places.length, 2);
+  assert.ok(places.every(({linksEnd, photoStart, photoEnd, eventsStart}) => linksEnd <= photoStart && photoEnd <= eventsStart),
+    'Each house must introduce the place and show its photo before listing events');
+  if (!mobile) {
+    assert.ok(Math.abs(places[0].photoStart - places[1].photoStart) < 1, 'The two house photos must share a top edge');
+  }
   const visitHeadingStyle = await headingStyle('#visit-heading');
   await checkSkipLink(page, 'visit');
   await checkReadingReturn(page, mobile);
