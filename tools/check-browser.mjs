@@ -92,6 +92,30 @@ async function checkAboutFilm(page) {
   }
 }
 
+async function checkHomeIllustratedEvent(page) {
+  await page.clock.setFixedTime(new Date('2026-11-30T12:00:00+03:00'));
+  await page.goto(url);
+  const featured = page.locator('[data-home-now]');
+  const today = featured.locator('#architectural-photography');
+  assert.equal(await today.locator('[data-relative-date]').innerText(), 'Сегодня в\u00a018:00');
+  const image = today.locator('img');
+  const width = await image.evaluate(async element => {
+    await element.decode();
+    return element.getBoundingClientRect().width;
+  });
+  const section = await page.locator('.home-program-head').boundingBox();
+  assert.ok(Math.abs(width - section.width) < 1, 'The lead photograph must span the entire programme');
+  assert.equal(await page.locator('#architectural-photography').count(), 1);
+
+  await page.clock.setFixedTime(new Date('2026-12-01T12:00:00+03:00'));
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow')));
+  const next = featured.locator('#construction-innovation-pilots');
+  assert.equal(await next.locator('[data-relative-date]').innerText(), 'Сегодня в\u00a018:30');
+  assert.ok(await next.locator('img').isVisible());
+  assert.equal(await today.count(), 0);
+  assert.ok(!await page.locator('#architectural-photography').isVisible());
+}
+
 async function checkMobileExhibition(page) {
   const events = await readEventCatalog();
   const feature = events.find(event => event.home === 'feature');
@@ -1476,6 +1500,7 @@ async function checkWebKit() {
   const nextTab = process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   const phone = await browserPage({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
   await checkPublicationEntry(phone, true);
+  await checkHomeIllustratedEvent(phone);
   await checkMobileExhibition(phone);
   await phone.goto(url + '#visit');
   await checkSkipLink(phone, 'visit', nextTab);

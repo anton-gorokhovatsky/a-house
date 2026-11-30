@@ -170,10 +170,23 @@
 .home-program-links { display: flex; flex-wrap: wrap; gap: 0 1.45rem; margin-top: clamp(.85rem, 1.8vw, 1.65rem); }
 .home-program-links a { display: inline-block; align-content: center; min-height: 44px; }
 .home-events { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: var(--group); }
-/* Show the next pair. Date rollover updates hidden rows, and shared event links still open in place. */
-[data-home-events] > article:nth-child(n + 3 of :not([hidden])):not(:target, :has(:target)) { display: none; }
-.home-today:not([hidden]) { margin-block-end: var(--group); }
+/* Keep all of today's events and use the rest of the first row for upcoming events. */
+[data-home-events] > article:nth-child(n + 3 of :not([hidden])):not([data-home-today], :target, :has(:target)) { display: none; }
 .home-program [data-relative-date] { color: var(--ink); font-weight: var(--emphasis-weight); }
+.home-event-photo { display: none; }
+.home-page .home-feature-slot .home-event-photo {
+  display: block; margin-block-start: clamp(.9rem, 2vw, 1.75rem);
+}
+.home-feature-slot .home-event-photo img {
+  inline-size: 100%; block-size: auto; aspect-ratio: 2.3; max-block-size: 56svh;
+  object-fit: cover; object-position: center 55%;
+}
+.home-feature-slot .home-event-photo figcaption { margin-block-start: .35rem; }
+.home-page .home-feature-slot .home-event h3 {
+  font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.08;
+}
+.home-feature-slot .home-event-link { display: inline-block; min-block-size: 44px; align-content: center; }
+.home-feature-slot .home-event .home-event-link::after { content: none; }
 .home-event-main { position: relative; }
 .home-event-link::after { content: ''; position: absolute; inset: 0; }
 .home-event .home-meta { display: flex; flex-wrap: wrap; gap: .12rem .9rem; }
@@ -188,6 +201,22 @@
 .home-events .home-feature .home-feature-photo { display: none; }
 .home-page .home-events .home-feature h3 { font-size: var(--story-size); line-height: 1.07; }
 .home-events .home-feature-visit { padding-top: .6rem; }
+@media (min-width: 48.001em) {
+  .home-feature-slot .home-event-main {
+    display: grid; grid-template-areas: "when summary" "title summary";
+    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
+    column-gap: var(--group); align-items: start;
+  }
+  .home-feature-slot .home-event-main > .home-meta { grid-area: when; }
+  .home-feature-slot .home-event-info { display: contents; }
+  .home-feature-slot .home-event-info > h3 { grid-area: title; margin-block-start: .32rem; }
+  .home-page .home-feature-slot .home-event-info > p { grid-area: summary; margin: 0; max-inline-size: 50ch; }
+}
+@media (max-width: 48em) {
+  .home-feature-slot .home-event { display: flex; flex-direction: column; }
+  .home-page .home-feature-slot .home-event-photo { order: -1; margin-block: 0 .9rem; }
+  .home-feature-slot .home-event-photo img { aspect-ratio: 1.6; max-block-size: 34svh; }
+}
 
 .home-friend-promo-inner {
   display: grid; gap: var(--story-gap) var(--group); align-items: center;

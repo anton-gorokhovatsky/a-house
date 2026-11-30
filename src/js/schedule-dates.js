@@ -21,6 +21,13 @@ export function compareUpcomingEvents(a, b, day) {
   return Number(isEventToday(b, day)) - Number(isEventToday(a, day)) || compareEventStarts(a, b);
 }
 
+export function selectHomeFeature(orderedEvents, day) {
+  const illustrated = orderedEvents.filter(event => event.homeCover && event.end >= day);
+  return illustrated.find(event => isEventToday(event, day))
+    ?? illustrated.find(event => event.homePriority)
+    ?? illustrated[0];
+}
+
 export function updateScheduleDate(card, day) {
   const { start, end, time, kind } = card.dataset;
   const absolute = card.querySelector('[data-absolute-date]');

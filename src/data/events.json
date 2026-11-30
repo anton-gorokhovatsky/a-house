@@ -60,6 +60,12 @@
     "kind": "Паблик-ток", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "Фотографы из A–Index обсудят, как выбрать точку съёмки и свет, зачем в кадре люди и как соцсети изменили взгляд на архитектуру.",
     "home": "card",
+    "homePhoto": {
+      "file": "media/home/architectural-photography-1500.jpg", "width": 1500, "height": 1040,
+      "small": { "file": "media/home/architectural-photography-780.jpg", "width": 780 },
+      "alt": "Изогнутый фасад из деревянных реек над рядом бетонных колонн",
+      "caption": "Фото из анонса Академии restore:"
+    },
     "access": "Регистрация завершена.",
     "links": [
       { "url": "https://re-store.ru/promo/academy/", "label": "Страница события на сайте restore:", "role": "event-page" },
@@ -70,6 +76,7 @@
     "id": "construction-innovation-pilots",
     "moscowBusiness": {
       "anchor": "meeting-1", "image": "Rectangle_26-3ff2195a3632.webp",
+      "imageAlt": "Люди у высоких окон с видом на Москву",
       "lead": "Презентация раздела «Инновации на A–Index»",
       "description": "Паблик-ток объединит девелоперов, архитекторов, продуктологов и технических директоров. Участники познакомятся с инновационными решениями из раздела A–Index и каталога МИК, обсудят актуальные задачи строительного рынка и подберут объекты для пилотного внедрения технологий.",
       "speakers": "Игорь Грабовский (TSMCERAMIC), Иван Меняйлов (NKSecure), Алексей Дьяченко (TurboContract), Рустам Саидов (ARCHPLAY Development), Алексей Торов (Генпро), Наталья Маркова (Новая Эра)."
@@ -90,6 +97,11 @@
     "kind": "Практикум", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
     "summary": "Команда Prosecco Show проведёт упражнения по импровизации в парах и группах. Участники попробуют принимать решения, когда обстоятельства меняются на ходу.",
     "home": "card",
+    "homePhoto": {
+      "file": "media/home/business-improvisation-1280.webp", "width": 1280, "height": 886,
+      "alt": "Ряды прозрачных кресел в двухсветном зале с деревянной галереей",
+      "caption": "Зал Строгановых, Дом предпринимателя"
+    },
     "price": "3 000 ₽",
     "booking": { "url": "https://dompred.ru/events/bez-stsenariya-kak-deystvovat-kogda-plan-perestal-rabotat#bez-stsenariya-kak-deystvovat-kogda-plan-perestal-rabotat", "label": "Записаться" },
     "links": [{ "url": "https://dompred.ru/events/bez-stsenariya-kak-deystvovat-kogda-plan-perestal-rabotat", "label": "Страница встречи", "role": "event-page" }]
@@ -111,6 +123,11 @@
     "kind": "Встреча", "venueId": "entrepreneur", "address": "Зал Мамонтова, Малый Каретный пер., 11, стр. 10",
     "summary": "Алексей Бирюков, основатель Idaproject, обсудит с Виталием Климовым из Точка Банка, как команда внедряет ИИ в продукты и оценивает выгоду от этих затрат.",
     "home": "card",
+    "homePhoto": {
+      "file": "media/home/ai-adoption-in-business-1280.webp", "width": 1280, "height": 590,
+      "alt": "Прозрачные кресла и светлая деревянная стена в лекционном зале",
+      "caption": "Фото из анонса Дома предпринимателя"
+    },
     "price": "3 000 ₽",
     "booking": { "url": "https://dompred.ru/events/vnedrenie-ii-v-biznes-kak-preodolet-soprotivlenie-komandy-povysit-effektivnost-i-prodolzhat-rasti-be#vnedrenie-ii-v-biznes-kak-preodolet-soprotivlenie-komandy-povysit-effektivnost-i-prodolzhat-rasti-be", "label": "Записаться" },
     "links": [{ "url": "https://dompred.ru/events/vnedrenie-ii-v-biznes-kak-preodolet-soprotivlenie-komandy-povysit-effektivnost-i-prodolzhat-rasti-be", "label": "Страница встречи", "role": "event-page" }]
@@ -133,6 +150,11 @@
     "kind": "Встреча чайного клуба", "venueId": "entrepreneur", "address": "Библиотека предпринимателя, Малый Каретный пер., 11, стр. 10",
     "summary": "Евгений Ледовский-Колокольников познакомит гостей с китайской и русской традициями чаепития. За дегустацией участники поговорят о торговле России с Китаем и семейном чайном деле.",
     "home": "card",
+    "homePhoto": {
+      "file": "media/home/entrepreneur-tea-trade-1280.webp", "width": 1280, "height": 590,
+      "alt": "Длинный стол с настольными лампами и книжный стеллаж",
+      "caption": "Фото из анонса Дома предпринимателя"
+    },
     "price": "2 500 ₽",
     "booking": { "url": "https://dompred.ru/events/chaynoe-delo-ot-kuptsov-pervoy-gildii-do-nashikh-dney#chaynoe-delo-ot-kuptsov-pervoy-gildii-do-nashikh-dney", "label": "Записаться" },
     "links": [{ "url": "https://dompred.ru/events/chaynoe-delo-ot-kuptsov-pervoy-gildii-do-nashikh-dney", "label": "Страница встречи", "role": "event-page" }]
@@ -150,7 +172,7 @@
   },
   {
     "id": "international-talent-moscow",
-    "moscowBusiness": { "anchor": "meeting-2", "image": "Rectangle_25-095858c89629.webp" },
+    "moscowBusiness": { "anchor": "meeting-2", "image": "Rectangle_25-095858c89629.webp", "imageAlt": "Два собеседника в креслах напротив друг друга" },
     "title": "Иностранные таланты в Москве: как привлекать лучших специалистов",
     "start": "2026-12-11", "end": "2026-12-11", "time": "18:30",
     "kind": "Деловая сессия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -160,7 +182,7 @@
   },
   {
     "id": "retail-robotics",
-    "moscowBusiness": { "anchor": "meeting-3", "image": "Rectangle_24-72c8fb2f637d.png" },
+    "moscowBusiness": { "anchor": "meeting-3", "image": "Rectangle_24-72c8fb2f637d.png", "imageAlt": "Ювелирные украшения в изгибающейся стеклянной витрине" },
     "title": "Ритейл будущего: как роботы меняют магазины, склады и клиентский опыт",
     "start": "2026-12-14", "end": "2026-12-14", "time": "18:30",
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -170,7 +192,7 @@
   },
   {
     "id": "retail-shelf-space",
-    "moscowBusiness": { "anchor": "meeting-4", "image": "Rectangle_23-7453d33b68be.png" },
+    "moscowBusiness": { "anchor": "meeting-4", "image": "Rectangle_23-7453d33b68be.png", "imageAlt": "Вазы и книги на тёмных полках с подсветкой" },
     "title": "За место на полке: как бренду попасть в большой ритейл",
     "start": "2026-12-18", "end": "2026-12-18", "time": "18:30", "endTime": "21:00",
     "kind": "Лекция-практикум", "venueId": "house", "address": "Большой Афанасьевский пер., 14, 2-й этаж",
@@ -181,7 +203,7 @@
   },
   {
     "id": "longevity-business",
-    "moscowBusiness": { "anchor": "meeting-5", "image": "Rectangle_22-83f8d12d6327.png" },
+    "moscowBusiness": { "anchor": "meeting-5", "image": "Rectangle_22-83f8d12d6327.png", "imageAlt": "Архитектурная визуализация здания с сеткой квадратных окон среди деревьев" },
     "title": "Лонжевити: как на самом деле продлить жизнь и построить бизнес будущего",
     "start": "2026-12-23", "end": "2026-12-23", "time": "18:30", "endTime": "21:00",
     "kind": "Деловая сессия", "venueId": "house", "address": "Большой Афанасьевский пер., 14, 2-й этаж",

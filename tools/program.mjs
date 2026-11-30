@@ -1,5 +1,6 @@
-import { compareEventStarts, isEventToday, moscowDay } from '../src/js/schedule-dates.js';
+import { compareEventStarts, compareUpcomingEvents, isEventToday, moscowDay, selectHomeFeature } from '../src/js/schedule-dates.js';
 import { bookingLabel, eventAddress, eventDestination, scheduleAttributes, scheduleDate } from './calendar.mjs';
+import { institutionPages } from '../src/data/institution-pages.mjs';
 
 const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -21,15 +22,48 @@ function dateLine(event, today) {
 }
 
 function attributes(event, today) {
-  return 'id="' + esc(event.id) + '" ' + scheduleAttributes(event) + (event.end < today ? ' hidden' : '');
+  return 'id="' + esc(event.id) + '" ' + scheduleAttributes(event) +
+    (event.homeCover ? ' data-home-cover="1"' : '') +
+    (event.homePriority ? ' data-home-priority="1"' : '') +
+    (isEventToday(event, today) ? ' data-home-today' : '') +
+    (event.end < today ? ' hidden' : '');
 }
 
-function eventCard(event, today, base) {
+const venuePhotos = {
+  house: institutionPages.residents.photo,
+  entrepreneur: institutionPages.dompredprinimatelya.photo,
+  'ММОМА': institutionPages.education.photo
+};
+
+function programCover(event, imageSize) {
+  const photo = event.homePhoto ?? event.photos?.[0];
+  if (photo) return photo;
+  if (event.moscowBusiness?.imageAlt) {
+    const file = 'media/' + event.moscowBusiness.image;
+    const size = imageSize(file);
+    if (size) return { file, width: size.width, height: size.height, alt: event.moscowBusiness.imageAlt };
+  }
+  const venue = venuePhotos[event.venueId || event.shortVenue];
+  if (!venue) return;
+  const caption = ['Площадка события — ' + event.venue, venue.caption].filter(Boolean).join(' · ');
+  return { ...venue, file: 'media/' + venue.file, caption };
+}
+
+function eventPhoto(photo, base, featured) {
+  if (!photo) return '';
+  const source = esc(base + photo.file);
+  const responsive = photo.small ? ` srcset="${esc(base + photo.small.file)} ${photo.small.width}w, ${source} ${photo.width}w" sizes="(max-width: 48em) 90vw, min(90vw, 1328px)"` : '';
+  const loading = featured ? 'fetchpriority="high"' : 'loading="lazy"';
+  const caption = photo.caption ? '<figcaption>' + esc(photo.caption) + '</figcaption>' : '';
+  return `<figure class="home-event-photo"><img src="${source}"${responsive} width="${photo.width}" height="${photo.height}" alt="${esc(photo.alt)}" ${loading} decoding="async">${caption}</figure>`;
+}
+
+function eventCard(event, today, base, featured) {
   const href = eventDestination(event, base + 'calendar/');
   const heading = event.legacyHeading || event.id + '-home-title';
   const terms = [event.access ? esc(event.access) : '', event.price ? '<span class="home-event-amount">' + esc(event.price) + '</span>' : ''];
   const admission = event.booking
-    ? '<a class="home-event-admission" href="' + esc(event.booking.url) + '">' + bookingLabel(event) + '</a>'
+    ? '<a class="home-event-admission" data-event-booking href="' + esc(event.booking.url) + '">' + bookingLabel(event) + '</a>'
     : terms.filter(Boolean).join(' · ');
   return `<article class="home-event" ${attributes(event, today)}>
     <div class="home-event-main">
@@ -41,15 +75,16 @@ function eventCard(event, today, base) {
     </div>
     ${event.address ? '<p class="home-detail">' + esc(event.address) + '.</p>' : ''}
     ${admission ? '<p class="home-event-price">' + admission + '</p>' : ''}
+    ${eventPhoto(event.homeCover, base, featured)}
   </article>`;
 }
 
-function featurePhoto(event, base) {
+function featurePhoto(event, base, featured) {
   if (!event.photos?.length) return '';
   const mobileLead = event.photos.find(photo => photo.mobileLead) || event.photos[0];
   const images = event.photos.map((photo, index) => {
     const classes = [index ? 'home-photo-detail' : '', photo === mobileLead ? 'home-photo-lead' : ''].filter(Boolean);
-    const priority = photo === mobileLead ? 'fetchpriority="high"' : 'loading="lazy"';
+    const priority = featured && photo === mobileLead ? 'fetchpriority="high"' : 'loading="lazy"';
     return '<img class="' + classes.join(' ') + '" ' + priority + ' src="' + esc(base + photo.file) +
       '" width="' + esc(photo.width) + '" height="' + esc(photo.height) + '" alt="' + esc(photo.alt) + '">';
   }).join('');
@@ -67,15 +102,8 @@ export function renderVenueProgram(events, venue, base, today = moscowDay()) {
     <p data-venue-empty${items ? ' hidden' : ''}>Новые даты пока не объявлены.</p></div>`;
 }
 
-export function renderProgram(events, featureTemplate, base, today = moscowDay()) {
-  const spotlight = events.find(event => event.home === 'feature');
-  const cards = events.filter(event => event !== spotlight && (event.home === 'card' || event.end >= today))
-    .sort(compareEventStarts);
-  const todayCards = cards.filter(event => isEventToday(event, today));
-  const laterCards = cards.filter(event => !isEventToday(event, today));
-  const featureIsToday = spotlight && isEventToday(spotlight, today);
-  const featureIsCurrent = Boolean(spotlight && !featureIsToday && spotlight.start <= today && today <= spotlight.end);
-  const fields = spotlight && {
+function photoExhibition(spotlight, featureTemplate, base, today, featured) {
+  const fields = {
     attrs: attributes(spotlight, today), date: scheduleDate(spotlight, dateLine(spotlight, today)), kind: esc(spotlight.kind),
     title: esc(spotlight.title).replace(/^(.*?\. )(.+)$/, '$1<span>$2</span>'),
     url: esc(eventDestination(spotlight, base + 'calendar/')),
@@ -85,15 +113,22 @@ export function renderProgram(events, featureTemplate, base, today = moscowDay()
     place: eventAddress(spotlight, (spotlight.city ? '<span class="home-feature-city">' + esc(spotlight.city) + ', </span>' : '') +
       esc(spotlight.address || spotlight.venue)),
     booking: spotlight.booking ? '<a class="home-action" data-event-booking href="' + esc(spotlight.booking.url) + '">' + bookingLabel(spotlight) + '</a>' : '',
-    figure: featurePhoto(spotlight, base)
+    figure: featurePhoto(spotlight, base, featured)
   };
-  const feature = fields ? featureTemplate.replace(/\{\{(\w+)\}\}/g, (_, key) => fields[key]) : '';
-  if (featureIsToday) todayCards.push(spotlight);
-  const renderCard = event => event === spotlight ? feature : eventCard(event, today, base);
+  return featureTemplate.replace(/\{\{(\w+)\}\}/g, (_, key) => fields[key]);
+}
+
+export function renderProgram(events, featureTemplate, base, imageSize, today = moscowDay()) {
+  const cards = events.filter(event => event.home || event.end >= today).map(event => ({
+    ...event, homeCover: programCover(event, imageSize), homePriority: event.home === 'feature'
+  })).sort((a, b) => compareUpcomingEvents(a, b, today));
+  const featured = selectHomeFeature(cards, today);
+  const renderCard = event => event.id === 'light-of-time'
+    ? photoExhibition(event, featureTemplate, base, today, event === featured)
+    : eventCard(event, today, base, event === featured);
   return {
-    feature: featureIsToday ? '' : feature,
-    todayCards: todayCards.sort(compareEventStarts).map(renderCard).join('\n'),
-    cards: laterCards.map(renderCard).join('\n'),
-    featureIsCurrent, hasEvents: todayCards.length > 0 || laterCards.some(event => event.end >= today) || Boolean(spotlight && spotlight.start > today)
+    feature: featured ? renderCard(featured) : '',
+    cards: cards.filter(event => event !== featured).map(renderCard).join('\n'),
+    hasEvents: cards.some(event => event.end >= today)
   };
 }

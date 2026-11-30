@@ -214,7 +214,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const periodicals = projects.flatMap(project => project.href === '@@ROOT@@press/#a-state'
     ? [project, aBuildPeriodical] : [project]);
   const homeEvents = scheduledEvents.filter(event => event.home !== false);
-  const program = renderProgram(homeEvents, await source('partials/program-feature.html'), base);
+  const program = renderProgram(homeEvents, await source('partials/program-feature.html'), base, delivery.imageSize);
   const comfort = events.find(event => event.id === 'designing-comfort');
   const themeControl = await source('partials/theme-control.html');
   const menuTheme = themeControl.replaceAll('{{themeId}}', 'menu-theme');
@@ -354,7 +354,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace(/\{\{venue\.(\w+)\.(\w+)\}\}/g, (_, name, field) => escape(venues[name][field]))
       .replace('<!-- FRIEND ORDER -->', () => orderForm)
       .replace('<!-- MEMBER FORM -->', () => applicationForm)
-      .replace('<!-- TODAY EVENTS -->', () => program.todayCards)
       .replace('<!-- PROGRAM FEATURE -->', () => program.feature)
       .replace('<!-- PROGRAM EVENTS -->', () => program.cards)
       .replace(/<!-- VENUE PROGRAM (\w+) -->/g, (_, key) => renderVenueProgram(home ? homeEvents : scheduledEvents, venues[key].name, base))
@@ -378,8 +377,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PROJECT DIRECTIONS -->', () => projectGroups)
       .replace('<!-- PRINT ISSUES -->', () => printArchive)
       .replace('<!-- FRIEND EDITIONS -->', () => renderSubscriptionEntries(printEditions))
-      .replace('{{todayHidden}}', program.todayCards ? '' : ' hidden')
-      .replace('{{featureHidden}}', program.featureIsCurrent ? '' : ' hidden')
+      .replace('{{featureHidden}}', program.feature ? '' : ' hidden')
       .replace('{{emptyHidden}}', program.hasEvents ? ' hidden' : '')
       .replace('<!-- EVENT CALENDAR -->', () => renderCalendar(events, base))
       .replace('<!-- EVENT PAGE -->', () => renderEventPage(page.event, base))

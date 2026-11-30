@@ -78,5 +78,5 @@ export async function loadImageDelivery(root) {
       return result;
     });
   }
-  return { assetURL, rewriteCSS, rewriteHTML };
+  return { assetURL, imageSize: file => manifest.images[file]?.full, rewriteCSS, rewriteHTML };
 }

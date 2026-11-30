@@ -1,4 +1,4 @@
-import { compareEventStarts, isEventToday, moscowDay, updateScheduleDate } from './schedule-dates.js';
+import { compareUpcomingEvents, isEventToday, moscowDay, selectHomeFeature, updateScheduleDate } from './schedule-dates.js';
 
 (() => {
   const homeTitle = document.title;
@@ -147,13 +147,11 @@ import { compareEventStarts, isEventToday, moscowDay, updateScheduleDate } from 
   });
 
   // The calendar keeps the same public event address before and after the last day.
-  const todaysEvents = document.querySelector('[data-home-today]');
   const events = document.querySelector('[data-home-events]');
   const emptyEvents = document.querySelector('[data-events-empty]');
   const archive = document.querySelector('[data-past-calendar]');
-  const entries = [...document.querySelectorAll('#program [data-end]')];
+  const entries = [...document.querySelectorAll('#program [data-end]')].map(card => ({ card, ...card.dataset }));
   const spotlight = document.querySelector('[data-home-now]');
-  const featured = document.querySelector('#program .home-feature');
   let displayedDay;
   function openArchivedEvent(target) {
     const item = target?.closest('#program [data-end]');
@@ -167,18 +165,20 @@ import { compareEventStarts, isEventToday, moscowDay, updateScheduleDate } from 
     const today = moscowDay();
     if (today === displayedDay) return;
     displayedDay = today;
-    for (const item of entries) {
-      const { start, end } = item.dataset;
+    const ordered = entries.toSorted((a, b) => compareUpcomingEvents(a, b, today));
+    const featured = selectHomeFeature(ordered, today);
+    const focused = document.activeElement;
+    let followingCard = null;
+    for (const entry of ordered.reverse()) {
+      const { card: item, end } = entry;
       const expired = end < today;
       item.hidden = expired;
-      if (!expired) {
-        let destination = events;
-        if (isEventToday(item.dataset, today)) destination = todaysEvents;
-        else if (item === featured && start <= today) destination = spotlight;
-        if (item.parentElement !== destination) {
-          const next = [...destination.children].find(entry => compareEventStarts(entry.dataset, item.dataset) > 0);
-          destination.insertBefore(item, next || null);
-        }
+      item.toggleAttribute('data-home-today', isEventToday(entry, today));
+      if (entry === featured) {
+        if (item.parentElement !== spotlight) spotlight.append(item);
+      } else {
+        if (item.parentElement !== events || item.nextElementSibling !== followingCard) events.insertBefore(item, followingCard);
+        followingCard = item;
       }
       updateScheduleDate(item, today);
       const booking = item.querySelector('[data-event-booking]');
@@ -187,9 +187,9 @@ import { compareEventStarts, isEventToday, moscowDay, updateScheduleDate } from 
       const yearLabel = item.querySelector('[data-event-year]');
       if (yearLabel) yearLabel.textContent = expired || year !== today.slice(0, 4) ? '\u00a0' + year : '';
     }
-    todaysEvents.hidden = !todaysEvents.querySelector(':scope > :not([hidden])');
-    spotlight.hidden = !spotlight.querySelector(':scope > :not([hidden])');
-    emptyEvents.hidden = !todaysEvents.hidden || Boolean(events.querySelector(':scope > :not([hidden])'));
+    spotlight.hidden = !featured;
+    emptyEvents.hidden = ordered.some(entry => entry.end >= today);
+    if (focused !== document.activeElement && focused?.getClientRects().length) focused.focus({ preventScroll: true });
     openArchivedEvent(hashTarget());
   }
   refreshDates();
