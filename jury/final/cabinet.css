@@ -138,6 +138,8 @@ h1, h2 { font-family: var(--display-face); font-weight: 400; letter-spacing: nor
   background-color: var(--sky-dark);
   background-image: linear-gradient(180deg, var(--sky-dark), #525774 55%, var(--sky-boundary));
 }
+.masthead[data-sticky] { position: sticky; inset-block-start: 0; z-index: 2; }
+:root:has(.masthead[data-sticky]) { scroll-padding-block-start: calc(var(--masthead-height, 0px) + .5rem); }
 .masthead + .scene:not(.catalogue), .masthead + .catalogue .welcome {
   --sky: linear-gradient(180deg, var(--sky-boundary) 0%, var(--sky-light-stops));
 }
@@ -750,12 +752,22 @@ body:has(.sheet-dialog[open]) { overflow: hidden; }
   .wrap { --gutter: 22px; }
   .masthead-inner { min-block-size: 136px; }
   .masthead-inner:has(nav) {
+    grid-template-areas: "brand exit" "menu menu";
     min-block-size: 0;
     gap: .375rem .5rem;
     padding-block: .75rem .5rem;
   }
+  .masthead-inner:has(nav) img { justify-self: start; }
+  .masthead-inner:has(nav) form { align-self: center; }
   .masthead-inner nav { column-gap: clamp(.5rem, 5vw - .5rem, 1rem); }
-  .masthead-inner nav a { min-inline-size: min(100%, 2.75rem); }
+  .masthead-inner nav a {
+    flex: 1 1 min(8em, 100%);
+    min-inline-size: 44px;
+    max-inline-size: max-content;
+    min-block-size: 44px;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
   .masthead-inner:has(nav) button { padding-inline: .625rem; }
   .hero { min-block-size: 700px; padding-block: 80px 50px; }
   .hero img { width: min(100%, 240px); }

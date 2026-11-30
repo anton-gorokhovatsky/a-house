@@ -876,18 +876,21 @@ try {
         await document.fonts.ready;
         const logo = header.querySelector('img').getBoundingClientRect();
         const controls = [...header.querySelectorAll('nav a, button')].map(el => el.getBoundingClientRect());
+        const [projects, ranking, logout] = controls;
         const separated = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+        const row = (a, b) => Math.abs(a.top + a.bottom - b.top - b.bottom) < 2;
         return {
           height:header.getBoundingClientRect().height,
-          sameRow:controls.every(box => Math.abs(box.top + box.bottom - controls[0].top - controls[0].bottom) < 2),
+          aligned:controls.length === 3 && row(logo,logout) && row(projects,ranking) &&
+            [projects,ranking].every(box => box.top >= Math.max(logo.bottom,logout.bottom)),
           usable:controls.length === 3 && controls.every((box, i) => box.width >= 44 && box.height >= 44 &&
-            box.top >= logo.bottom && box.left >= 0 && box.right <= innerWidth + 1 &&
-            controls.slice(i + 1).every(other => separated(box, other)))
+            separated(box,logo) && box.left >= 0 && box.right <= innerWidth + 1 &&
+            controls.slice(i + 1).every(other => separated(box,other)))
         };
       });
-      const checkMastheadRow = async () => {
-        const { height, sameRow, usable } = await mastheadGeometry();
-        assert.ok(height < 120 && sameRow && usable, JSON.stringify({height,sameRow,usable}));
+      const checkMastheadRows = async () => {
+        const { height, aligned, usable } = await mastheadGeometry();
+        assert.ok(height < 120 && aligned && usable, JSON.stringify({height,aligned,usable}));
       };
       const menuUnderlines = await page.locator('.masthead nav a').evaluateAll(links => links.map(link => {
         const {textDecorationColor, textDecorationThickness, textUnderlineOffset} = getComputedStyle(link);
@@ -896,12 +899,12 @@ try {
       assert.equal(menuUnderlines.length, 2);
       assert.deepEqual(menuUnderlines[0],menuUnderlines[1]);
       await checkStepButtons();
-      if (mobile) await checkMastheadRow();
+      if (mobile) await checkMastheadRows();
       const catalogueViewport = page.viewportSize();
       await page.setViewportSize({ width:mobile ? 320 : 740, height:catalogueViewport.height });
       await checkStepButtons();
       if (mobile) {
-        await checkMastheadRow();
+        await checkMastheadRows();
         const zoom = await page.addStyleTag({url:'/text-200.css'});
         assert.ok((await mastheadGeometry()).usable);
         await zoom.evaluate(node => node.remove());
@@ -991,7 +994,7 @@ try {
         await page.evaluate(() => scrollTo(0, 0));
       }
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-      const projectsLink = page.getByRole('link', { name: 'Работы', exact:true });
+      const projectsLink = page.getByRole('link', { name: 'Проекты участников', exact:true });
       const motion = page.waitForFunction(() =>
         scrollY > 10 && document.querySelector('#projects').getBoundingClientRect().top > 10);
       await act(projectsLink);

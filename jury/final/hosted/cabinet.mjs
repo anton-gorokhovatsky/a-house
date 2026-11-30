@@ -19,6 +19,9 @@ const loginKey = 'jury.login.v1';
 const sessionKey = 'jury.session.v1/' + backend.origin;
 const validUserId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 let sessionEpoch = 0;
+const mastheadObserver = new ResizeObserver(([{ target }]) => {
+  if (target.isConnected) measureMasthead(target);
+});
 
 class AccessEnded extends Error {}
 
@@ -152,7 +155,7 @@ function sessionNotice(message, retry) {
   cabinet.innerHTML = headerContent(formOptions) + cabinetMarkup('<main class="scene"><div class="wrap content">' +
     '<p role="status">' + message + '</p>' + (retry ? '<button class="secondary" data-retry>Повторить загрузку</button>' : '') +
     '</div></main>');
-  bindLogout();
+  bindMasthead();
   if (retry) cabinet.querySelector('[data-retry]').onclick = openCabinet;
 }
 
@@ -188,8 +191,20 @@ async function openCabinet() {
   }
 }
 
-function bindLogout() {
-  cabinet.querySelector('header form').addEventListener('submit', event => {
+function measureMasthead(header) {
+  document.documentElement.style.setProperty('--masthead-height', header.getBoundingClientRect().height + 'px');
+}
+
+function bindMasthead() {
+  const header = cabinet.querySelector('.masthead');
+  mastheadObserver.disconnect();
+  if (header.hasAttribute('data-sticky')) {
+    measureMasthead(header);
+    mastheadObserver.observe(header);
+  } else {
+    document.documentElement.style.removeProperty('--masthead-height');
+  }
+  header.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
     try { sessionStorage.removeItem(loginKey); } catch { /* Optional remembered login. */ }
     leave(undefined, true);
@@ -310,15 +325,22 @@ function showCatalogue({ animateProjects = false } = {}) {
   const section = work ? 'work' : ranked ? 'rating' : 'works';
   cabinet.innerHTML = headerContent({ ...formOptions, section, showRanking: voting.data?.role !== 'observer' }) + content;
   document.title = (work?.title ?? (ranked ? 'Мой рейтинг работ' : 'Работы финалистов')) + ' · Меняя привычное';
-  bindLogout();
+  bindMasthead();
   const focusId = area === 'list' ? id : ranked && workId.test(id || '') ? 'rank-' + id : null;
   const projects = route === projectsId || route === 'works' ? document.getElementById(projectsId) : null;
   if (projects) {
     scrollToProjects(projects, animateProjects);
   } else {
     const focus = (focusId && document.getElementById(focusId)) || cabinet.querySelector('main h1');
-    if (focus.tagName === 'H1') focus.tabIndex = -1;
-    focus.focus();
+    const isHeading = focus.tagName === 'H1';
+    if (isHeading) focus.tabIndex = -1;
+    if (section === 'works') {
+      focus.focus();
+    } else {
+      focus.focus({ preventScroll: true });
+      if (isHeading) window.scrollTo({ top: 0, behavior: 'instant' });
+      else focus.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
   }
   const retry = cabinet.querySelector('[data-retry]');
   if (retry) retry.onclick = openCabinet;
@@ -339,6 +361,8 @@ function showCatalogue({ animateProjects = false } = {}) {
 
 function resetSession(revoke) {
   sessionEpoch++;
+  mastheadObserver.disconnect();
+  document.documentElement.style.removeProperty('--masthead-height');
   try { sessionStorage.removeItem(sessionKey); } catch { /* Storage may be disabled. */ }
   const token = session?.token;
   session = null;
@@ -437,6 +461,20 @@ async function openPdf(work, button) {
     }
   }
 }
+
+cabinet.addEventListener('focusin', event => {
+  const header = cabinet.querySelector('.masthead[data-sticky]');
+  const control = event.target;
+  if (!header || !control.closest('main') || control.closest('dialog')) return;
+  requestAnimationFrame(() => {
+    if (!header.isConnected || document.activeElement !== control) return;
+    const target = control.closest('label') || control;
+    const bounds = target.getBoundingClientRect();
+    if (bounds.bottom > 0 && bounds.top < header.getBoundingClientRect().bottom) {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  });
+});
 
 cabinet.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
