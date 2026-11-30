@@ -106,6 +106,10 @@ async function checkHomeIllustratedEvent(page) {
   const section = await page.locator('.home-program-head').boundingBox();
   assert.ok(Math.abs(width - section.width) < 1, 'The lead photograph must span the entire programme');
   assert.equal(await page.locator('#architectural-photography').count(), 1);
+  const moreEvents = page.locator('[data-home-events] > article:visible');
+  const upcoming = await page.locator('[data-home-events] > article:not([hidden])').evaluateAll(cards => cards.map(card => card.id));
+  assert.deepEqual(await moreEvents.evaluateAll(cards => cards.map(card => card.id)), upcoming.slice(0, 4),
+    'The overview shows the four next events after the illustrated feature');
 
   await page.clock.setFixedTime(new Date('2026-12-01T12:00:00+03:00'));
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow')));
@@ -114,6 +118,9 @@ async function checkHomeIllustratedEvent(page) {
   assert.ok(await next.locator('img').isVisible());
   assert.equal(await today.count(), 0);
   assert.ok(!await page.locator('#architectural-photography').isVisible());
+  assert.equal(await moreEvents.count(), 4);
+  assert.equal(await moreEvents.last().getAttribute('id'), upcoming[4],
+    'The following event fills the available place when the date rolls over');
 }
 
 async function checkMobileExhibition(page) {

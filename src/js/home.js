@@ -1,4 +1,4 @@
-import { compareUpcomingEvents, isEventToday, moscowDay, selectHomeFeature, updateScheduleDate } from './schedule-dates.js';
+import { compareUpcomingEvents, moscowDay, selectHomeFeature, updateScheduleDate } from './schedule-dates.js';
 
 (() => {
   const homeTitle = document.title;
@@ -173,7 +173,6 @@ import { compareUpcomingEvents, isEventToday, moscowDay, selectHomeFeature, upda
       const { card: item, end } = entry;
       const expired = end < today;
       item.hidden = expired;
-      item.toggleAttribute('data-home-today', isEventToday(entry, today));
       if (entry === featured) {
         if (item.parentElement !== spotlight) spotlight.append(item);
       } else {

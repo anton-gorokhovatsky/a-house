@@ -1,4 +1,4 @@
-import { compareEventStarts, compareUpcomingEvents, isEventToday, moscowDay, selectHomeFeature } from '../src/js/schedule-dates.js';
+import { compareEventStarts, compareUpcomingEvents, moscowDay, selectHomeFeature } from '../src/js/schedule-dates.js';
 import { bookingLabel, eventAddress, eventDestination, scheduleAttributes, scheduleDate } from './calendar.mjs';
 import { institutionPages } from '../src/data/institution-pages.mjs';
 
@@ -25,7 +25,6 @@ function attributes(event, today) {
   return 'id="' + esc(event.id) + '" ' + scheduleAttributes(event) +
     (event.homeCover ? ' data-home-cover="1"' : '') +
     (event.homePriority ? ' data-home-priority="1"' : '') +
-    (isEventToday(event, today) ? ' data-home-today' : '') +
     (event.end < today ? ' hidden' : '');
 }
 
