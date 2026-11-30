@@ -938,6 +938,7 @@ try {
       assert.equal(await page.locator('.works .work-mark:not(.is-scored)').count(), 13);
       await act(page.getByRole('link', { name: 'Мой рейтинг работ' }));
       await page.locator('.ranking').waitFor();
+      assert.equal(await page.locator('.masthead').evaluate(header => getComputedStyle(header).position), 'static');
       assert.equal(await page.locator('.ranking tbody tr').count(), 2);
       assert.equal(await page.locator('#ranking-order').count(), 0);
       assert.equal(await page.locator('.ranking-arrow').evaluate(arrow => getComputedStyle(arrow).backgroundImage), nextArrow.backgroundImage);
@@ -950,6 +951,7 @@ try {
       const neighborId = neighborHash.split('/').at(-1);
       await act(page.locator('#rank-' + id));
       await page.getByRole('heading', { name: works[0].title }).waitFor();
+      assert.equal(await page.locator('.masthead').evaluate(header => getComputedStyle(header).position), 'static');
       const rankingNavigation = workNavigation();
       const priorDirection = inRanking === 0 ? '[rel=next]' : '[rel=prev]';
       const updatedDirection = inRanking === 0 ? '[rel=prev]' : '[rel=next]';
@@ -977,9 +979,13 @@ try {
       const atProjects = () => page.waitForFunction(() => {
         const section = document.querySelector('#projects');
         const heading = document.querySelector('#projects-heading');
-        if (!section || !heading) return false;
+        const header = document.querySelector('.masthead[data-sticky]');
+        if (!section || !heading || !header) return false;
         const origin = section.getBoundingClientRect().top;
-        return Math.abs(origin) < 2 && heading.getBoundingClientRect().bottom < innerHeight;
+        const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart);
+        const headerBounds = header.getBoundingClientRect();
+        return Math.abs(origin - inset) < 2 && Math.abs(headerBounds.top) < 1 &&
+          heading.getBoundingClientRect().top >= headerBounds.bottom && heading.getBoundingClientRect().bottom < innerHeight;
       });
       await act(page.getByRole('link', { name: 'К списку работ' }));
       await atProjects();
@@ -995,8 +1001,10 @@ try {
       }
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       const projectsLink = page.getByRole('link', { name: 'Проекты участников', exact:true });
-      const motion = page.waitForFunction(() =>
-        scrollY > 10 && document.querySelector('#projects').getBoundingClientRect().top > 10);
+      const motion = page.waitForFunction(() => {
+        const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart);
+        return scrollY > 10 && document.querySelector('#projects').getBoundingClientRect().top > inset + 10;
+      });
       await act(projectsLink);
       await motion;
       await atProjects();
@@ -1009,7 +1017,8 @@ try {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.evaluate(() => {
         document.addEventListener('click', () => {
-          document.body.dataset.projectsPosition = String(document.querySelector('#projects').getBoundingClientRect().top);
+          const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart);
+          document.body.dataset.projectsPosition = String(document.querySelector('#projects').getBoundingClientRect().top - inset);
         }, { once:true });
       });
       await act(projectsLink);
@@ -1019,6 +1028,10 @@ try {
       await act(projectsLink);
       await atProjects();
       await page.goto(url + '#works');
+      await atProjects();
+      await page.reload();
+      await page.locator('#projects-heading').waitFor();
+      await page.evaluate(() => document.fonts.ready);
       await atProjects();
       await act(page.getByRole('button',{ name:'Выйти' }));
       await signIn('jury-07');
