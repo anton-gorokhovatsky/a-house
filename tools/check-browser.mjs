@@ -1353,6 +1353,8 @@ async function checkHomeRoutes(page, mobile) {
   await checkReadingReturn(page, mobile);
   await checkEditorialGrouping(page);
   await page.goto(url);
+  assert.equal(await section('visit').locator('[data-venue-program]:visible').count(), 0,
+    'The overview lists events in the programme section');
   const chapterStyle = await headingStyle('#home-friend-title');
   const chapterTitles = page.locator('#overview > section > .home-section-head > h2:visible');
   for (const title of await chapterTitles.all()) {
@@ -1377,6 +1379,9 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await page.locator('#site-navigation a[href="#media"]').count(), 0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const printArchive = media.getByRole('link', {name:'Архив печатных номеров', exact:true});
+  assert.ok(await printArchive.evaluate(link =>
+    link.closest('nav')?.previousElementSibling?.id === 'collection-editions'),
+    'The publishing catalogue links belong to the A–Press heading');
   if (mobile) await printArchive.tap();
   else await printArchive.press('Enter');
   await page.waitForURL(url + 'press/#print-archive');
