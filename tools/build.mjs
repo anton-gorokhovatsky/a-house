@@ -227,10 +227,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const themeControl = await source('partials/theme-control.html');
   const menuTheme = themeControl.replaceAll('{{themeId}}', 'menu-theme');
   const footerTheme = themeControl.replaceAll('{{themeId}}', 'site-theme');
-  const [shell, editorialHeader, footerTemplate, homeFooterTemplate, memberPrograms, friendTemplate, memberTemplate, agreements] = await Promise.all([
+  const [shell, editorialHeader, footerTemplate, homeFooterTemplate, memberPrograms, friendTemplate, memberTemplate, agreements,
+    headerSearch, searchResults, secondaryNavigation] = await Promise.all([
     'layout.html', 'partials/editorial-header.html', 'partials/footer.html',
     'partials/home-footer.html', 'partials/member-programs.html', 'partials/friend-order.html',
-    'partials/member-application.html', 'partials/membership-agreements.html'
+    'partials/member-application.html', 'partials/membership-agreements.html',
+    'partials/header-search.html', 'partials/search-results.html', 'partials/editorial-secondary-links.html'
   ].map(source));
   const footerContent = new Map();
   for (const [, name, content] of footerTemplate.matchAll(/<!-- footer:(\w+) -->([\s\S]*?)<!-- \/footer -->/g)) {
@@ -271,7 +273,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     }
   }
   await styles('styles');
-  const scripts = ['js/site.js', 'js/services.js', 'js/interactions.js'];
+  const scripts = ['js/site.js', 'js/services.js', 'js/interactions.js', 'js/search.js'];
+  const catalogueFile = 'search-catalogue.js';
+  const catalogueDigest = createHash('sha256').update(searchCatalogue.data).digest('hex').slice(0,12);
+  await writeFile(path.join(output, 'js', catalogueFile), searchCatalogue.data);
+  const searchScript = path.join(output, 'js/search.js');
+  await writeFile(searchScript, (await readFile(searchScript, 'utf8')).replace(catalogueFile, catalogueFile + '?v=' + catalogueDigest));
   const scheduleScripts = new Set(['js/home.js', 'js/calendar.js', 'js/rental.js']);
   const scheduleImport = './schedule-dates.js';
   const scheduleBytes = await readFile(path.join(output, 'js', scheduleImport));
@@ -287,7 +294,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (page.slug === 'member' || page.slug === 'a-friend') return [...scripts, 'js/membership.js'];
     if (page.slug === 'press') return [...scripts, 'js/press.js'];
     if (page.slug === 'calendar') return [...scripts, 'js/calendar.js'];
-    if (page.slug === 'search') return [...scripts, 'js/search.js'];
     if (page.rental === 'overview') return [...scripts, 'js/rental.js'];
     if (page.event) return [...scripts, 'js/event.js'];
     return scripts;
@@ -312,7 +318,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const externalLinksStyle = 'styles/external-links.css';
   const cssFor = page => [...new Set([
     'media/fonts/ahouse-fonts.css',
-    ...pageStyles(page), ...(clubPages.has(page.slug) ? ['styles/pages/home.css'] : []),
+    ...pageStyles(page), ...(clubPages.has(page.slug) ? ['styles/pages/home.css'] : []), 'styles/pages/search.css',
     'styles/site.css', 'styles/interactions.css', 'styles/services.css', 'styles/typography.css', externalLinksStyle, 'styles/theme.css'
   ])];
   const nearbyImages = 'js/nearby-images.js';
@@ -341,12 +347,17 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const programPage = page.slug === 'calendar' || Boolean(page.event);
     const template = page.event ? 'event' : page.slug;
     let pageContent = page.pressIssue ? ''
-      : page.journal ? renderJournal(page)
+      : page.journal ? await renderJournal(page, source)
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
       : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug) : await source('pages/' + template + '.html'));
     if (readerPage(page)) pageContent = renderPublication(page, pageContent);
     const markup = pageContent.includes('<!-- EDITORIAL HEADER -->') ? pageContent :
       '<div id="allrecords" class="t-records home-page">\n<!-- EDITORIAL HEADER -->\n' + pageContent + '\n<!-- FOOTER -->\n</div>';
+    const secondary = secondaryNavigation
+      .replace('{{clubCurrent}}', clubPages.has(page.slug) ? ' aria-current="location"' : '')
+      .replace('{{friendCurrent}}', page.slug === 'a-friend' ? ' aria-current="page"' : '')
+      .replace('{{partnershipCurrent}}', page.slug === 'partnership' ? ' aria-current="page"'
+        : page.slug === 'special_projects' || page.rental ? ' aria-current="location"' : '');
     const body = markup
       .replace('<!-- EDITORIAL HEADER -->', () => editorialHeader
         .replaceAll('{{wordmarkTag}}', home ? 'h1' : 'div')
@@ -354,12 +365,13 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
         .replace('{{programCurrent}}', programPage ? ' aria-current="location"' : '')
         .replace('{{housesCurrent}}', housePages.has(page.slug) ? ' aria-current="location"' : '')
         .replace('{{pressCurrent}}', pressPages.has(page.slug) ? ' aria-current="' + (page.slug === 'press' ? 'page' : 'location') + '"' : '')
-        .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : '')
-        .replace('{{clubCurrent}}', clubPages.has(page.slug) ? ' aria-current="location"' : '')
-        .replace('{{friendCurrent}}', page.slug === 'a-friend' ? ' aria-current="page"' : '')
-        .replace('{{partnershipCurrent}}', page.slug === 'partnership' ? ' aria-current="page"'
-          : page.slug === 'special_projects' || page.rental ? ' aria-current="location"' : ''))
+        .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : ''))
+      .replace('<!-- FOOTER -->', () => homeFooterTemplate)
+      .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
       .replace('<!-- MENU THEME CONTROL -->', () => menuTheme)
+      .replace('<!-- HEADER SEARCH TOGGLE -->', () => page.slug === 'search' ? '' :
+        '<button type="button" class="header-search-toggle" aria-expanded="false" aria-controls="header-search-query header-search-panel" hidden>Поиск</button>')
+      .replace('<!-- HEADER SEARCH -->', () => page.slug === 'search' ? '' : headerSearch)
       .replaceAll('{{eventsLabel}}', 'События')
       .replaceAll('{{housesLabel}}', 'Дома и адреса')
       .replaceAll('{{projectsLabel}}', 'Все проекты')
@@ -373,7 +385,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- A-HOUSE JOBS -->', () => jobs)
       .replace('<!-- A-INDEX HOME LINKS -->', () => aIndexHomeLinks)
       .replace('<!-- A-INDEX DIRECTORY LINKS -->', () => aIndexDirectoryLinks)
-      .replace('<!-- SEARCH CATALOGUE -->', () => searchCatalogue.data)
+      .replace('<!-- SEARCH RESULTS -->', () => searchResults)
       .replace('<!-- SEARCH SUGGESTIONS -->', () => searchCatalogue.suggestions)
       .replace('<!-- SEARCH FALLBACK -->', () => searchCatalogue.fallback)
       .replace('<!-- PROJECT NAVIGATION -->', () => projectNavigation)
@@ -404,7 +416,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replaceAll('{{friendEditions}}', friendEditions)
       .replaceAll('{{friendExtras}}', friendExtras)
       .replace('{{friendPrice}}', () => priceLabel + ' ' + escape(period))
-      .replace('<!-- FOOTER -->', () => homeFooterTemplate)
       .replace(/\{\{footer\.(\w+)\}\}/g, (_, name) => {
         if (!footerContent.has(name)) throw new Error('Missing shared footer content: ' + name);
         return footerContent.get(name);

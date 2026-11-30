@@ -18,7 +18,7 @@ export function renderSearchCatalogue(routes, project, base) {
     own('calendar/', 'Календарь событий', 'Даты, площадки и условия участия в лекциях, дискуссиях и выставках.',
       'посмотреть ближайшие дискуссии выбрать дискуссию программа лекций афиша встречи для девелоперов выставки', 'Посмотреть ближайшие дискуссии'),
     own('club/#programs', 'Программы клуба A–House', 'Уровни членства, взносы и порядок вступления.',
-      'вступить в клуб подать заявку стать участником членство член клубные карты членский взнос A-Member A-Patron Platinum', 'Вступить в клуб'),
+      'вступить войти попасть в клуб подать заявку стать участником членом клуба вступление в клубе клубная карта клубную карту клубные карты условия членства членство членский взнос A-Member A-Patron Platinum', 'Вступить в клуб'),
     directory('https://aindexproject.com/services/light/', 'Светодизайн в A–Index', 'Бюро и специалисты по свету.',
       'найти светодизайнера подобрать светодизайнер светодизайнеры освещение проект свет'),
     directory('https://aindexproject.com/services/fotografiya/', 'Архитектурные фотографы в A–Index', 'Портфолио и контакты фотографов.',
@@ -30,7 +30,7 @@ export function renderSearchCatalogue(routes, project, base) {
     own('#visit', 'Дома и адреса', 'Адреса, часы, условия входа и программы обеих площадок.',
       'как добраться часы работы адрес большой афанасьевский дом предпринимателя'),
     own('partnership/#rent', 'Аренда пространств', 'Залы, правила аренды и заявка на дату.',
-      'арендовать зал площадку аренда зал встреча мероприятие'),
+      'снять арендовать забронировать зал зала залов площадка площадку площадки пространство пространства помещений помещение аренда аренды для встречи мероприятия лекции', 'Снять зал'),
     own('press/#print-archive', 'Архив печатных номеров', 'Газеты и журналы A–Press по выпускам.',
       'печатный выпуск газета старые номера архива pdf')
   ];
@@ -53,7 +53,7 @@ export function renderSearchCatalogue(routes, project, base) {
   const suggestions = guides.filter(item => item.suggestion);
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   return {
-    data: escape(JSON.stringify(items)).replaceAll('"', '&quot;'),
+    data: 'export default ' + JSON.stringify(items) + ';\n',
     suggestions: suggestions.map(({ suggestion }) => `<a href="${base}search/?q=${encodeURIComponent(suggestion)}">${escape(suggestion)}</a>`).join('\n'),
     fallback: suggestions.map(({ href, title }) => `<li><a href="${escape(href)}">${escape(title)}</a></li>`).join('\n')
   };

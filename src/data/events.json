@@ -264,7 +264,7 @@
     "summary": "A–House открыл пятиэтажный Дом после реконструкции. Редакция A–News рассказала об истории здания, его мастерских и резидентах.",
     "detail": "Дом занимает особняк XIX века в Большом Афанасьевском переулке.",
     "photos": [{ "file": "media/home/house-facade-1600.webp", "width": 1600, "height": 1200, "alt": "Красный фасад Дома A–House с двумя чёрными маркизами" }],
-    "links": [{ "url": "https://t.me/ahouseproject/8258", "label": "Фотографии открытия" }, { "url": "https://news.ahouseproject.com/novyj-dom-a-house-v-bolshom-afanasevskom-pereulke/", "label": "Репортаж о Доме" }]
+    "links": [{ "url": "https://t.me/ahouseproject/8258", "label": "Фотографии открытия" }, { "url": "@@ROOT@@news/dom-a-house/", "label": "Репортаж о Доме" }]
   },
   {
     "id": "a-fest-2026", "projectId": "a-fest", "title": "Второй архитектурный A–Fest",

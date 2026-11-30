@@ -132,7 +132,7 @@ if (header) {
   const presence = header.querySelector('.site-nav-presence');
   const trigger = presence?.querySelector('button');
   const submenu = presence?.querySelector('.site-submenu');
-  const compact = matchMedia('(max-width: 76em)');
+  const compact = matchMedia('(max-width: 61.25em)');
   const coveredRegions = [document.getElementById('site-content'), document.getElementById('t-footer')];
   const regionsToRestore = new Set();
 
@@ -259,6 +259,7 @@ document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a[href]');
   if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self') || !/^https?:$/.test(link.protocol)) return;
+  if (link.closest('.search-response')) return;
   const samePage = link.origin === location.origin && link.pathname === location.pathname && link.search === location.search;
   if (samePage && (!link.hash || link.hash === location.hash || !link.closest('[data-restore-fragment]'))) return;
   // Partner projects restore the corresponding visible occurrence of an article.

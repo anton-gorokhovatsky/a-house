@@ -551,7 +551,7 @@ async function checkVisitorLinks(page, mobile) {
   assert.ok(await page.locator('#collection-community a[href$="/club/"]').isVisible());
   assert.equal(await page.locator('main a[href*="/member/"]').count(), 0, 'The homepage introduces the club before asking for an application');
   assert.deepEqual(await features.locator('.editorial-pair-title').allInnerTexts(), selected.map(project => project.name));
-  assert.equal(await page.locator('#media h3.editorial-pair-title a, .home-community-project h3 a, .home-places h3 a').count(), 0,
+  assert.equal(await page.locator('.home-reading .editorial-pair-title a, .home-community-project h3 a, .home-places h3 a').count(), 0,
     'An open project or venue has a plain heading and a separate link to its own page');
   for (const project of selected) {
     const action = features.getByRole('link', { name: project.overviewLinkLabel, exact: true });
@@ -586,9 +586,9 @@ async function checkVisitorLinks(page, mobile) {
   await page.goto(url);
   const archiveLink = editions.getByRole('link', {name:'Архив печатных номеров', exact:true});
   assert.equal(await archiveLink.evaluate(link => link.href), url + 'press/#print-archive');
-  const editorialTitles = await page.locator('#media h3.editorial-pair-title:visible').allInnerTexts();
-  assert.deepEqual(editorialTitles.map(title => title.replaceAll('\u00ad', '').replace(/\s+/g, ' ')), ['Издательство A–Press', 'A–News'],
-    'The home reading highlights introduce the publisher and online journal');
+  assert.equal(await page.locator('#program + section[aria-labelledby="a-news"] + .home-friend-promo').count(), 1,
+    'The journal follows events and precedes the subscription');
+  assert.equal((await page.locator('#media .editorial-pair-title').innerText()).replaceAll('\u00ad', '').replace(/\s+/g, ' '), 'Издательство A–Press');
   assert.equal(await page.locator('main .home-editions, main .print-issue, main .press-book').count(), 0);
   const chooseBooks = editions.getByRole('link', {name:'Книги A–Press'});
   await activate(chooseBooks);
@@ -638,7 +638,7 @@ async function checkVisitorLinks(page, mobile) {
   });
   await page.goto(url);
   if (mobile) await page.locator('.site-menu-toggle').tap();
-  await activate(page.locator('#site-navigation a[href="#projects"]'));
+  await activate(page.locator((mobile ? '#site-navigation' : '.home-footer-navigation') + ' a[href="#projects"]'));
   await page.waitForURL(url + '#projects');
   assert.equal(await page.locator('#projects .home-project-row:visible').count(), projects.length);
   for (const id of ['a-forum','a-fest']) {
@@ -1411,7 +1411,7 @@ async function checkHomeRoutes(page, mobile) {
   if (!mobile) {
     const links = page.locator('#site-navigation a:visible');
     const rows = await links.evaluateAll(items => items.map(a => Math.round(a.getBoundingClientRect().top)));
-    assert.ok(rows.length > 1 && Math.max(...rows) - Math.min(...rows) < 2, 'Desktop destinations must share one visible row');
+    assert.ok(rows.length === 4 && Math.max(...rows) - Math.min(...rows) < 2, 'The four primary destinations share one row');
   }
   if (mobile) {
     const houses = page.locator('.home-tools > a[href$="#visit"]');
@@ -1455,13 +1455,13 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await page.title(), 'A–House');
   assert.ok(await section('program').isVisible(), 'The old reading bookmark opens within the full homepage');
   assert.equal(await media.getByRole('heading', {name:'A–Index', exact:true}).count(), 0);
-  const news = media.getByRole('article', {name:'A–News', exact:true});
+  const news = page.getByRole('article', {name:'A–News', exact:true});
   const newsLink = news.getByRole('link', {name:'Читать журнал A–News'});
   assert.equal(await newsLink.evaluate(link => link.href), url + 'news/');
   await page.goto(url + '#a-news');
   const article = news.locator('.project-examples a').first();
   assert.ok(await article.isVisible(), 'The reading selection must open an individual editorial item');
-  assert.equal(new URL(await article.evaluate(link => link.href)).origin, 'https://news.ahouseproject.com');
+  assert.equal(await article.evaluate(link => link.href), url + 'news/joser/');
   await page.goBack();
   await page.waitForURL(url + '#media');
   assert.equal(await media.locator('.print-issue, .press-book').count(), 0);
@@ -1484,7 +1484,7 @@ async function checkHomeRoutes(page, mobile) {
   const friendLink = page.locator('#site-navigation').getByRole('link', {name: 'Подписка A–Friend', exact: true, includeHidden: true});
   assert.equal(await friendLink.evaluate(link => link.closest('li').previousElementSibling?.querySelector('a')?.href), url + 'club/');
   if (mobile) await friendLink.tap();
-  else await friendLink.press('Enter');
+  else await page.locator('.home-footer-navigation a[href$="/a-friend/"]').press('Enter');
   await page.waitForURL(url + 'a-friend/');
   await page.locator('#friend-form').waitFor();
   assert.equal(await friendLink.getAttribute('aria-current'), 'page');
@@ -1516,7 +1516,7 @@ async function checkJournalAndSearch(page, mobile) {
   if (!mobile) {
     const viewport = page.viewportSize();
     const menu = header.getByRole('button', { name: 'Открыть меню' });
-    await page.setViewportSize({ ...viewport, width: 1024 });
+    await page.setViewportSize({ ...viewport, width: 980 });
     await menu.waitFor();
     await page.setViewportSize(viewport);
     await menu.waitFor({ state: 'hidden' });
@@ -1527,43 +1527,74 @@ async function checkJournalAndSearch(page, mobile) {
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
   await activate(page.locator('.journal-lead').getByRole('link'));
   await page.waitForURL(url + 'news/bilbao/');
-  await activate(page.getByRole('link', { name: 'фотоистории о пространстве выставки' }));
+  assert.equal(await page.locator('.publication-body img').count(), 14);
+  assert.equal(await page.locator('.publication-body h2').count(), 3);
+  await activate(page.locator('.journal-related a[href$="/news/ges-2/"]'));
   await page.waitForURL(url + 'news/ges-2/');
-  assert.equal(await page.locator('.journal-reader figure img').count(), 3);
+  assert.equal(await page.locator('.publication-body figure img').count(), 22);
+  assert.equal(await page.locator('.publication-body figure img[alt=""]').count(), 0, 'The photo essay conveys the scene as well as the caption');
 
-  await activate(header.getByRole('link', { name: 'Поиск', exact: true }));
-  await page.waitForURL(url + 'search/');
-  const input = page.getByRole('searchbox', { name: 'Поиск по A–House' });
-  const suggestions = page.getByRole('navigation', { name: 'Примеры запросов' });
-  const first = page.locator('.search-results h2 a').first();
-  const index = page.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
+  const from = page.url();
+  const input = header.getByRole('searchbox', { name: 'Поиск по сайту A–House' });
+  const toggle = header.getByRole('button', { name: 'Поиск', exact: true });
+  const panel = header.locator('.header-search-panel');
+  if (mobile) await toggle.tap();
+  else await input.focus();
+  assert.ok(await input.evaluate(field => field === document.activeElement));
+  const suggestions = panel.getByRole('navigation', { name: 'Примеры запросов' });
+  const first = panel.locator('.search-results h2 a').first();
+  const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
   for (const [query, destination] of [
     ['Найти бюро', 'https://aindexproject.com/services/architecture/'],
     ['Представить своё бюро', 'https://aindexproject.com/submit-organisation/'],
     ['Почитать об архитектуре', url + 'news/'],
     ['Посмотреть ближайшие дискуссии', url + 'calendar/'],
-    ['Вступить в клуб', url + 'club/#programs']
+    ['Вступить в клуб', url + 'club/#programs'],
+    ['Снять зал', url + 'partnership/#rent']
   ]) {
+    await input.fill('');
     await activate(suggestions.getByRole('link', { name: query, exact: true }));
-    await page.waitForURL(current => current.searchParams.get('q') === query);
     await first.waitFor();
+    assert.equal(page.url(), from);
     assert.equal(await input.inputValue(), query);
     assert.equal(await first.evaluate(link => link.href), destination);
     assert.equal(await first.locator('.external-link-mark').count(), Number(new URL(destination).origin !== new URL(url).origin));
     assert.equal(await index.isVisible(), false);
   }
+  for (const [query, destination] of [
+    ['как стать членом клуба', 'club/#programs'],
+    ['Клубная карта', 'club/#programs'],
+    ['Аренда зала', 'partnership/#rent']
+  ]) {
+    await input.fill(query);
+    await input.press('Enter');
+    await first.waitFor();
+    assert.equal(await first.evaluate(link => link.href), url + destination);
+    assert.equal(await index.isVisible(), false);
+  }
   await input.fill('figura A');
-  await activate(page.getByRole('button', { name: 'Найти', exact: true }));
-  await page.waitForURL(current => current.searchParams.get('q') === 'figura A');
+  await activate(header.getByRole('button', { name: 'Найти', exact: true }));
   await index.waitFor();
   assert.equal(await first.evaluate(link => link.href), 'https://aindexproject.com/organisations/figura-a/');
   assert.equal(new URL(await index.getAttribute('href')).searchParams.get('s'), 'figura A');
 
   await input.fill('Бильбао');
   await input.press('Enter');
-  await page.waitForURL(current => current.searchParams.get('q') === 'Бильбао');
   await first.waitFor();
   assert.equal(await first.evaluate(link => link.href), url + 'news/bilbao/');
+  assert.equal(page.url(), from);
+  await activate(first);
+  await page.waitForURL(url + 'news/bilbao/');
+  await page.goBack();
+  await page.waitForURL(from);
+  await first.waitFor();
+  assert.equal(await input.inputValue(), 'Бильбао');
+  await page.waitForFunction(() => document.activeElement?.matches('.header-search .search-results a'));
+  await page.keyboard.press('Escape');
+  await panel.waitFor({state: 'hidden'});
+  assert.ok(await (mobile ? toggle : input).evaluate(control => control === document.activeElement));
+  await page.goto(url + 'search/?q=' + encodeURIComponent('Клубная карта'));
+  await page.locator('.site-search .search-results a[href$="/club/#programs"]').waitFor();
 }
 
 let browser;

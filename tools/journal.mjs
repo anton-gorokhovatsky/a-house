@@ -27,35 +27,38 @@ function storyCard(story, lead = false) {
   </article>`;
 }
 
-export function renderJournal(page) {
+export async function renderJournal(page, readSource) {
   if (page.journal === true) {
     const [feature, ...more] = journalStories;
     return `<main id="site-content" class="home-editorial journal-page" tabindex="-1" data-restore-fragment>
       <header class="journal-masthead">
         <div><h1>A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>
-        <nav class="home-links" aria-label="Журнал A–News"><a href="#architecture">Архитектура</a><a href="${journalArchive}">Весь архив A–News</a></nav>
       </header>
       ${storyCard(feature, true)}
       <section id="architecture" aria-labelledby="journal-architecture-heading">
-        <h2 id="journal-architecture-heading">Ещё об архитектуре</h2>
+        <h2 id="journal-architecture-heading">Ещё в журнале</h2>
         <div class="journal-stories">${more.map(story => storyCard(story)).join('\n')}</div>
       </section>
+      <p class="journal-archive home-links"><a href="${journalArchive}">Архив A–News</a></p>
     </main>`;
   }
   const story = journalStories.find(entry => entry.slug === page.journal);
-  const related = journalStories.filter(entry => entry !== story);
+  const related = story.related.map(slug => journalStories.find(entry => entry.slug === slug));
+  const body = await readSource('data/journal/' + story.slug + '.html');
+  const visit = story.visitorLink;
   return `<main id="site-content" class="home-editorial publication-reader journal-reader" tabindex="-1">
     <article>
       <header class="publication-heading">
-        <nav class="publication-meta" aria-label="Журнал A–News"><a href="@@ROOT@@news/">Журнал A–News</a><a href="@@ROOT@@news/#architecture">Архитектура</a></nav>
+        <nav class="publication-meta" aria-label="Журнал A–News"><a href="@@ROOT@@news/">Журнал A–News</a></nav>
         ${metadata(story)}
         <h1>${escape(story.title)}</h1>
-        <p class="journal-summary">${escape(story.lead)}</p>
+        ${story.separateCover ? '' : `<p class="journal-credit home-meta">Фото<span>${escape(story.image.credit)}</span></p>`}
       </header>
-      ${picture(story.image, true)}
-      <div class="publication-body">${story.text}<p><a href="${story.source}">Полная публикация в архиве A–News</a></p></div>
+      ${story.separateCover ? picture(story.image, true) : ''}
+      <div class="publication-body">${body}</div>
+      ${visit ? `<div class="home-links journal-visit"><a href="${visit.href}">${escape(visit.title)}</a></div>` : ''}
       <section class="journal-related" aria-labelledby="journal-related-heading">
-        <h2 id="journal-related-heading">Дальше по теме</h2>
+        <h2 id="journal-related-heading">Читайте также</h2>
         <ul>${related.map(entry => `<li><a href="${storyURL(entry)}">${escape(entry.title)}</a></li>`).join('')}</ul>
       </section>
     </article>

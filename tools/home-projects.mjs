@@ -80,7 +80,8 @@ function projectFeature(project) {
     : newsFigure(project.feature);
   const categories = specialties ? `<div class="project-specialties"><h4>Найти команду</h4><ul role="list">${specialties.map(item => '<li>' + link(item.href, item.title) + '</li>').join('')}</ul></div>` : '';
   return `<article class="home-project-feature editorial-pair project-${escape(project.overview)}" aria-labelledby="${bookmark}">
-    <h3 id="${bookmark}" class="editorial-pair-title">${escape(project.name)}</h3>
+    ${project.overview === 'news' ? `<h2 id="${bookmark}" class="editorial-pair-title">${escape(project.name)}</h2>`
+      : `<h3 id="${bookmark}" class="editorial-pair-title">${escape(project.name)}</h3>`}
     <div class="project-intro"><p>${escape(project.description)}</p>
       <div class="home-links">${link(project.href, project.overviewLinkLabel)}</div>
     </div>

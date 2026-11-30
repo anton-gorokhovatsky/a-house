@@ -1,44 +1,56 @@
 export const journalArchive = 'https://news.ahouseproject.com/';
 
-// Bilbao and the photo essay use the texts and credited images from the A–News prototype (d311809).
+const picture = (file, width, height, alt, credit) => ({
+  file: 'media/news/articles/' + file, width, height, alt, credit
+});
+
+// The bodies in data/journal are snapshots of the corresponding editorial originals.
 export const journalStories = [
   {
-    slug: 'bilbao', title: 'Музей Гуггенхайма в Бильбао', series: 'Глазами архитектора', date: '2026-11-27',
+    slug: 'bilbao', title: 'Глазами архитектора: музей Гуггенхайма в Бильбао', series: 'Глазами архитектора', date: '2026-11-27',
     lead: 'Сооснователи бюро .ket Тигран Даниелян и Карен Билян — о форме, свете и пространстве здания Фрэнка Гери.',
-    image: { file: 'media/news/bilbao-1400.jpg', small: 'media/news/bilbao-640.jpg', smallWidth: 640, width: 1400, height: 700, alt: 'Титановые объёмы музея Гуггенхайма в Бильбао', credit: 'Фото из личного архива бюро .ket' },
+    image: {
+      ...picture('bilbao-cover.jpg', 1400, 700, 'Титановые объёмы музея Гуггенхайма в Бильбао', 'Личный архив бюро .ket'),
+      small: 'media/news/bilbao-640.jpg', smallWidth: 640
+    },
     source: journalArchive + 'glazami-arhitektora-muzej-guggenhajma-v-bilbao/',
-    text: `<h2>Здание в движении</h2>
-      <p>Музей открылся в 1997 году. Фрэнк Гери соединил в нём строгие известняковые объёмы и изогнутые титановые оболочки. С моста Ла‑Сальве, с набережной и у самой воды силуэт воспринимается по-разному. В отражениях он меняется ещё раз.</p>
-      <p>Тигран Даниелян обращает внимание на место, где мост встречается с музеем. Здесь несколько крупных форм сходятся в одном поле зрения, и насыщенность композиции порой мешает сориентироваться.</p>
-      <h2>Маршрут внутри музея</h2>
-      <p>Выставочные залы собраны вокруг многоуровневого атриума. Лестницы, переходы и изгибы стен меняют перспективу по мере движения. Карен Билян сравнивает это ощущение с попаданием внутрь раковины. Направление подсказывает свет из верхних и боковых окон.</p>
-      <p>В «ГЭС‑2» маршрут устроен в масштабе одной выставки. Саша Ким использует перегородки и зеркала, чтобы открывать работы постепенно. Это можно проследить в <a href="@@ROOT@@news/ges-2/">фотоистории о пространстве выставки</a>.</p>
-      <h2>От макета к облицовке</h2>
-      <p>Команда Гери переносила геометрию физических макетов в CATIA. Цифровая модель помогла спроектировать каркас и облицовку сложных поверхностей. Внутри музея видны балки и колонны, которые держат эти формы.</p>`
+    separateCover: true, related: ['ges-2', 'san-siro']
   },
   {
-    slug: 'ges-2', title: 'Как устроена выставка в ГЭС‑2', series: 'Фотоистория', date: '2026-10-19',
+    slug: 'joser', title: 'Ювелирному дому Joser — 5 лет!', series: 'Дизайн', date: '2026-11-20',
+    lead: 'Булавка, которую Дарья Белякова придумала к пятилетию Joser, повторяет сечение колонны Парфенона.',
+    image: picture('joser-cover.jpg', 1440, 720, 'Булавка к пятилетию ювелирного дома Joser', 'Андрей Кирсанов, пресс-служба Joser'),
+    source: journalArchive + 'yuvelirnomu-domu-joser-5-let/',
+    separateCover: true, related: ['catalog', 'dom-a-house']
+  },
+  {
+    slug: 'san-siro', title: 'Foster + Partners и MANICA показали замену «Сан-Сиро»', series: 'Архитектура', date: '2026-11-19',
+    lead: 'В проекте Foster + Partners и MANICA трибуны укрыты кровлей, а поле остаётся под открытым небом.',
+    image: picture('san-siro-01.jpg', 1440, 810, 'Визуализация Generali Stadium в Милане', 'Пресс-служба Foster + Partners и MANICA'),
+    source: journalArchive + 'foster-partners-i-manica-pokazali-zamenu-san-siro/',
+    related: ['bilbao', 'dom-a-house']
+  },
+  {
+    slug: 'catalog', title: 'Алина Крюкова о будущем ярмарки |catalog|', series: 'Интервью', date: '2026-11-17',
+    lead: 'Соосновательница ярмарки Алина Крюкова рассказывает, почему от приглашений перешли к открытому конкурсу.',
+    image: picture('catalog-03.jpg', 1440, 960, 'Экспозиция ярмарки |catalog|', 'Архивы пресс-служб'),
+    source: journalArchive + 'alina-kryukova-o-budushhem-yarmarki-catalog/',
+    related: ['ges-2', 'joser']
+  },
+  {
+    slug: 'ges-2', title: '«Натюрморт, портрет, пейзаж»: архитектура новой выставки в «ГЭС-2»', series: 'Фотоистория', date: '2026-10-19',
     lead: 'Архитектор Саша Ким — о лабиринте, отражениях и пространстве выставки «Натюрморт. Портрет. Пейзаж. После жанра».',
-    image: { file: 'media/news/ges-2-walls-1024.jpg', width: 1024, height: 682, alt: 'Тёмные перегородки с картинами в высоком выставочном зале', credit: 'Съёмка Вадима Штэйна и Даниила Анненкова' },
+    image: picture('ges-2-16.jpg', 1440, 960, 'Пространство выставки «Натюрморт. Портрет. Пейзаж. После жанра» в «ГЭС-2»', 'Вадим Штэйн, Даниил Анненков'),
     source: journalArchive + 'natyurmort-portret-pejzazh-arhitektura-novoj-vystavki-v-ges-2/',
-    text: `<h2>Стены задают маршрут</h2>
-      <p>Глухие перегородки делят зал на пространства разного масштаба. В «Пейзаже» Саша Ким использовала принцип лабиринта, чтобы зритель встречал работы за поворотами.</p>
-      <h2>Переход в отражении</h2>
-      <p>Зеркальные порталы обозначают смену раздела. В отражении граница зала становится частью того, что видит зритель.</p>
-      <figure><img src="@@ROOT@@media/news/ges-2-portal-1024.jpg" width="1024" height="683" alt="Через зеркальный проём видна освещённая инсталляция в тёмном зале" loading="lazy"></figure>
-      <h2>Свет между стенами</h2>
-      <p>Белые стены в глубине кадра отделяют светлый зал от тёмного прохода. Выставка меняет пространственный язык от раздела к разделу.</p>
-      <figure><img src="@@ROOT@@media/news/ges-2-hall-1024.jpg" width="1024" height="682" alt="Светлый зал виден между тёмными стенами" loading="lazy"></figure>`
+    related: ['bilbao', 'catalog']
   },
   {
-    slug: 'dom-a-house', title: 'Как устроен Дом в Большом Афанасьевском', series: 'Архитектура', date: '2026-07-23',
+    slug: 'dom-a-house', title: 'Новый дом A–House в Большом Афанасьевском переулке, 14', series: 'Архитектура', date: '2026-07-23',
     lead: 'Как исторический доходный дом стал площадкой для выставок, встреч и клубной программы A–House.',
-    image: { file: 'media/home/house-facade-1600.webp', small: 'media/home/house-facade-800.webp', smallWidth: 800, width: 1600, height: 1200, alt: 'Красный фасад Дома A–House с двумя чёрными маркизами', credit: 'Фото Дианы Вешкурцевой' },
+    image: picture('dom-a-house-cover.jpg', 1400, 700, 'Дом A–House в Большом Афанасьевском переулке', 'Диана Вешкурцева, пресс-служба A–House'),
     source: journalArchive + 'novyj-dom-a-house-v-bolshom-afanasevskom-pereulke/',
-    text: `<h2>От улицы к клубным пространствам</h2>
-      <p>Штаб-квартира A–House открылась в доходном доме 1895 года. В 1904 году здание реконструировали при участии архитектора Семёна Суворова.</p>
-      <p>Первый этаж обращён к улице: здесь работает кафе Finch и можно посмотреть издания A–Press и предметы проекта «Полка». Этажом выше, в Салоне, проходят лекции, выставки и клубные встречи.</p>
-      <p><a href="@@ROOT@@#visit">Адрес и часы Дома A–House</a></p>`
+    separateCover: true, related: ['bilbao', 'ges-2'],
+    visitorLink: { href: '@@ROOT@@#visit', title: 'Адрес и часы Дома A–House' }
   }
 ];
 
