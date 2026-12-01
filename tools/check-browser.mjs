@@ -641,7 +641,7 @@ async function checkVisitorLinks(page, mobile) {
   });
   await page.goto(url);
   if (mobile) await page.locator('.site-menu-toggle').tap();
-  await activate(page.locator((mobile ? '#site-navigation' : '.home-footer-navigation') + ' a[href="#projects"]'));
+  await activate(page.locator('#site-navigation a[href="#projects"]'));
   await page.waitForURL(url + '#projects');
   assert.equal(await page.locator('#projects .home-project-row:visible').count(), projects.length);
   for (const id of ['a-forum','a-fest']) {
@@ -1411,10 +1411,14 @@ async function checkHomeRoutes(page, mobile) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert.equal(await menu.isVisible(), mobile, 'Only a compact header needs a menu toggle');
   assert.equal(await publisherLink.isVisible(), !mobile, 'Desktop sections should be visible before interaction');
+  const secondary = page.locator('#site-navigation .menu-secondary a:visible');
   if (!mobile) {
-    const links = page.locator('#site-navigation a:visible');
-    const rows = await links.evaluateAll(items => items.map(a => Math.round(a.getBoundingClientRect().top)));
-    assert.ok(rows.length === 4 && Math.max(...rows) - Math.min(...rows) < 2, 'The four primary destinations share one row');
+    const tops = locator => locator.evaluateAll(items => items.map(a => Math.round(a.getBoundingClientRect().top)));
+    const primaryRow = await tops(page.locator('#site-navigation .menu-sections a:visible'));
+    const secondRow = await tops(secondary);
+    assert.ok(primaryRow.length === 4 && Math.max(...primaryRow) - Math.min(...primaryRow) < 2, 'The four primary destinations share one row');
+    assert.ok(secondRow.length === 5 && Math.max(...secondRow) - Math.min(...secondRow) < 2 &&
+      Math.min(...secondRow) > Math.max(...primaryRow), 'The five additional destinations form a visible second row');
   }
   if (mobile) {
     const houses = page.locator('.home-tools > a[href$="#visit"]');
@@ -1423,6 +1427,7 @@ async function checkHomeRoutes(page, mobile) {
     const housesClosed = await houses.boundingBox();
     await page.keyboard.press('Enter');
     assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+    assert.equal(await secondary.count(), 5);
     assert.deepEqual(await houses.boundingBox(), housesClosed, 'Opening the menu must keep the address shortcut in place');
     assert.ok(await page.locator('#site-content').evaluate(el => el.inert), 'The full-screen menu covers the page content');
     const maps = page.locator('.menu-visit a:visible');
@@ -1487,7 +1492,7 @@ async function checkHomeRoutes(page, mobile) {
   const friendLink = page.locator('#site-navigation').getByRole('link', {name: 'Подписка A–Friend', exact: true, includeHidden: true});
   assert.equal(await friendLink.evaluate(link => link.closest('li').previousElementSibling?.querySelector('a')?.href), url + 'club/');
   if (mobile) await friendLink.tap();
-  else await page.locator('.home-footer-navigation a[href$="/a-friend/"]').press('Enter');
+  else await friendLink.press('Enter');
   await page.waitForURL(url + 'a-friend/');
   await page.locator('#friend-form').waitFor();
   assert.equal(await friendLink.getAttribute('aria-current'), 'page');
@@ -1548,12 +1553,12 @@ async function checkJournalAndSearch(page, mobile) {
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
   for (const [query, destination] of [
-    ['Найти бюро', 'https://aindexproject.com/services/architecture/'],
-    ['Представить своё бюро', 'https://aindexproject.com/submit-organisation/'],
-    ['Почитать об архитектуре', url + 'news/'],
-    ['Посмотреть ближайшие дискуссии', url + 'calendar/'],
-    ['Вступить в клуб', url + 'club/#programs'],
-    ['Снять зал', url + 'partnership/#rent']
+    ['Найти бюро для проекта', 'https://aindexproject.com/services/architecture/'],
+    ['Подать заявку от бюро', 'https://aindexproject.com/submit-organisation/'],
+    ['Новые статьи A–News', url + 'news/'],
+    ['Выставки и встречи', url + 'calendar/'],
+    ['Как вступить в клуб', url + 'club/#programs'],
+    ['Аренда пространств', url + 'rent/']
   ]) {
     await input.fill('');
     await activate(suggestions.getByRole('link', { name: query, exact: true }));
@@ -1567,7 +1572,7 @@ async function checkJournalAndSearch(page, mobile) {
   for (const [query, destination] of [
     ['как стать членом клуба', 'club/#programs'],
     ['Клубная карта', 'club/#programs'],
-    ['Аренда зала', 'partnership/#rent'],
+    ['Аренда зала', 'rent/'],
     ['Бадаевский', 'news/badaevsky-design/']
   ]) {
     await input.fill(query);

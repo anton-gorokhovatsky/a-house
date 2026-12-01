@@ -3,7 +3,10 @@
     <div class="site-header-bar">
       <{{wordmarkTag}} class="home-wordmark"><a class="site-header-brand" {{wordmarkDestination}}><img src="@@ROOT@@media/ah_logo-d765e23d69d9.svg" width="469" height="89" alt="A–House"></a></{{wordmarkTag}}>
       <div class="home-tools">
-        <a href="{{home}}#visit">{{housesLabel}}</a>
+        <a href="{{home}}#visit" aria-label="{{housesLabel}}">
+          <span class="home-houses-label">{{housesLabel}}</span>
+          <span class="home-houses-short">Дома</span>
+        </a>
         <!-- HEADER SEARCH TOGGLE -->
         <button type="button" class="site-menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label">Меню</span><span class="home-close-label">Закрыть</span></button>
       </div>
@@ -15,8 +18,10 @@
         <li><a href="@@ROOT@@press/"{{pressCurrent}}>Издательство</a></li>
         <li><a href="@@ROOT@@news/"{{journalCurrent}}>Журнал</a></li>
       </ul>
-      <ul class="home-menu-about">
+      <ul class="menu-secondary" aria-label="Бюро, участие и проекты">
         <!-- SECONDARY NAVIGATION -->
+      </ul>
+      <ul class="home-menu-about">
         <li><a data-home-view href="{{home}}#overview">Главная</a></li>
         <li><a href="@@ROOT@@about/">Об A–House</a></li>
         <li><a href="#t-footer">Контакты</a></li>

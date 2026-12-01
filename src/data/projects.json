@@ -19,7 +19,7 @@
         "href": "https://aindexproject.com/",
         "entryLinks": [
           {"id": "find-bureau", "title": "Найти бюро в A–Index", "href": "https://aindexproject.com/services/architecture/"},
-          {"id": "submit-bureau", "title": "Представить своё бюро", "href": "https://aindexproject.com/submit-organisation/"}
+          {"id": "submit-bureau", "title": "Подать заявку в A–Index", "href": "https://aindexproject.com/submit-organisation/"}
         ],
         "feature": {
           "specialties": [

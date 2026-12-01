@@ -387,6 +387,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- A-INDEX DIRECTORY LINKS -->', () => aIndexDirectoryLinks)
       .replace('<!-- SEARCH RESULTS -->', () => searchResults)
       .replace('<!-- SEARCH SUGGESTIONS -->', () => searchCatalogue.suggestions)
+      .replace('<!-- HEADER SEARCH SUGGESTIONS -->', () => searchCatalogue.headerSuggestions)
       .replace('<!-- SEARCH FALLBACK -->', () => searchCatalogue.fallback)
       .replace('<!-- PROJECT NAVIGATION -->', () => projectNavigation)
       .replace(/<!-- PROJECTS (\w+) -->/g, (_, group) => renderHomeProjects(projects, events, group))
