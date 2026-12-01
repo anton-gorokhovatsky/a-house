@@ -20,6 +20,10 @@ const technicalTest = 'jury-test-technical';
 fixtures.set(technicalTest, '00000000-0000-4000-8000-000000000016');
 await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create role supabase_read_only_user bypassrls;
   create schema auth; create schema storage; create table storage.objects(bucket_id text);
+  grant usage on schema auth, storage to authenticated;
+  grant select on storage.objects to authenticated;
+  alter table storage.objects enable row level security;
+  insert into storage.objects values ('jury-final'), ('unrelated-bucket');
   create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`);
@@ -38,7 +42,7 @@ await db.exec("update public.jury_final_control set regulations_url='https://dis
 async function queryAs(login, sql, values = []) {
   return db.transaction(async tx => {
     await tx.exec('set local role authenticated');
-    await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [fixtures.get(login)]);
+    await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [fixtures.get(login) ?? '']);
     return (await tx.query(sql, values)).rows;
   });
 }
@@ -241,6 +245,65 @@ assert.deepEqual((await save('jury-06', rejectedWork, regular, '', 0, currentRub
 console.log('PGlite: one recommendation per juror and nomination, atomic rejection, transfer, roles and revision checks passed.');
 
 console.log('PGlite: role-specific ballots, historical scores, retries, 50/50, export, test exclusions and both rollbacks passed.');
+const backupOwner = 'jury-02';
+const backupLogin = backupOwner + '+backup';
+const backupPassword = 'Fixture backup password';
+const backupId = '00000000-0000-4000-8000-000000000099';
+const outsider = 'outside-authorized-roster';
+const outsiderId = '00000000-0000-4000-8000-000000000098';
+fixtures.set(backupLogin, backupId);
+fixtures.set(outsider, outsiderId);
+for (const login of [backupLogin, outsider]) {
+  await db.query('insert into auth.users (id, email) values ($1,$2)', [fixtures.get(login), login + '@jury.example.com']);
+}
+const admitted = async login => (await queryAs(login, 'select user_id from public.jury_members')).map(row => row.user_id);
+const catalogue = async login => (await queryAs(login, 'select id from public.jury_works order by position')).map(row => row.id);
+const buckets = async login => (await queryAs(login, 'select bucket_id from storage.objects')).map(row => row.bucket_id);
+const routes = async login => [await admitted(login), await catalogue(login), await buckets(login)];
+const unchanged = ['jury-01', backupOwner, 'jury-03', 'jury-08', technicalTest, outsider, ''];
+const beforeBackup = new Map();
+for (const login of unchanged) beforeBackup.set(login, await routes(login));
+
+await db.exec(await readFile(new URL('backup-login.sql', import.meta.url), 'utf8'));
+const allowBackup = enabled => db.exec("create or replace function public.jury_member_id() returns uuid " +
+  "language sql stable set search_path = '' as $$ select " +
+  (enabled ? "case auth.uid() when '" + backupId + "'::uuid then '" + fixtures.get(backupOwner) +
+    "'::uuid else auth.uid() end" : 'auth.uid()') + " $$");
+assert.deepEqual(await routes(backupLogin), [[], [], []]);
+await allowBackup(true);
+for (const login of unchanged) assert.deepEqual(await routes(login), beforeBackup.get(login));
+assert.deepEqual(await routes(backupLogin), await routes(backupOwner));
+assert.deepEqual(await buckets(backupLogin), ['jury-final']);
+assert.deepEqual(await sheet(backupLogin), await sheet(backupOwner));
+assert.deepEqual(await legacySheet(backupLogin), await legacySheet(backupOwner));
+assert.equal((await sheet(backupLogin)).member_id, fixtures.get(backupOwner));
+assert.equal((await sheet(backupLogin)).ballots.find(b => b.work_id === probe).answers.concept, 3);
+
+const backupWork = works[13].id;
+const savedWithBackup = await save(backupLogin, backupWork, { concept:2 }, 'Запасной вход', 0, currentRubric, ['context']);
+assert.deepEqual((await sheet(backupOwner)).ballots.find(b => b.work_id === backupWork), {
+  work_id: backupWork, answers: savedWithBackup.answers, comment: savedWithBackup.comment,
+  revision: savedWithBackup.revision, nomination_keys: savedWithBackup.nomination_keys
+});
+const sameBallotEdits = await Promise.allSettled([
+  save(backupOwner, backupWork, { concept:3 }, 'С основного входа', 1),
+  save(backupLogin, backupWork, { concept:4 }, 'С запасного входа', 1, currentRubric, ['context'])
+]);
+assert.equal(sameBallotEdits.filter(edit => edit.status === 'fulfilled').length, 1);
+assert.equal(sameBallotEdits.find(edit => edit.status === 'rejected').reason.code, 'PT409');
+await assert.rejects(save(backupOwner, works[6].id, regular, '', 0, currentRubric, ['context']), { code:'PT422' });
+const officialBackupRows = (await report()).ballots.filter(row => row.work_id === backupWork && row.login === backupOwner);
+assert.equal(officialBackupRows.length, 1);
+assert.equal((await report()).ballots.some(row => row.login === backupLogin), false);
+
+await allowBackup(false);
+assert.deepEqual(await routes(backupLogin), [[], [], []]);
+assert.equal(await sheet(backupLogin), null);
+await assert.rejects(save(backupLogin, backupWork, regular, '', 0), { code:'42501' });
+assert.deepEqual(await routes(backupOwner), beforeBackup.get(backupOwner));
+await allowBackup(true);
+console.log('PGlite: both passwords share one admission, ballot, revision and export, including revocation and role isolation.');
+
 if (process.env.JURY_QA_DB_ONLY) {
   await db.close();
   process.exit(0);
@@ -274,8 +337,9 @@ async function intercept(context, fault) {
     const body = req.method() === 'POST' ? req.postDataJSON() : {};
     if (endpoint === '/auth/v1/token') {
       const name = body.email.split('@')[0];
-      return fixtures.has(name) && body.password === 'test' ? reply(200, { access_token:name, refresh_token:'fixture', expires_in:3600,
-        user:{ id:fixtures.get(name) } }) : reply(400, {});
+      const password = name === backupLogin ? backupPassword : 'test';
+      return fixtures.has(name) && body.password === password ? reply(200, { access_token:name, refresh_token:'fixture', expires_in:3600,
+        user:{ id:fixtures.get(name) } }) : reply(400, { error_code:'invalid_credentials' });
     }
     if (!fixtures.has(login)) return reply(403);
     if (endpoint === '/auth/v1/logout') return reply(204);
@@ -299,6 +363,37 @@ async function intercept(context, fault) {
     if (endpoint.startsWith('/storage/v1/object/authenticated/')) return route.fulfill({ status:200, headers:cors, contentType:'application/pdf', body:pdf });
     return reply(404);
   });
+}
+
+async function checkBackupSignIn(browser, options, act, mobile) {
+  const context = await browser.newContext(options);
+  try {
+    await intercept(context, {});
+    const page = await context.newPage();
+    await page.goto(url + '#work/' + works[mobile ? 6 : 7].id);
+    const signIn = async password => {
+      await page.getByLabel('Логин', { exact:true }).fill(backupOwner);
+      await page.getByLabel('Пароль').fill(password);
+      await act(page.getByRole('button', { name:'Войти', exact:true }));
+    };
+    await signIn('test');
+    const comment = page.locator('#voting textarea');
+    await comment.fill('Черновик из основного входа');
+    await act(page.getByRole('button', { name:'Выйти' }));
+    await signIn('incorrect');
+    await page.getByRole('alert').filter({ hasText:/Проверьте логин/ }).waitFor();
+    await signIn(backupPassword);
+    assert.equal(await comment.inputValue(), 'Черновик из основного входа');
+    const score = page.locator('input[name=concept][value="2"]');
+    if (mobile) await page.locator('label').filter({ has: score }).tap();
+    else await score.press('Space');
+    await act(page.locator('.save-ballot'));
+    await page.getByText('Оценка сохранена.', { exact:true }).waitFor();
+    await act(page.getByRole('button', { name:'Выйти' }));
+    await signIn('test');
+    assert.equal(await comment.inputValue(), 'Черновик из основного входа');
+    assert.equal(await score.isChecked(), true);
+  } finally { await context.close(); }
 }
 
 async function checkNominationRace(browser, options, act, mobile) {
@@ -419,6 +514,7 @@ try {
       await intercept(context, fault);
       let page = await context.newPage();
       const act = loc => mobile ? loc.tap() : loc.press('Enter');
+      await checkBackupSignIn(browser, options, act, mobile);
       const signIn = async who => {
         await page.getByLabel('Логин', { exact:true }).fill(who);
         await page.getByLabel('Пароль').fill('test');
@@ -1084,7 +1180,7 @@ try {
       await checkRoleLayout(browser, options, act, { login:'jury-02', criterion:'concept' });
       await checkRoleLayout(browser, options, act, { login:technicalTest, criterion:'technical_review' });
       await checkNominationRace(browser, options, act, mobile);
-      console.log((mobile ? 'iPhone 13 WebKit' : channel) + ': regulation fetch and fallback, 50/50, both roles, neighboring works, enlarged text, two-tab nomination race and transfer, retry, conflict and rollback passed.');
+      console.log((mobile ? 'iPhone 13 WebKit' : channel) + ': regulation fetch and fallback, 50/50, both roles, backup sign-in and shared draft, neighboring works, enlarged text, two-tab nomination race and transfer, retry, conflict and rollback passed.');
     } finally { await browser.close(); }
   }
 } finally {
