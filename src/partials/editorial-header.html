@@ -1,32 +1,51 @@
 <header id="t-header" class="site-header home-masthead">
   <div class="home-header-inner">
     <{{wordmarkTag}} class="home-wordmark"><a class="site-header-brand" {{wordmarkDestination}}><img src="@@ROOT@@media/ah_logo-d765e23d69d9.svg" width="469" height="89" alt="A–House"></a></{{wordmarkTag}}>
-    <nav class="site-main-navigation" aria-label="Основные разделы A–House">
-      <ul class="menu-sections">
-        <!-- PRIMARY NAVIGATION -->
-      </ul>
-    </nav>
-    <button type="button" class="site-menu-toggle" aria-label="Разделы и поиск" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label" aria-hidden="true">Разделы и поиск</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button>
+    <div class="home-navigation-group">
+      <nav class="site-main-navigation" aria-label="Основные разделы A–House">
+        <ul class="menu-sections">
+          <!-- PRIMARY NAVIGATION -->
+        </ul>
+      </nav>
+      <button type="button" class="site-menu-toggle" aria-label="Указатель" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label" aria-hidden="true">Указатель</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button>
+    </div>
     <a href="{{directory:}}" class="home-index-link">A–Index</a>
   </div>
-  <nav id="site-navigation" class="site-navigation header-search" aria-label="Разделы и поиск" tabindex="-1" data-search>
+  <nav id="site-navigation" class="site-navigation header-search" aria-label="Указатель сайта" tabindex="-1" data-search>
     <div class="header-search-inner">
       <!-- HEADER SEARCH -->
       <div class="site-menu-grid" data-search-start>
         <div class="site-menu-details">
           <h2>A–House</h2>
-          <ul class="menu-sections">
-            <!-- PRIMARY NAVIGATION -->
-          </ul>
-          <ul class="menu-secondary">
-            <!-- SECONDARY NAVIGATION -->
-          </ul>
+          <div class="site-menu-links">
+            <ul class="menu-sections">
+              <!-- PRIMARY NAVIGATION -->
+            </ul>
+            <ul class="menu-secondary">
+              <!-- SECONDARY NAVIGATION -->
+              <li><a href="@@ROOT@@rent/">Аренда пространств</a></li>
+            </ul>
+          </div>
         </div>
         <div class="site-index-navigation">
           <h2>A–Index</h2>
           <ul class="site-index-links">
-            <li><a href="{{directory:services/}}">Бюро</a></li>
-            <li><a href="{{directory:products/}}">Поставщики</a></li>
+            <li>
+              <a href="{{directory:services/}}">Бюро</a>
+              <ul class="site-index-categories">
+                <li><a href="{{directory:services/architecture/}}">Архитектура</a></li>
+                <li><a href="{{directory:services/interiors/}}">Интерьеры</a></li>
+                <li><a href="{{directory:services/light/}}">Светодизайн</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="{{directory:products/}}">Поставщики</a>
+              <ul class="site-index-categories">
+                <li><a href="{{directory:products/materialy/}}">Материалы</a></li>
+                <li><a href="{{directory:products/mebel/}}">Мебель</a></li>
+                <li><a href="{{directory:products/svet/}}">Свет</a></li>
+              </ul>
+            </li>
             <li><a href="{{directory:vacancies/}}">Вакансии</a></li>
             <li><a href="{{directoryApplication}}">Подать заявку от бюро</a></li>
           </ul>

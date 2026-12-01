@@ -104,6 +104,7 @@ export async function checkTheme(browser, url) {
     const menu = group(page.locator('#site-navigation'));
     for (const [value, label] of [['system', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']]) {
       const radio = menu.getByRole('radio', { name: label, exact: true });
+      await radio.scrollIntoViewIfNeeded();
       await tapVisible(page, radio);
       assert.ok(await radio.isChecked());
       assert.equal(await radio.evaluate(node => getComputedStyle(node).outlineStyle), 'none');

@@ -1372,6 +1372,14 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await section('visit').locator('[data-venue-program]:visible').count(), 0,
     'The overview lists events in the programme section');
   const chapterStyle = await headingStyle('#home-friend-title');
+  const aboutProject = page.locator('.home-introduction').getByRole('link', { name: 'Об A–House', exact: true });
+  assert.ok(await aboutProject.isVisible(), 'The homepage introduction links directly to the project');
+  if (mobile) await aboutProject.tap();
+  else await aboutProject.press('Enter');
+  await page.waitForURL(url + 'about/');
+  await page.getByRole('heading', { level: 1, name: 'Об A–House', exact: true }).waitFor();
+  await page.goBack();
+  await page.waitForURL(url);
   const chapterTitles = page.locator('#overview > section > .home-section-head > h2:visible');
   for (const title of await chapterTitles.all()) {
     assert.deepEqual(await headingStyle('#' + await title.getAttribute('id')), chapterStyle,
@@ -1418,15 +1426,16 @@ async function checkHomeRoutes(page, mobile) {
   if (mobile) await menu.tap();
   else await menu.press('Enter');
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-  assert.equal(await secondary.count(), 5);
+  assert.equal(await secondary.count(), 6);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
-  for (const [label, path] of [['Бюро', 'services/'], ['Поставщики', 'products/'], ['Вакансии', 'vacancies/'],
+  for (const [label, path] of [['Бюро', 'services/'], ['Интерьеры', 'services/interiors/'],
+    ['Поставщики', 'products/'], ['Материалы', 'products/materialy/'], ['Вакансии', 'vacancies/'],
     ['Подать заявку от бюро', 'submit-organisation/']]) {
     const link = indexRoutes.getByRole('link', { name: label, exact: true });
     assert.ok(await link.isVisible(), 'The menu explains the A–Index destinations');
     assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
   }
-  assert.equal(await page.locator('#t-header .menu-sections a:visible').count(), 4);
+  assert.equal(await page.locator('#site-navigation .menu-sections a:visible').count(), 4);
   await page.keyboard.press('Escape');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
@@ -1535,7 +1544,7 @@ async function checkJournalAndSearch(page, mobile) {
     await primary.waitFor();
   }
   const journal = header.getByRole('link', { name: 'Журнал', exact: true });
-  if (mobile) await header.getByRole('button', { name: 'Разделы и поиск' }).tap();
+  if (mobile) await header.getByRole('button', { name: 'Указатель' }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
@@ -1575,10 +1584,13 @@ async function checkJournalAndSearch(page, mobile) {
     await input.tap();
   }
   assert.ok(await input.evaluate(field => field === document.activeElement));
-  assert.deepEqual(await input.evaluate(field => [getComputedStyle(field).boxShadow,
-    getComputedStyle(field, '::placeholder').opacity, getComputedStyle(field.form).borderBlockEndWidth,
-    getComputedStyle(field.form).borderBlockEndColor]),
-    ['none', '0', '2px', 'rgb(152, 217, 255)'], 'The caret sits above the blue underline while typing');
+  assert.deepEqual(await input.evaluate(async field => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const form = getComputedStyle(field.form);
+    const panel = getComputedStyle(field.closest('#site-navigation'));
+    return [getComputedStyle(field, '::placeholder').opacity, form.borderBlockEndWidth,
+      form.borderBlockEndColor === getComputedStyle(field).color, panel.borderBlockEndWidth, panel.borderBlockEndColor];
+  }), ['0', '1px', true, '2px', 'rgb(152, 217, 255)'], 'The blue line marks the panel edge while the search keeps its own focus feedback');
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
   for (const [query, destination] of [

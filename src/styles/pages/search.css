@@ -33,9 +33,11 @@
   z-index: 1;
   gap: 0;
   min-inline-size: 0;
+  max-inline-size: none;
   background-color: var(--paper);
-  border-block-end: 2px solid #98d9ff;
+  border-block-end: 1px solid var(--ah-rule);
 }
+.header-search .site-search-form:focus-within { border-block-end-color: var(--ink); }
 .header-search .site-search-form input {
   flex: 1 1 auto;
   inline-size: 0; min-inline-size: 0;
@@ -116,8 +118,8 @@
 }
 #t-header .header-search .header-search-submit:focus-visible { outline-offset: -3px; }
 @media (forced-colors: active) {
-  .header-search .site-search-form { border-block-end: 2px solid CanvasText; }
+  .header-search .site-search-form { border-block-end-color: CanvasText; }
   .header-search-panel { outline: 1px solid CanvasText; outline-offset: -1px; }
-  .header-search .site-search-form:has(input:focus) { border-block-end-color: Highlight; }
+  .header-search .site-search-form:focus-within { border-block-end-color: Highlight; }
   .header-search-panel .search-status:focus { outline-color: Highlight; }
 }

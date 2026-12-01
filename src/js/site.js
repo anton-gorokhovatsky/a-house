@@ -145,7 +145,7 @@ if (header) {
   }
   function openMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? (editorial ? 'Закрыть разделы и поиск' : 'Закрыть меню') : menuLabel);
+    toggle.setAttribute('aria-label', open ? (editorial ? 'Закрыть указатель' : 'Закрыть меню') : menuLabel);
     menu.hidden = (editorial || compact.matches) && !open;
     if (open && compact.matches) {
       for (const region of coveredRegions) {
