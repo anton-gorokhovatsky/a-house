@@ -164,8 +164,9 @@ async function checkMobileExhibition(page) {
     const place = await poster.locator('.home-venue-link').boundingBox();
     const button = await action.boundingBox();
     const events = page.locator('.home-program-head');
-    assert.ok(await page.locator('#overview > :first-child').evaluate(section => section.id === 'program'),
-      'The overview should open directly on the programme');
+    assert.match(await page.locator('#overview > .home-introduction:first-child').innerText(),
+      /платформа по\sразвитию архитектуры, дизайна и\sсреды\./);
+    assert.equal(await page.locator('#overview > .home-introduction + #program').count(), 1);
     assert.ok(frame.bottom <= heading.y &&
       heading.y + heading.height <= place.y &&
       place.y + place.height <= button.y && button.height >= 44,
@@ -1534,7 +1535,7 @@ async function checkJournalAndSearch(page, mobile) {
     await primary.waitFor();
   }
   const journal = header.getByRole('link', { name: 'Журнал', exact: true });
-  if (mobile) await header.getByRole('button', { name: 'Разделы A–House и A–Index' }).tap();
+  if (mobile) await header.getByRole('button', { name: 'Разделы и поиск' }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
@@ -1549,8 +1550,9 @@ async function checkJournalAndSearch(page, mobile) {
 
   const from = page.url();
   const input = header.getByRole('searchbox', { name: 'Поиск по сайту A–House' });
-  const toggle = header.getByRole('button', { name: 'Поиск', exact: true });
-  const panel = header.locator('.header-search-panel');
+  const toggle = header.locator('.site-menu-toggle');
+  const disclosure = header.locator('#site-navigation');
+  const panel = disclosure.locator('.header-search-panel');
   await page.evaluate(async () => {
     await document.fonts.ready;
     window.scrollTo({ top: 1420, behavior: 'instant' });
@@ -1567,12 +1569,16 @@ async function checkJournalAndSearch(page, mobile) {
     await page.keyboard.press('Enter');
   }
   assert.deepEqual(await readingPosition(), beforeSearch, 'Opening search preserves the reading position and header height');
+  assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'The same panel shows routes before search');
+  if (mobile) {
+    assert.ok(await disclosure.evaluate(element => element === document.activeElement), 'Opening the panel does not start mobile text entry');
+    await input.tap();
+  }
   assert.ok(await input.evaluate(field => field === document.activeElement));
   assert.deepEqual(await input.evaluate(field => [getComputedStyle(field).boxShadow,
     getComputedStyle(field, '::placeholder').opacity, getComputedStyle(field.form).borderBlockEndWidth,
     getComputedStyle(field.form).borderBlockEndColor]),
-    ['none', '0', '2px', 'rgb(152, 217, 255)'], 'The caret sits above the blue underline when search opens');
-  const suggestions = panel.getByRole('navigation', { name: 'Примеры запросов' });
+    ['none', '0', '2px', 'rgb(152, 217, 255)'], 'The caret sits above the blue underline while typing');
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
   for (const [query, destination] of [
@@ -1583,8 +1589,8 @@ async function checkJournalAndSearch(page, mobile) {
     ['Как вступить в клуб', url + 'club/#programs'],
     ['Аренда пространств', url + 'rent/']
   ]) {
-    await input.fill('');
-    await activate(suggestions.getByRole('link', { name: query, exact: true }));
+    await input.fill(query);
+    await input.press('Enter');
     await first.waitFor();
     assert.equal(page.url(), from);
     assert.equal(await input.inputValue(), query);
@@ -1632,9 +1638,13 @@ async function checkJournalAndSearch(page, mobile) {
   assert.equal(await input.inputValue(), 'Бильбао');
   await page.waitForFunction(() => document.activeElement?.matches('.header-search .search-results a'));
   await page.keyboard.press('Escape');
-  await panel.waitFor({state: 'hidden'});
+  await disclosure.waitFor({state: 'hidden'});
   assert.ok(await toggle.evaluate(control => control === document.activeElement));
   assert.deepEqual(await readingPosition(), beforeResult, 'Returning from a result and closing search restores the reading position');
+  await activate(toggle);
+  assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'A fresh opening shows the sections again');
+  assert.equal(await input.inputValue(), '');
+  await page.keyboard.press('Escape');
   await page.goto(url + 'search/?q=' + encodeURIComponent('Клубная карта'));
   await page.locator('.site-search .search-results a[href$="/club/#programs"]').waitFor();
 }

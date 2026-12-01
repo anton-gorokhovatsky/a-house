@@ -54,17 +54,9 @@ export function renderSearchCatalogue(routes, project, base) {
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   const suggestionLink = ({ suggestion }) =>
     `<a href="${base}search/?q=${encodeURIComponent(suggestion)}">${escape(suggestion)}</a>`;
-  const suggestionGroup = (section, label) => {
-    const links = suggestions.filter(item => item.section === section);
-    return `<div class="search-suggestion-group">
-      <p>${label}</p>
-      <ul>${links.map(item => `<li>${suggestionLink(item)}</li>`).join('\n')}</ul>
-    </div>`;
-  };
   return {
     data: 'export default ' + JSON.stringify(items) + ';\n',
     suggestions: suggestions.map(suggestionLink).join('\n'),
-    headerSuggestions: suggestionGroup('A–House', 'На A–House') + suggestionGroup('Справочник A–Index', 'В A–Index'),
     fallback: suggestions.map(({ href, title }) => `<li><a href="${escape(href)}">${escape(title)}</a></li>`).join('\n')
   };
 }

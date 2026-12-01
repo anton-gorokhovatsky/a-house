@@ -6,47 +6,46 @@
         <!-- PRIMARY NAVIGATION -->
       </ul>
     </nav>
-    <div class="home-tools">
-      <a href="{{directory:}}" class="home-index-link">A–Index</a>
-      <button type="button" class="site-menu-toggle" aria-label="Разделы A–House и A–Index" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label">Разделы</span><span class="home-close-label">Закрыть</span></button>
-      <!-- HEADER SEARCH TOGGLE -->
-    </div>
+    <button type="button" class="site-menu-toggle" aria-label="Разделы и поиск" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label" aria-hidden="true">Разделы и поиск</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button>
+    <a href="{{directory:}}" class="home-index-link">A–Index</a>
   </div>
-  <nav id="site-navigation" class="site-navigation" aria-label="Разделы сайта и справочника">
-    <div class="site-menu-grid">
-      <div class="site-menu-details">
-        <h2>A–House</h2>
-        <ul class="menu-sections">
-          <!-- PRIMARY NAVIGATION -->
-        </ul>
-        <ul class="menu-secondary">
-          <!-- SECONDARY NAVIGATION -->
-        </ul>
-      </div>
-      <div class="site-index-navigation">
-        <h2>A–Index</h2>
-        <ul class="site-index-links">
-          <li><a href="{{directory:services/}}">Бюро</a></li>
-          <li><a href="{{directory:products/}}">Поставщики</a></li>
-          <li><a href="{{directory:vacancies/}}">Вакансии</a></li>
-          <li><a href="{{directoryApplication}}">Подать заявку от бюро</a></li>
-        </ul>
-      </div>
-      <div class="site-menu-utilities">
-        <ul class="home-menu-about">
-          <li><a href="@@ROOT@@about/">Об A–House</a></li>
-          <li><a href="#t-footer">Контакты</a></li>
-        </ul>
-        <!-- MENU THEME CONTROL -->
-        <div class="menu-visit">
-          <h2>Как добраться</h2>
-          <ul>
-            <li><a href="{{venue.house.map}}"><span>{{venue.house.name}}</span> <span>{{venue.house.address}}</span></a></li>
-            <li><a href="{{venue.entrepreneur.map}}"><span>{{venue.entrepreneur.name}}</span> <span>{{venue.entrepreneur.address}}</span></a></li>
+  <nav id="site-navigation" class="site-navigation header-search" aria-label="Разделы и поиск" tabindex="-1" data-search>
+    <div class="header-search-inner">
+      <!-- HEADER SEARCH -->
+      <div class="site-menu-grid" data-search-start>
+        <div class="site-menu-details">
+          <h2>A–House</h2>
+          <ul class="menu-sections">
+            <!-- PRIMARY NAVIGATION -->
           </ul>
+          <ul class="menu-secondary">
+            <!-- SECONDARY NAVIGATION -->
+          </ul>
+        </div>
+        <div class="site-index-navigation">
+          <h2>A–Index</h2>
+          <ul class="site-index-links">
+            <li><a href="{{directory:services/}}">Бюро</a></li>
+            <li><a href="{{directory:products/}}">Поставщики</a></li>
+            <li><a href="{{directory:vacancies/}}">Вакансии</a></li>
+            <li><a href="{{directoryApplication}}">Подать заявку от бюро</a></li>
+          </ul>
+        </div>
+        <div class="site-menu-utilities">
+          <ul class="home-menu-about">
+            <li><a href="@@ROOT@@about/">Об A–House</a></li>
+            <li><a href="#t-footer">Контакты</a></li>
+          </ul>
+          <!-- MENU THEME CONTROL -->
+          <div class="menu-visit">
+            <h2>Как добраться</h2>
+            <ul>
+              <li><a href="{{venue.house.map}}"><span>{{venue.house.name}}</span> <span>{{venue.house.address}}</span></a></li>
+              <li><a href="{{venue.entrepreneur.map}}"><span>{{venue.entrepreneur.name}}</span> <span>{{venue.entrepreneur.address}}</span></a></li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
   </nav>
-  <!-- HEADER SEARCH -->
 </header>

@@ -57,7 +57,7 @@ function resultRow(item, externalMark) {
 function attachSearch(root) {
   const form = root.querySelector('form');
   const input = form.elements.q;
-  const examples = root.querySelector('.search-suggestions');
+  const examples = root.querySelector('[data-search-start], .search-suggestions');
   const response = root.querySelector('.search-response');
   const status = response.querySelector('.search-status');
   const list = response.querySelector('.search-results');
@@ -66,26 +66,9 @@ function attachSearch(root) {
   const indexURL = index.href;
   const externalMark = index.querySelector('.external-link-mark');
   const panel = root.querySelector('.header-search-panel');
-  const toggle = document.querySelector('.header-search-toggle');
-  const menu = document.querySelector('#t-header .site-menu-toggle');
+  const toggle = panel && document.querySelector('#t-header .site-menu-toggle');
   const compact = matchMedia('(max-width: 61.25em)');
   let pending = 0;
-
-  function open() {
-    if (!panel || !root.hidden) return;
-    if (menu?.getAttribute('aria-expanded') === 'true') menu.click();
-    root.hidden = false;
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-label', 'Закрыть поиск');
-  }
-
-  function close(returnFocus = false) {
-    if (!panel || root.hidden) return;
-    root.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Поиск');
-    if (returnFocus) toggle.focus({ preventScroll: true });
-  }
 
   function reset() {
     pending++;
@@ -93,6 +76,7 @@ function attachSearch(root) {
     external.hidden = true;
     response.hidden = true;
     examples.hidden = false;
+    if (panel) panel.hidden = true;
   }
 
   async function show(query, focusResults = false) {
@@ -104,7 +88,10 @@ function attachSearch(root) {
     }
     const request = pending;
     const terms = words(query);
-    if (panel) examples.hidden = true;
+    if (panel) {
+      examples.hidden = true;
+      panel.hidden = false;
+    }
     status.textContent = 'Ищем…';
     response.hidden = false;
     let items;
@@ -137,36 +124,16 @@ function attachSearch(root) {
   examples.hidden = false;
 
   if (panel) {
-    toggle.hidden = false;
     toggle.addEventListener('click', () => {
-      if (!root.hidden) close(true);
-      else {
-        open();
-        root.scrollTop = 0;
-        input.focus({ preventScroll: true });
-      }
-    });
-    for (const name of ['click', 'focusin']) {
-      document.addEventListener(name, event => {
-        if (!root.contains(event.target) && !toggle.contains(event.target)) close();
-      });
-    }
-    document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || root.hidden) return;
-      event.preventDefault();
-      close(true);
-    });
+      if (!root.hidden) return;
+      input.value = '';
+      reset();
+    }, { capture: true });
     form.addEventListener('submit', event => {
       event.preventDefault();
       show(input.value.trim(), compact.matches);
     });
     input.addEventListener('input', reset);
-    examples.addEventListener('click', event => {
-      const link = event.target.closest('a[href]');
-      if (!link || !plainClick(event)) return;
-      event.preventDefault();
-      show(new URL(link.href).searchParams.get('q'), true);
-    });
   }
 
   function plainClick(event) {
@@ -176,19 +143,18 @@ function attachSearch(root) {
   response.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (!link || !plainClick(event)) return;
-    const entry = { from: location.href, href: link.href, query: input.value.trim(), scrollY: window.scrollY,
+    const entry = { scope: root.id, from: location.href, href: link.href, query: input.value.trim(), scrollY: window.scrollY,
       panelScroll: panel ? root.scrollTop : 0 };
     history.replaceState({ ...history.state, searchReturn: entry }, '');
-    if (panel && link.origin === location.origin && link.pathname === location.pathname) close();
   });
 
   function restoreQuery() {
     const entry = history.state?.searchReturn;
-    if (entry?.from !== location.href) return;
+    if (entry?.from !== location.href || entry.scope !== root.id) return;
     const state = { ...history.state };
     delete state.searchReturn;
     history.replaceState(state, '');
-    open();
+    if (panel && root.hidden) toggle.click();
     show(entry.query).then(() => {
       if ((panel && root.hidden) || entry.from !== location.href) return;
       const link = [...response.querySelectorAll('a[href]')].find(item => item.href === entry.href);
@@ -208,5 +174,4 @@ function attachSearch(root) {
   }
 }
 
-const search = document.querySelector('[data-search]');
-if (search) attachSearch(search);
+document.querySelectorAll('[data-search]').forEach(attachSearch);

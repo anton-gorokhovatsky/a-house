@@ -145,7 +145,7 @@ if (header) {
   }
   function openMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : menuLabel);
+    toggle.setAttribute('aria-label', open ? (editorial ? 'Закрыть разделы и поиск' : 'Закрыть меню') : menuLabel);
     menu.hidden = (editorial || compact.matches) && !open;
     if (open && compact.matches) {
       for (const region of coveredRegions) {
@@ -209,12 +209,14 @@ if (header) {
     }
   });
   window.addEventListener('pageshow', event => { if (event.persisted) openMenu(false); });
-  toggle.addEventListener('click', () => {
+  toggle.addEventListener('click', event => {
     const opening = menu.hidden;
     openMenu(opening);
     if (opening && editorial) {
-      const firstLink = [...menu.querySelectorAll('a[href]')].find(link => link.getClientRects().length);
-      firstLink?.focus({ preventScroll: true });
+      menu.scrollTop = 0;
+      const field = menu.querySelector('input[type="search"]');
+      const destination = !compact.matches && event.detail === 0 && field?.getClientRects().length ? field : menu;
+      destination.focus({ preventScroll: true });
     } else if (!opening) toggle.focus({ preventScroll: true });
   });
   trigger?.addEventListener('click', () => openSubmenu(submenu.hidden));
@@ -234,7 +236,11 @@ if (header) {
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     if (submenu && !submenu.hidden) { openSubmenu(false); trigger.focus({ preventScroll: true }); }
-    else if (toggle.getAttribute('aria-expanded') === 'true') { openMenu(false); toggle.focus({ preventScroll: true }); }
+    else if (toggle.getAttribute('aria-expanded') === 'true') {
+      event.preventDefault();
+      openMenu(false);
+      toggle.focus({ preventScroll: true });
+    }
   });
   // Continue into the page when the visitor tabs past the full-screen disclosure.
   menu.addEventListener('keydown', event => {

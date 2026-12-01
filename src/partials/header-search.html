@@ -1,13 +1,9 @@
-<div id="header-search" class="header-search" data-search hidden>
-  <div class="header-search-inner">
-    <form class="site-search-form" role="search" method="dialog">
-      <label class="screen-reader-only" for="header-search-query">Поиск по сайту A–House</label>
-      <input id="header-search-query" name="q" type="search" placeholder="Поиск" maxlength="120">
-      <button type="submit" class="header-search-submit" aria-label="Найти"></button>
-    </form>
-    <div class="header-search-panel">
-      <nav class="search-suggestions" aria-label="Примеры запросов"><!-- HEADER SEARCH SUGGESTIONS --></nav>
-      <!-- SEARCH RESULTS -->
-    </div>
-  </div>
+<form class="site-search-form" role="search" method="dialog" hidden>
+  <label class="screen-reader-only" for="header-search-query">Поиск по сайту A–House</label>
+  <input id="header-search-query" name="q" type="search" placeholder="Поиск" maxlength="120">
+  <button type="submit" class="header-search-submit" aria-label="Найти"></button>
+</form>
+<noscript><a href="@@ROOT@@search/">Поиск</a></noscript>
+<div class="header-search-panel" hidden>
+  <!-- SEARCH RESULTS -->
 </div>
