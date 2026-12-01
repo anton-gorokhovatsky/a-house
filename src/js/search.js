@@ -69,28 +69,22 @@ function attachSearch(root) {
   const toggle = document.querySelector('.header-search-toggle');
   const menu = document.querySelector('#t-header .site-menu-toggle');
   const compact = matchMedia('(max-width: 61.25em)');
-  const scrollArea = () => panel && (compact.matches ? root : panel);
   let pending = 0;
-  let restoringFocus = false;
 
   function open() {
-    if (!panel || !panel.hidden) return;
+    if (!panel || !root.hidden) return;
     if (menu?.getAttribute('aria-expanded') === 'true') menu.click();
-    panel.hidden = false;
-    root.dataset.open = '';
+    root.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Закрыть поиск');
   }
 
   function close(returnFocus = false) {
-    if (!panel || panel.hidden) return;
-    panel.hidden = true;
-    delete root.dataset.open;
+    if (!panel || root.hidden) return;
+    root.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
-    if (returnFocus) {
-      restoringFocus = true;
-      (compact.matches ? toggle : input).focus({ preventScroll: true });
-      restoringFocus = false;
-    }
+    toggle.setAttribute('aria-label', 'Поиск');
+    if (returnFocus) toggle.focus({ preventScroll: true });
   }
 
   function reset() {
@@ -133,8 +127,8 @@ function attachSearch(root) {
       index.href = destination.href;
       external.hidden = false;
     }
-    if (focusResults && panel && !panel.hidden) {
-      scrollArea().scrollTop = 0;
+    if (focusResults && panel && !root.hidden) {
+      root.scrollTop = 0;
       status.focus({ preventScroll: true });
     }
   }
@@ -143,22 +137,13 @@ function attachSearch(root) {
   examples.hidden = false;
 
   if (panel) {
-    root.hidden = false;
     toggle.hidden = false;
     toggle.addEventListener('click', () => {
-      if (!panel.hidden) close(true);
+      if (!root.hidden) close(true);
       else {
         open();
+        root.scrollTop = 0;
         input.focus({ preventScroll: true });
-      }
-    });
-    root.querySelector('[data-search-close]').addEventListener('click', () => close(true));
-    input.addEventListener('focus', () => { if (!restoringFocus) open(); });
-    input.addEventListener('click', open);
-    root.addEventListener('keydown', event => {
-      if (event.key === 'ArrowDown' && event.target === input && panel.hidden) {
-        event.preventDefault();
-        open();
       }
     });
     for (const name of ['click', 'focusin']) {
@@ -167,20 +152,12 @@ function attachSearch(root) {
       });
     }
     document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || panel.hidden) return;
+      if (event.key !== 'Escape' || root.hidden) return;
       event.preventDefault();
       close(true);
     });
-    compact.addEventListener('change', () => {
-      if (panel.hidden && !compact.matches && document.activeElement === toggle) {
-        restoringFocus = true;
-        input.focus({ preventScroll: true });
-        restoringFocus = false;
-      }
-    });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      open();
       show(input.value.trim(), compact.matches);
     });
     input.addEventListener('input', reset);
@@ -200,7 +177,7 @@ function attachSearch(root) {
     const link = event.target.closest('a[href]');
     if (!link || !plainClick(event)) return;
     const entry = { from: location.href, href: link.href, query: input.value.trim(), scrollY: window.scrollY,
-      panelScroll: scrollArea()?.scrollTop ?? 0 };
+      panelScroll: panel ? root.scrollTop : 0 };
     history.replaceState({ ...history.state, searchReturn: entry }, '');
     if (panel && link.origin === location.origin && link.pathname === location.pathname) close();
   });
@@ -213,10 +190,10 @@ function attachSearch(root) {
     history.replaceState(state, '');
     open();
     show(entry.query).then(() => {
-      if ((panel && panel.hidden) || entry.from !== location.href) return;
+      if ((panel && root.hidden) || entry.from !== location.href) return;
       const link = [...response.querySelectorAll('a[href]')].find(item => item.href === entry.href);
       window.scrollTo({ top: entry.scrollY, behavior: 'instant' });
-      if (panel) scrollArea().scrollTop = entry.panelScroll;
+      if (panel) root.scrollTop = entry.panelScroll;
       link?.focus({ preventScroll: true });
     });
   }

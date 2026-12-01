@@ -126,8 +126,9 @@ function cancelPositioningOnInput() {
 
 const header = document.querySelector('.site-header');
 if (header) {
-  const menu = header.querySelector('.site-navigation');
   const toggle = header.querySelector('.site-menu-toggle');
+  const menu = header.querySelector('.site-menu-details') || document.getElementById(toggle.getAttribute('aria-controls'));
+  const menuLabel = toggle.getAttribute('aria-label');
   const headerLinks = [...header.querySelectorAll('a[href]')];
   const presence = header.querySelector('.site-nav-presence');
   const trigger = presence?.querySelector('button');
@@ -143,7 +144,7 @@ if (header) {
   }
   function openMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    toggle.setAttribute('aria-label', open ? 'Закрыть меню' : menuLabel);
     menu.hidden = compact.matches && !open;
     if (open) {
       for (const region of coveredRegions) {
@@ -229,7 +230,9 @@ if (header) {
     const stops = [...menu.querySelectorAll('a[href], button:enabled, input:checked')].filter(item => item.getClientRects().length);
     if (document.activeElement !== stops.at(-1)) return;
     openMenu(false);
-    toggle.focus({ preventScroll: true });
+    const precedingStops = [...header.querySelectorAll('a[href], button:enabled')].filter(item =>
+      item.getClientRects().length && (item.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING));
+    (precedingStops.at(-1) || toggle).focus({ preventScroll: true });
   });
   header.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -318,8 +321,12 @@ function restoreVisitor(returning) {
     if (!link || interrupted || (entry.from && entry.from !== location.href)) return;
     for (let details = link.closest('details'); details; details = details.parentElement.closest('details')) details.open = true;
     let target = link;
-    if (link.closest('.site-navigation[hidden]')) target = header?.querySelector('.site-menu-toggle');
-    else if (link.closest('.site-submenu[hidden]')) target = header?.querySelector('.site-presence-toggle');
+    const navigation = link.closest('.site-navigation');
+    if (link.closest('.site-menu-details[hidden]') || (navigation && getComputedStyle(navigation).display === 'none')) {
+      target = header?.querySelector('.site-menu-toggle');
+    } else if (link.closest('.site-submenu[hidden]')) {
+      target = header?.querySelector('.site-presence-toggle');
+    }
     if (!target?.getClientRects().length) return;
     target.focus({ preventScroll: true });
     if (Number.isFinite(entry.scrollY)) window.scrollTo({ top: entry.scrollY, behavior: 'instant' });

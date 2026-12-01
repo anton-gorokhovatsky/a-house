@@ -1410,25 +1410,32 @@ async function checkHomeRoutes(page, mobile) {
     '"], #t-footer a[href="' + new URL('archive/', url).pathname + '"]').count(), 0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert.equal(await menu.isVisible(), mobile, 'Only a compact header needs a menu toggle');
-  assert.equal(await publisherLink.isVisible(), !mobile, 'Desktop sections should be visible before interaction');
+  assert.ok(await publisherLink.isVisible(), 'The main sections are visible before interaction');
+  const indexNavigation = page.getByRole('navigation', { name: 'Справочник A–Index' });
+  for (const [label, path] of [['Бюро', 'services/'], ['Поставщики', 'products/'], ['Вакансии', 'vacancies/']]) {
+    const link = indexNavigation.getByRole('link', { name: label, exact: true });
+    assert.ok(await link.isVisible(), 'A–Index routes are visible alongside the main sections');
+    assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
+  }
   const secondary = page.locator('#site-navigation .menu-secondary a:visible');
   if (!mobile) {
     const tops = locator => locator.evaluateAll(items => items.map(a => Math.round(a.getBoundingClientRect().top)));
     const primaryRow = await tops(page.locator('#site-navigation .menu-sections a:visible'));
-    const secondRow = await tops(secondary);
+    const additionalRow = await tops(secondary);
     assert.ok(primaryRow.length === 4 && Math.max(...primaryRow) - Math.min(...primaryRow) < 2, 'The four primary destinations share one row');
-    assert.ok(secondRow.length === 5 && Math.max(...secondRow) - Math.min(...secondRow) < 2 &&
-      Math.min(...secondRow) > Math.max(...primaryRow), 'The five additional destinations form a visible second row');
+    assert.ok(additionalRow.length === 5 && Math.max(...additionalRow) - Math.min(...additionalRow) < 2,
+      'The five additional destinations remain together and visible');
+    assert.ok(primaryRow[0] < additionalRow[0], 'Primary sections precede the additional sections');
   }
   if (mobile) {
-    const houses = page.locator('.home-tools > a[href$="#visit"]');
+    const houses = page.locator('.site-main-navigation a[href$="#visit"]');
     await menu.focus();
     await menu.scrollIntoViewIfNeeded();
     const housesClosed = await houses.boundingBox();
     await page.keyboard.press('Enter');
     assert.equal(await menu.getAttribute('aria-expanded'), 'true');
     assert.equal(await secondary.count(), 5);
-    assert.deepEqual(await houses.boundingBox(), housesClosed, 'Opening the menu must keep the address shortcut in place');
+    assert.deepEqual(await houses.boundingBox(), housesClosed, 'Opening the menu must keep the main sections in place');
     assert.ok(await page.locator('#site-content').evaluate(el => el.inert), 'The full-screen menu covers the page content');
     const maps = page.locator('.menu-visit a:visible');
     assert.equal(await maps.count(), 2);
@@ -1523,14 +1530,17 @@ async function checkJournalAndSearch(page, mobile) {
   await page.goto(url);
   if (!mobile) {
     const viewport = page.viewportSize();
-    const menu = header.getByRole('button', { name: 'Открыть меню' });
+    const menu = header.getByRole('button', { name: 'Все разделы A–House' });
     await page.setViewportSize({ ...viewport, width: 980 });
     await menu.waitFor();
     await page.setViewportSize(viewport);
     await menu.waitFor({ state: 'hidden' });
   }
-  if (mobile) await header.getByRole('button', { name: 'Открыть меню' }).tap();
-  await activate(header.getByRole('link', { name: 'Журнал', exact: true }));
+  const journal = header.getByRole('link', { name: 'Журнал', exact: true });
+  if (mobile && !await journal.isVisible()) {
+    await header.getByRole('button', { name: 'Все разделы A–House' }).tap();
+  }
+  await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
   await activate(page.locator('.journal-lead').getByRole('link'));
@@ -1546,8 +1556,22 @@ async function checkJournalAndSearch(page, mobile) {
   const input = header.getByRole('searchbox', { name: 'Поиск по сайту A–House' });
   const toggle = header.getByRole('button', { name: 'Поиск', exact: true });
   const panel = header.locator('.header-search-panel');
-  if (mobile) await toggle.tap();
-  else await input.focus();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    window.scrollTo({ top: 1420, behavior: 'instant' });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const readingPosition = () => header.evaluate(el => [scrollY, el.getBoundingClientRect().height]);
+  const beforeSearch = await readingPosition();
+  if (mobile) {
+    const { x, y, width, height } = await toggle.boundingBox();
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+  } else {
+    // Prepare keyboard focus without scrolling the document before activation.
+    await toggle.evaluate(button => button.focus({ preventScroll: true }));
+    await page.keyboard.press('Enter');
+  }
+  assert.deepEqual(await readingPosition(), beforeSearch, 'Opening search preserves the reading position and header height');
   assert.ok(await input.evaluate(field => field === document.activeElement));
   const suggestions = panel.getByRole('navigation', { name: 'Примеры запросов' });
   const first = panel.locator('.search-results h2 a').first();
@@ -1600,6 +1624,7 @@ async function checkJournalAndSearch(page, mobile) {
   await first.waitFor();
   assert.equal(await first.evaluate(link => link.href), url + 'news/bilbao/');
   assert.equal(page.url(), from);
+  const beforeResult = await readingPosition();
   await activate(first);
   await page.waitForURL(url + 'news/bilbao/');
   await page.goBack();
@@ -1609,7 +1634,8 @@ async function checkJournalAndSearch(page, mobile) {
   await page.waitForFunction(() => document.activeElement?.matches('.header-search .search-results a'));
   await page.keyboard.press('Escape');
   await panel.waitFor({state: 'hidden'});
-  assert.ok(await (mobile ? toggle : input).evaluate(control => control === document.activeElement));
+  assert.ok(await toggle.evaluate(control => control === document.activeElement));
+  assert.deepEqual(await readingPosition(), beforeResult, 'Returning from a result and closing search restores the reading position');
   await page.goto(url + 'search/?q=' + encodeURIComponent('Клубная карта'));
   await page.locator('.site-search .search-results a[href$="/club/#programs"]').waitFor();
 }

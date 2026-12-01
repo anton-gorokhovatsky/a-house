@@ -53,7 +53,7 @@ import { compareUpcomingEvents, moscowDay, selectHomeFeature, updateScheduleDate
       : homeTitle;
     const currentSection = selected?.id || 'overview';
     for (const choice of choices) {
-      if (choice.hash === '#' + currentSection) choice.setAttribute('aria-current', 'true');
+      if (choice.hash === '#' + (target?.closest('#jobs')?.id || currentSection)) choice.setAttribute('aria-current', 'true');
       else choice.removeAttribute('aria-current');
     }
     for (let disclosure = target?.closest('details'); disclosure; disclosure = disclosure.parentElement.closest('details')) {
@@ -108,7 +108,7 @@ import { compareUpcomingEvents, moscowDay, selectHomeFeature, updateScheduleDate
     restoreFrame = requestAnimationFrame(() => {
       if (destination !== location.href) return;
       let opener = links[entry.index];
-      if (opener?.closest('.site-navigation[hidden]')) opener = document.querySelector('.site-menu-toggle');
+      if (opener?.closest('.site-navigation') && !opener.getClientRects().length) opener = document.querySelector('.site-menu-toggle');
       if (!opener?.getClientRects().length) return;
       const top = entry.top === null ? entry.scrollY : scrollY + opener.getBoundingClientRect().top - entry.top;
       window.scrollTo({ top, behavior: 'instant' });

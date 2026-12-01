@@ -370,8 +370,9 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
       .replace('<!-- MENU THEME CONTROL -->', () => menuTheme)
       .replace('<!-- HEADER SEARCH TOGGLE -->', () => page.slug === 'search' ? '' :
-        '<button type="button" class="header-search-toggle" aria-expanded="false" aria-controls="header-search-query header-search-panel" hidden>Поиск</button>')
+        '<button type="button" class="header-search-toggle" aria-label="Поиск" aria-expanded="false" aria-controls="header-search" hidden><span class="home-open-label" aria-hidden="true">Поиск</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button><noscript><a href="@@ROOT@@search/">Поиск</a></noscript>')
       .replace('<!-- HEADER SEARCH -->', () => page.slug === 'search' ? '' : headerSearch)
+      .replace(/\{\{directory:([a-z/]*?)\}\}/g, (_, section) => escape(new URL(section, directoryProject.href).href))
       .replaceAll('{{eventsLabel}}', 'События')
       .replaceAll('{{housesLabel}}', 'Дома и адреса')
       .replaceAll('{{projectsLabel}}', 'Все проекты')
