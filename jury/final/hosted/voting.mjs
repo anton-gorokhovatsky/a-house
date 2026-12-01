@@ -204,7 +204,10 @@ const stores = ['sessionStorage', 'localStorage'];
 const saveLabel = saved => saved ? 'Сохранить изменения' : 'Сохранить оценку';
 
 function sameBallot(a, b, criteria) {
-  return b && a.comment === b.comment && (a.nomination_keys ?? []).join() === (b.nomination_keys ?? []).join() &&
+  const submitted = a.nomination_keys ?? [];
+  const saved = b?.nomination_keys ?? [];
+  return b && a.comment === b.comment && Array.isArray(submitted) && Array.isArray(saved) &&
+    submitted.length === saved.length && submitted.every((key, index) => key === saved[index]) &&
     criteria.every(({ key }) => a.answers[key] === b.answers[key]);
 }
 
@@ -277,10 +280,14 @@ export class FinalVoting {
     return this.data && this.data.role !== 'observer' ? this.saved : null;
   }
 
-  async load() {
+  async readSheet() {
     const response = await this.call('jury_final_rubric_sheet', { p_rubric: null });
     if (!response.ok) throw new Error('Sheet unavailable');
-    const data = await response.json();
+    return response.json();
+  }
+
+  async load() {
+    const data = await this.readSheet();
     if (!data || !['original', finalRubric].includes(data.rubric) ||
         !['juror', 'technical', 'observer'].includes(data.role) || !Array.isArray(data.criteria) ||
         !Array.isArray(data.ballots) || typeof data.accepting !== 'boolean' ||
@@ -427,7 +434,24 @@ export class FinalVoting {
     };
   }
 
+  confirmsSave(ballot, id, draft) {
+    return this.data?.rubric === draft.rubric && ballot?.rubric === draft.rubric && ballot.work_id === id &&
+      Number.isInteger(ballot.revision) && ballot.revision >= Math.max(1, draft.revision) &&
+      ballot.answers && typeof ballot.answers === 'object' && !Array.isArray(ballot.answers) &&
+      (ballot.nomination_keys == null || Array.isArray(ballot.nomination_keys)) &&
+      sameBallot(draft, ballot, this.data.criteria);
+  }
+
+  confirmSave(id, draft, ballot) {
+    this.saved.set(id, ballot);
+    forgetDraft(draft);
+    draft.revision = ballot.revision;
+    draft.message = 'Оценка сохранена.';
+    this.onSaved();
+  }
+
   async save(id, draft, region) {
+    const memberId = this.userId;
     draft.saving = true;
     draft.message = 'Сохраняем…';
     const form = region.querySelector('form');
@@ -462,16 +486,16 @@ export class FinalVoting {
       } else {
         if (!response.ok) throw new Error('Save unavailable');
         const ballot = await response.json();
-        if (ballot?.rubric !== draft.rubric || ballot.work_id !== id || !Number.isInteger(ballot.revision) ||
-            ballot.revision < 1 || !ballot.answers || !sameBallot(draft, ballot, this.data.criteria)) throw new Error('Unconfirmed save');
-        this.saved.set(id, ballot);
-        forgetDraft(draft);
-        draft.revision = ballot.revision;
-        draft.message = 'Оценка сохранена.';
-        this.onSaved();
+        if (!this.confirmsSave(ballot, id, draft)) throw new Error('Unconfirmed save');
+        this.confirmSave(id, draft, ballot);
       }
     } catch {
-      draft.message = 'Сервер не подтвердил сохранение. Ваши ответы остались в форме. Попробуйте ещё раз.';
+      const sheet = await this.readSheet().catch(() => null);
+      const saved = sheet?.member_id === memberId && this.userId === memberId && sheet.rubric === draft.rubric &&
+        Array.isArray(sheet.ballots) && sheet.ballots.find(ballot => ballot?.work_id === id);
+      const ballot = saved && { ...saved, rubric: sheet.rubric };
+      if (this.confirmsSave(ballot, id, draft)) this.confirmSave(id, draft, ballot);
+      else draft.message = 'Сервер не подтвердил сохранение. Ваши ответы остались в форме. Попробуйте ещё раз.';
     } finally {
       draft.saving = false;
       if (this.current?.id === id && this.current.region.isConnected) {

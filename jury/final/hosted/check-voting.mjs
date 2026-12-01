@@ -304,6 +304,55 @@ assert.deepEqual(await routes(backupOwner), beforeBackup.get(backupOwner));
 await allowBackup(true);
 console.log('PGlite: both passwords share one admission, ballot, revision and export, including revocation and role isolation.');
 
+await db.exec(await readFile(new URL('save-audit.sql', import.meta.url), 'utf8'));
+
+const auditRows = async () => (await db.query('select * from jury_admin.save_events order by id')).rows;
+const queryThroughPostgrest = (login, statement, params) => db.transaction(async tx => {
+  await tx.exec('set local role authenticated');
+  await tx.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.method','POST',true)", [fixtures.get(login)]);
+  const data = (await tx.query(statement, params)).rows[0].data;
+  const status = (await tx.query("select coalesce(nullif(current_setting('response.status',true),''),'200')::int as code")).rows[0].code;
+  return { status, data };
+});
+const saveThroughPostgrest = (login, work, answers, comment, revision, nominations) => {
+  const params = [currentRubric, work, JSON.stringify(answers), comment, revision];
+  const nominationParameter = nominations === undefined ? '' : ',$6::text[]';
+  if (nominations !== undefined) params.push(nominations);
+  return queryThroughPostgrest(login, 'select public.jury_save_rubric_ballot($1,$2,$3,$4,$5' + nominationParameter + ') as data', params);
+};
+const auditedWork = works[5].id;
+const recorded = await saveThroughPostgrest(backupLogin, auditedWork, { concept:2 }, 'Подтверждённая оценка', 0, ['scale']);
+assert.equal(recorded.status, 200);
+assert.equal(recorded.data.revision, 1);
+const stale = await saveThroughPostgrest(backupOwner, auditedWork, { concept:3 }, 'Из старой вкладки', 0, ['scale']);
+assert.equal(stale.status, 409);
+assert.equal(stale.data.message, 'BALLOT_CHANGED');
+const duplicate = await saveThroughPostgrest(backupOwner, works[4].id, { concept:3 }, '', 0, ['scale']);
+assert.equal(duplicate.status, 422);
+assert.equal(duplicate.data.message, 'NOMINATION_ALREADY_RECOMMENDED');
+assert.equal((await sheet(backupOwner)).ballots.some(ballot => ballot.work_id === works[4].id), false);
+assert.deepEqual((await sheet(backupOwner)).ballots.find(ballot => ballot.work_id === auditedWork).answers, { concept:2 });
+assert.equal((await saveThroughPostgrest(backupOwner, auditedWork, { concept:2 }, 'Подтверждённая оценка', 1)).status, 200);
+const legacyHttp = await queryThroughPostgrest(backupOwner, 'select public.jury_save_final_ballot($1,$2,$3,$4) as data',
+  [auditedWork, JSON.stringify(oldAnswers), '', 0]);
+assert.equal(legacyHttp.status, 403);
+assert.equal(legacyHttp.data.message, 'VOTING_CLOSED');
+await assert.rejects(legacySave(backupOwner, auditedWork, oldAnswers, '', 0), { code:'PT403' });
+assert.deepEqual((await auditRows()).map(row=>[row.member_id,row.http_status,row.requested_revision,row.saved_revision,row.sqlstate]), [
+  [fixtures.get(backupOwner),200,0,1,null],
+  [fixtures.get(backupOwner),409,0,null,'PT409'],
+  [fixtures.get(backupOwner),422,0,null,'PT422'],
+  [fixtures.get(backupOwner),200,1,1,null],
+  [fixtures.get(backupOwner),403,0,null,'PT403']
+]);
+await assert.rejects(queryAs(backupOwner, 'select * from jury_admin.save_events'), { code:'42501' });
+await db.exec('alter table jury_admin.save_events add constraint fixture_logging_failure check (http_status <> 200) not valid');
+assert.equal((await saveThroughPostgrest(backupOwner, auditedWork, { concept:4 }, 'Журнал недоступен', 1, ['scale'])).status, 200);
+assert.equal((await auditRows()).length, 5);
+assert.deepEqual((await sheet(backupOwner)).ballots.find(ballot => ballot.work_id === auditedWork).answers, { concept:4 });
+await db.exec('alter table jury_admin.save_events drop constraint fixture_logging_failure');
+console.log('PGlite: one closed audit event per request, legacy and nominations, alias identity, saved and rejected outcomes, and save isolation when audit fails.');
+
 if (process.env.JURY_QA_DB_ONLY) {
   await db.close();
   process.exit(0);
@@ -344,10 +393,25 @@ async function intercept(context, fault) {
     if (!fixtures.has(login)) return reply(403);
     if (endpoint === '/auth/v1/logout') return reply(204);
     if (endpoint === '/rest/v1/jury_works') return reply(200, works);
-    if (endpoint.endsWith('/jury_final_rubric_sheet')) return reply(200, await sheet(login));
+    if (endpoint.endsWith('/jury_final_rubric_sheet')) {
+      const current = await sheet(login);
+      if (fault.malformedReadback) {
+        const { p_work_id, p_answers, p_comment, p_nomination_keys } = fault.malformedReadback;
+        fault.malformedReadback = null;
+        return reply(200, { ...current, ballots: [null,
+          { work_id:p_work_id, answers:p_answers, comment:p_comment, revision:1, nomination_keys:[p_nomination_keys.join()] },
+          ...current.ballots] });
+      }
+      return reply(200, current);
+    }
     if (endpoint.endsWith('/jury_save_rubric_ballot')) {
+      fault.saveRequests = (fault.saveRequests ?? 0) + 1;
       await fault.beforeSave?.();
-      if (fault.saveUnavailable) { fault.saveUnavailable = false; return reply(503); }
+      if (fault.saveUnavailable) {
+        fault.saveUnavailable = false;
+        fault.malformedReadback = body;
+        return reply(503);
+      }
       try {
         const record = await save(login, body.p_work_id, body.p_answers, body.p_comment, body.p_revision, body.p_rubric, body.p_nomination_keys);
         if (fault.lost) { fault.lost = false; return route.abort('failed'); }
@@ -908,10 +972,10 @@ try {
       }));
       await act(retryGuide);
       await act(retryNominations);
-      await act(submit);
-      await failed();
+      const requestsBeforeLostReply = fault.saveRequests;
       await act(submit);
       await page.getByText('Оценка сохранена.', { exact:true }).waitFor();
+      assert.equal(fault.saveRequests, requestsBeforeLostReply + 1, 'A lost reply is confirmed by reading, without another write');
       const savedBallot = (await sheet(login)).ballots.find(b => b.work_id === id);
       assert.equal(savedBallot.revision, 1);
       assert.deepEqual(savedBallot.nomination_keys, ['statement','scale']);
