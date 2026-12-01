@@ -1652,8 +1652,9 @@ async function checkJournalAndSearch(page, mobile) {
   await latest.getByRole('link').first().waitFor();
   await activate(page.locator('.journal-lead').getByRole('link'));
   await page.waitForURL(url + 'news/bilbao/');
-  assert.equal(await page.locator('.publication-body img').count(), 14);
-  assert.equal(await page.locator('.publication-body h2').count(), 3);
+  const articleBody = page.locator('.journal-reader > article[aria-labelledby="journal-article-title"] > .publication-body');
+  assert.equal(await articleBody.locator('img').count(), 14);
+  assert.equal(await articleBody.locator('h2').count(), 3);
   const opening = await page.locator('.journal-reader').evaluate((reader, isMobile) => {
     const heading = reader.querySelector('h1');
     const date = reader.querySelector('.journal-article-date');
@@ -1661,6 +1662,9 @@ async function checkJournalAndSearch(page, mobile) {
     const lead = body.firstElementChild;
     const [left, right] = body.querySelectorAll('.journal-gallery img');
     return {
+      leadSize: getComputedStyle(lead).fontSize,
+      textSize: getComputedStyle(body).fontSize,
+      captionAlignment: getComputedStyle(body.querySelector('figcaption')).textAlign,
       order: Boolean(heading.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING) &&
         Boolean(date.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING) &&
         lead.matches('p.journal-standfirst'),
@@ -1674,18 +1678,57 @@ async function checkJournalAndSearch(page, mobile) {
   }, mobile);
   assert.ok(opening.order && opening.centred && opening.noCoverBeforeLead && opening.creditAfterBody);
   assert.ok(opening.mediaWidth > opening.bodyWidth);
+  assert.deepEqual([parseFloat(opening.leadSize).toFixed(1), opening.textSize, opening.captionAlignment], ['30.4', '24px', 'center']);
   assert.equal(opening.sideBySide, !mobile, 'Photographs in a pair stack on a phone and share a row on a wide screen');
-  assert.ok((await page.locator('.journal-next h2 + p').innerText()).includes('Саша Ким'));
-  await activate(page.locator('.journal-related a[href$="/news/ges-2/"]'));
+
+  const related = page.locator('.journal-related');
+  const preview = related.locator(':scope > .publication-body .journal-standfirst');
+  const summary = related.locator('summary');
+  const nextBody = related.locator('.journal-continuation > .publication-body');
+  const nextLink = related.locator('h2 > a');
+  assert.ok((await related.locator('.journal-connection').innerText()).includes('Саша Ким'));
+  assert.ok(await preview.isVisible());
+  assert.equal(await nextBody.isVisible(), false, 'The first paragraph introduces the continuation while the rest is folded');
+  assert.equal(await nextLink.evaluate(link => link.href), url + 'news/ges-2/');
+  const nextOpening = await preview.textContent();
+  await activate(summary);
+  assert.equal(page.url(), url + 'news/bilbao/');
+  assert.ok(await nextBody.isVisible());
+  assert.equal(await nextBody.locator('img').count(), 22, 'The continuation includes the complete GES-2 photo essay');
+  assert.ok(await nextBody.locator('h3').count() > 0, 'Subheads follow the heading level of the second article');
+  await activate(summary);
+  assert.equal(await nextBody.isVisible(), false);
+  await activate(summary);
+  await page.waitForFunction(() => history.state?.journalContinuationOpen === true);
+  await nextLink.evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  let nextLinkTop = (await nextLink.boundingBox()).y;
+  await activate(nextLink);
   await page.waitForURL(url + 'news/ges-2/');
-  assert.equal(await page.locator('.publication-body figure img').count(), 22);
-  assert.equal(await page.locator('.publication-body figure img[alt=""]').count(), 0, 'The photo essay conveys the scene as well as the caption');
-  const portrait = page.locator('.publication-body .journal-portrait img');
+  assert.equal(await articleBody.locator('.journal-standfirst').first().textContent(), nextOpening);
+  assert.equal(await articleBody.locator('figure img').count(), 22);
+  assert.equal(await articleBody.locator('figure img[alt=""]').count(), 0, 'The photo essay conveys the scene as well as the caption');
+  const portrait = articleBody.locator('.journal-portrait img');
   const portraitShape = await portrait.evaluate(image => {
     const box = image.getBoundingClientRect();
     return [getComputedStyle(image).borderTopLeftRadius, Math.round(box.width), Math.round(box.height)];
   });
   assert.deepEqual(portraitShape, mobile ? ['50%', page.viewportSize().width, page.viewportSize().width] : ['50%', 217, 217]);
+  for (let revisit = 0; revisit < 2; revisit++) {
+    await page.goBack();
+    await page.waitForURL(url + 'news/bilbao/');
+    await page.waitForFunction(top => {
+      const link = document.querySelector('.journal-next h2 a');
+      return link === document.activeElement && Math.abs(link.getBoundingClientRect().top - top) <= 3;
+    }, nextLinkTop);
+    assert.ok(await nextBody.isVisible(), 'Back keeps the continuation open and returns to the same place');
+    if (revisit === 0) {
+      await page.evaluate(() => window.scrollBy({top: 80, behavior: 'instant'}));
+      nextLinkTop = (await nextLink.boundingBox()).y;
+      await page.waitForFunction(top => Math.abs(history.state?.visitorReturn?.top - top) <= 1, nextLinkTop);
+    }
+    await page.goForward();
+    await page.waitForURL(url + 'news/ges-2/');
+  }
 
   const from = page.url();
   const input = header.getByRole('search', { name: 'Поиск по сайту A–House' }).getByRole('searchbox', { name: 'Введите запрос' });

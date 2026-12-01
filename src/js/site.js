@@ -331,6 +331,30 @@ if (header) {
   }
 }
 
+const journalContinuation = document.querySelector('.journal-continuation');
+const journalNextLink = document.querySelector('.journal-next h2 > a');
+if (journalContinuation) {
+  journalContinuation.open = history.state?.journalContinuationOpen === true;
+  journalContinuation.addEventListener('toggle', () => {
+    history.replaceState({ ...history.state, journalContinuationOpen: journalContinuation.open }, '');
+  });
+  let bookmarkTimer;
+  window.addEventListener('scroll', () => {
+    window.clearTimeout(bookmarkTimer);
+    if (!history.state?.visitorReturn?.journalContinuation) return;
+    // During Forward, WebKit can switch entries before pagehide.
+    bookmarkTimer = window.setTimeout(() => {
+      const state = history.state;
+      const entry = state?.visitorReturn;
+      if (!entry?.journalContinuation || entry.from !== location.href) return;
+      const top = journalNextLink.getBoundingClientRect().top;
+      if (Math.abs(top - entry.top) > 1) {
+        history.replaceState({ ...state, visitorReturn: { ...entry, top } }, '');
+      }
+    }, 120);
+  }, { passive: true });
+}
+
 const partnerProjects = document.querySelector('[data-page="special_projects"] main');
 
 // Browsers restore the URL on Back. Restore the place to continue reading or tabbing as well.
@@ -353,12 +377,13 @@ document.addEventListener('click', event => {
   const matches = [...document.links].filter(item => item.href === link.href);
   const visitorReturn = { from: location.href, href: link.href, occurrence: matches.indexOf(link), top: link.getBoundingClientRect().top };
   if (samePage) visitorReturn.fragment = true;
+  if (link === journalNextLink) visitorReturn.journalContinuation = true;
   const inHeader = header?.contains(link);
   const fromPinnedHeader = inHeader && scrollY > 0 && getComputedStyle(header).position === 'sticky';
   // A link in the pinned menu stays at the same screen position as the page scrolls.
   if (fromPinnedHeader) visitorReturn.scrollY = scrollY;
   // WebKit can overwrite the position of a fragment or a link after a long article.
-  const restoreScroll = !samePage && (fromPinnedHeader || (location.hash && !inHeader) || link.closest('.journal-next')) &&
+  const restoreScroll = !samePage && (fromPinnedHeader || (location.hash && !inHeader) || link.closest('.journal-related')) &&
     history.scrollRestoration === 'auto';
   if (restoreScroll) visitorReturn.restoreAutomaticScroll = true;
   history.replaceState({ ...history.state, visitorReturn }, '');
@@ -368,9 +393,11 @@ document.addEventListener('click', event => {
 function restoreVisitor(returning) {
   const entry = history.state?.visitorReturn;
   if (!entry) return;
-  const state = { ...history.state };
-  delete state.visitorReturn;
-  history.replaceState(state, '');
+  if (!returning || !entry.journalContinuation) {
+    const state = { ...history.state };
+    delete state.visitorReturn;
+    history.replaceState(state, '');
+  }
   if (entry.from && entry.from !== location.href) return;
   if (!returning) {
     if (entry.restoreAutomaticScroll) history.scrollRestoration = 'auto';

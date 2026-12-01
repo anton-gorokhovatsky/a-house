@@ -61,7 +61,10 @@ function headingHyphens(text) {
     .replace(/(?<!\p{L})(мета)(будущее)(?!\p{L})/giu, '$1\u00ad$2')
     .replace(/(?<!\p{L})(архитек)(тора)(?!\p{L})/giu, '$1\u00ad$2')
     .replace(/(?<!\p{L})(гугген)(хайма)(?!\p{L})/giu, '$1\u00ad$2')
-    .replace(/(?<!\p{L})(промышлен)(ного)(?!\p{L})/giu, '$1\u00ad$2');
+    .replace(/(?<!\p{L})(промышлен)(ного)(?!\p{L})/giu, '$1\u00ad$2')
+    .replace(/(?<!\p{L})(предпри)(нимателя)(?!\p{L})/giu, '$1\u00ad$2')
+    .replace(/(?<!\p{L})(ретро)(спективы)(?!\p{L})/giu, '$1\u00ad$2')
+    .replace(/(?<!\p{L})(interior\+)(design)(?!\p{L})/giu, '$1<wbr>$2');
 }
 
 // Old rich-text imports wrapped links in <u> or added <u> inside the link.

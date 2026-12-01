@@ -47,6 +47,40 @@ function storyCard(story, lead = false) {
   </article>`;
 }
 
+function articleText(story, body) {
+  // Gallery columns keep their image height before the lazy asset arrives.
+  const text = body.replace(/<div class="journal-gallery">[\s\S]*?<\/div>/g, gallery =>
+    gallery.replace(/<img\b[^>]*>/g, image => {
+      const width = image.match(/\bwidth="(\d+)"/)?.[1];
+      if (!width) return image;
+      const size = '--journal-picture-size: ' + width + 'px';
+      return image.includes(' style="')
+        ? image.replace(' style="', ' style="' + size + '; ')
+        : image.replace('<img ', '<img style="' + size + '" ');
+    }));
+  return `<div class="publication-body">${text}</div>
+    ${story.image.credit ? `<p class="journal-attribution home-meta"><span>Фото</span><span>${escape(story.image.credit)}</span></p>` : ''}
+    ${story.visitorLink ? `<div class="home-links journal-visit"><a href="${story.visitorLink.href}">${escape(story.visitorLink.title)}</a></div>` : ''}`;
+}
+
+function continuation(story, next, body) {
+  const opening = body.match(/^\s*<p class="journal-standfirst">[\s\S]*?<\/p>/u)?.[0] ?? '';
+  const remainder = body.slice(opening.length).replace(/<(\/?)h2(?=[\s>])/g, '<$1h3');
+  return `<article class="journal-related" aria-labelledby="journal-related-heading">
+    <header class="journal-next">
+      <p class="home-meta">Дальше по теме</p>
+      <h2 id="journal-related-heading"><a href="${storyURL(next)}">${escape(next.title)}</a></h2>
+      ${articleDate(next)}
+      <p class="journal-connection">${escape(story.next.note)}</p>
+    </header>
+    ${opening ? `<div class="publication-body">${opening}</div>` : ''}
+    <details class="journal-continuation">
+      <summary><span class="when-closed">Продолжить чтение</span><span class="when-open">Свернуть продолжение</span></summary>
+      ${articleText(next, remainder)}
+    </details>
+  </article>`;
+}
+
 export async function renderJournal(page, readSource) {
   if (page.journal === true) {
     const [feature, ...more] = journalStories;
@@ -77,29 +111,20 @@ export async function renderJournal(page, readSource) {
   }
   const story = journalStories.find(entry => entry.slug === page.journal);
   const next = journalStories.find(entry => entry.slug === story.next?.slug);
-  const body = await readSource('data/journal/' + story.slug + '.html');
-  const visit = story.visitorLink;
+  const [body, nextBody] = await Promise.all([
+    readSource('data/journal/' + story.slug + '.html'),
+    next ? readSource('data/journal/' + next.slug + '.html') : null
+  ]);
   return `<main id="site-content" class="home-editorial publication-reader journal-reader" tabindex="-1">
-    <article>
+    <article aria-labelledby="journal-article-title">
       <header class="publication-heading">
         <nav class="publication-meta" aria-label="Журнал A–News"><a href="@@ROOT@@news/">Журнал A–News</a></nav>
-        <h1>${escape(story.title)}</h1>
+        <h1 id="journal-article-title"${story.compactTitle ? ' class="journal-compact-title"' : ''}>${escape(story.title)}</h1>
         ${articleDate(story)}
       </header>
-      <div class="publication-body">${body}</div>
-      ${story.image.credit ? `<p class="journal-attribution home-meta"><span>Фото</span><span>${escape(story.image.credit)}</span></p>` : ''}
-      ${visit ? `<div class="home-links journal-visit"><a href="${visit.href}">${escape(visit.title)}</a></div>` : ''}
-      ${next ? `<section class="journal-related" aria-labelledby="journal-related-heading">
-        <p class="home-meta">Дальше по теме</p>
-        <div class="journal-next">
-          <div>
-            <h2 id="journal-related-heading"><a href="${storyURL(next)}">${escape(next.title)}</a></h2>
-            <p>${escape(story.next.note)}</p>
-          </div>
-          ${picture(next.image, false)}
-        </div>
-        <p class="journal-all"><a href="@@ROOT@@news/">Все материалы журнала</a></p>
-      </section>` : `<p class="journal-visit journal-all"><a href="@@ROOT@@news/">Все материалы журнала</a></p>`}
+      ${articleText(story, body)}
     </article>
+    ${next ? continuation(story, next, nextBody) : ''}
+    <p class="journal-visit journal-all home-links"><a href="@@ROOT@@news/">Все материалы журнала</a></p>
   </main>`;
 }

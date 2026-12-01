@@ -148,6 +148,7 @@ function attachSearch(root) {
     const state = { ...history.state, searchReturn };
     // A search result starts a new trip from this entry and owns its return focus.
     delete state.homeReturn;
+    delete state.visitorReturn;
     history.replaceState(state, '');
   });
 

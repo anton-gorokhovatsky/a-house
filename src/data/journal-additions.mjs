@@ -25,6 +25,7 @@ export const journalAdditions = [
   {
     "slug": "vyksa-residency",
     "title": "От промышленного производства к культуре: арт-резиденция «Выкса»",
+    "compactTitle": true,
     "series": "Архитектура",
     "date": "2026-11-27",
     "lead": "Архитектор бюро «Новое» Сергей Неботов рассказывает, как устроена арт-резиденция и как она связана с городом.",
@@ -49,7 +50,7 @@ export const journalAdditions = [
     "slug": "archetype-argentina",
     "title": "Проект Arch(e)type стал финалистом конкурса в Аргентине",
     "series": "Архитектура",
-    "date": "2026-11-26",
+    "date": "2026-11-30",
     "lead": "Визит-центр, рынок и прогулочные маршруты в проекте музея археологического комплекса Кильмес.",
     "image": {
       "file": "media/news/articles/archetype-argentina-cover.webp",
@@ -323,6 +324,7 @@ export const journalAdditions = [
   },
   {
     "slug": "dom-predprinimatelya",
+    "compactTitle": true,
     "title": "Дом предпринимателя: интервью Дарьи Беляковой и Андрея Завадских",
     "series": "Интервью",
     "date": "2026-10-21",
