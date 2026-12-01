@@ -40,7 +40,8 @@ if (command === 'target') {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   await writeFile(join(dir, run), payload, { flag: 'wx', mode: 0o600 });
   console.log(JSON.stringify({ run, chunks: Math.ceil(payload.length / chunkSize), length: payload.length,
-    works: report.works.length, ballots: report.ballots.length, asOf: report.as_of,
+    works: report.works.length, ballots: report.ballots.length,
+    juryBallots: report.ballots.filter(ballot => !ballot.is_test).length, asOf: report.as_of,
     stamp: requests.find(r => r.updateCells)?.updateCells.rows[0].values[0].userEnteredValue.stringValue }));
 } else {
   const [run, index] = args;
