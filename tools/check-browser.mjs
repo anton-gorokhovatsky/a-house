@@ -957,6 +957,20 @@ async function checkEnlargedMenu(page) {
       return document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
     }), path + ' must fit at 320px and 200% text');
   }
+  await page.goto(url + 'news/');
+  const journalFits = await page.locator('.journal-page').evaluate(async journal => {
+    await document.fonts.ready;
+    const edge = document.documentElement.clientWidth;
+    const fits = rect => rect.width === 0 || (rect.left >= 0 && rect.right <= edge + 1);
+    const range = document.createRange();
+    const textFits = [...journal.querySelectorAll('h1,h2,h3,figcaption,.journal-summary')].every(node => {
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].every(fits);
+    });
+    const photosFit = [...journal.querySelectorAll('img')].every(img => fits(img.getBoundingClientRect()));
+    return textFits && photosFit;
+  });
+  assert.ok(journalFits, 'Journal headings, summaries, photo credits and images must fit at 320px and 200% text');
   for (const bookmark of ['about/#principles', 'calendar/#past']) {
     await page.goto(url + bookmark);
     await page.evaluate(() => document.fonts.ready);
@@ -1459,7 +1473,10 @@ async function checkHomeRoutes(page, mobile) {
     assert.ok(await link.isVisible(), 'The menu explains the A–Index destinations');
     assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
   }
-  assert.equal(await page.locator('#site-navigation .menu-sections a:visible').count(), 5);
+  const primaryLabels = ['События', 'Журнал', 'Дома и адреса', 'Издательство'];
+  const sectionsInOrder = await page.locator('#t-header .menu-sections').evaluateAll(lists =>
+    lists.map(list => [...list.querySelectorAll('a')].map(link => link.textContent.trim().replaceAll('­', '').replace(/\s+/gu, ' '))));
+  assert.deepEqual(sectionsInOrder, [primaryLabels, [...primaryLabels, 'Все проекты']]);
   await page.keyboard.press('Escape');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
@@ -1501,8 +1518,10 @@ async function checkHomeRoutes(page, mobile) {
   assert.ok(await section('program').isVisible(), 'The old reading bookmark opens within the full homepage');
   assert.equal(await media.getByRole('heading', {name:'A–Index', exact:true}).count(), 0);
   const news = page.getByRole('article', {name:'A–News', exact:true});
-  const newsLink = news.getByRole('link', {name:'Читать журнал A–News'});
+  const newsLink = news.getByRole('link', { name: 'Все материалы A–News', exact: true });
   assert.equal(await newsLink.evaluate(link => link.href), url + 'news/');
+  assert.ok(await newsLink.evaluate(link => link.closest('.home-links').previousElementSibling?.matches('.project-examples')),
+    'The link to all publications belongs to the end of the homepage selection');
   await page.goto(url + '#a-news');
   const article = news.locator('.project-examples a').first();
   assert.ok(await article.isVisible(), 'The reading selection must open an individual editorial item');
@@ -1572,6 +1591,21 @@ async function checkJournalAndSearch(page, mobile) {
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
+  await page.getByRole('heading', { level: 2, name: 'Последние публикации', exact: true }).waitFor();
+  const spacing = await page.locator('.journal-stories').evaluate(list => {
+    const [opening, following, nextRow] = list.querySelectorAll('.journal-card');
+    const next = opening.offsetTop === following.offsetTop ? nextRow : following;
+    const rect = (story, selector) => story.querySelector(selector).getBoundingClientRect();
+    const photo = rect(opening, 'img');
+    const credit = rect(opening, 'figcaption');
+    const title = rect(opening, 'h3');
+    const summary = rect(opening, '.journal-summary');
+    const date = rect(opening, 'time');
+    return [credit.top - photo.bottom, title.top - credit.bottom, summary.top - title.bottom,
+      rect(next, 'img').top - rect(opening, '.home-meta').bottom, title.top - photo.bottom, date.top > summary.bottom];
+  });
+  assert.ok(spacing[0] < spacing[1] && spacing[2] > 0 && spacing[3] > spacing[4] && spacing[5],
+    'The photo and its credit, the editorial copy and the next story retain distinct spacing');
   await activate(page.locator('.journal-lead').getByRole('link'));
   await page.waitForURL(url + 'news/bilbao/');
   assert.equal(await page.locator('.publication-body img').count(), 14);

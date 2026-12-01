@@ -10,21 +10,35 @@
 }
 .journal-page .journal-masthead p { margin-block-start: .55rem; font-size: var(--type-lead); }
 .journal-page .journal-archive { margin-block-start: var(--group); }
-.journal-lead, .journal-stories { display: grid; gap: var(--story-gap) var(--group); }
-.journal-lead { align-items: start; }
-.journal-page .journal-lead h2, .journal-page .journal-card h3 { margin-block: .22em 0; font-family: var(--display); }
+.journal-lead, .journal-stories {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--group);
+}
+.journal-lead { align-items: start; row-gap: .9rem; }
+.journal-stories { row-gap: max(2.75rem, var(--group)); }
 .journal-page :is(.journal-lead h2, .journal-card h3) a, .journal-related a {
   text-decoration: underline;
   text-decoration-thickness: var(--link-underline-thickness, 1px);
   text-decoration-color: var(--link-underline-color);
   text-underline-offset: var(--link-underline-offset);
 }
-.journal-page .journal-summary { margin-block-start: .65em; max-inline-size: 55ch; }
+.home-page .journal-page .journal-summary { margin-block-start: .32em; max-inline-size: 55ch; }
+.home-page .journal-page .journal-card-copy .home-meta { margin-block-start: .45rem; }
 .journal-page img, .journal-reader .journal-photo img { display: block; inline-size: 100%; block-size: auto; }
 .journal-photo figcaption { margin-block-start: .34rem; }
-.journal-page #architecture { margin-block-start: var(--chapter); }
-.journal-page #architecture > h2 { margin-block-end: var(--story-gap); }
-.journal-card { display: grid; gap: .7rem; align-content: start; min-inline-size: 0; }
+.journal-page #architecture { margin-block-start: calc(var(--group) + var(--story-gap)); }
+.home-page .journal-page #architecture > h2 {
+  margin-block-end: .6em;
+  font-size: var(--type-section);
+}
+.journal-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .7rem;
+  align-content: start;
+  min-inline-size: 0;
+}
 .journal-card img { aspect-ratio: 3 / 2; object-fit: cover; }
 .home-page .journal-reader {
   --journal-copy: 47.25rem;

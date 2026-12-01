@@ -454,7 +454,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-project-feature .editorial-pair-title { grid-area: heading; scroll-margin-block-start: var(--page-entry); }
 .home-project-feature > figure, .home-project-portfolios { grid-area: photo; min-inline-size: 0; }
 .project-intro { grid-area: intro; max-inline-size: 45ch; font-family: var(--pro-text); text-wrap: pretty; }
-.home-editorial :is(.home-press-teaser, .project-intro, .home-community-project, .home-places) .home-links > a {
+.home-editorial :is(.home-press-teaser, .project-intro, .project-news, .home-community-project, .home-places) .home-links > a {
   min-block-size: 44px; align-content: center;
 }
 .home-project-portfolios { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--story-gap); align-items: start; }
@@ -472,6 +472,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-project-portfolios .home-meta { margin-block-start: .2em; }
 .home-page .project-news figcaption h4 { margin-block-start: .55em; }
 .home-page .project-news .project-examples h4 { margin-block: .2em; }
+.project-news .home-project-feature-copy > .home-links { margin-block-start: .7rem; }
 .project-specialties { grid-area: specialties; margin-block: var(--story-gap) .5rem; }
 .project-specialties ul { max-inline-size: 32ch; margin-block-start: .4em; }
 .project-specialties a { display: block; min-block-size: 44px; padding-block: .4em; align-content: center; }

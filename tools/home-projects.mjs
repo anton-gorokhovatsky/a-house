@@ -66,20 +66,20 @@ function newsFigure({photo, story}) {
 
 function projectFeature(project) {
   const bookmark = escape(project.bookmark);
+  const news = project.overview === 'news';
+  const overviewLink = `<div class="home-links">${link(project.href, project.overviewLinkLabel)}</div>`;
   const { portfolios, specialties } = project.feature;
   const images = portfolios
     ? `<div class="home-project-portfolios">${portfolios.map(portfolioFigure).join('')}</div>`
     : newsFigure(project.feature);
   const categories = specialties ? `<div class="project-specialties"><h4>Найти команду</h4><ul role="list">${specialties.map(item => '<li>' + link(item.href, item.title) + '</li>').join('')}</ul></div>` : '';
   return `<article class="home-project-feature editorial-pair project-${escape(project.overview)}" aria-labelledby="${bookmark}">
-    ${project.overview === 'news' ? `<h2 id="${bookmark}" class="editorial-pair-title">${escape(project.name)}</h2>`
+    ${news ? `<h2 id="${bookmark}" class="editorial-pair-title">${escape(project.name)}</h2>`
       : `<h3 id="${bookmark}" class="editorial-pair-title">${escape(project.name)}</h3>`}
-    <div class="project-intro"><p>${escape(project.description)}</p>
-      <div class="home-links">${link(project.href, project.overviewLinkLabel)}</div>
-    </div>
+    <div class="project-intro"><p>${escape(project.description)}</p>${news ? '' : overviewLink}</div>
     ${categories}
     ${images}
-    <div class="home-project-feature-copy">${renderProjectWorks(project, project.overview === 'news')}</div>
+    <div class="home-project-feature-copy">${renderProjectWorks(project, news)}${news ? overviewLink : ''}</div>
   </article>`;
 }
 

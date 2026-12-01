@@ -35,9 +35,10 @@ function storyCard(story, lead = false) {
   const heading = lead ? 'h2' : 'h3';
   return `<article class="${lead ? 'journal-lead' : 'journal-card'}">
     ${picture(story.image, lead)}
-    <div>${metadata(story)}
+    <div class="journal-card-copy">
       <${heading}><a href="${storyURL(story)}">${escape(story.title)}</a></${heading}>
       <p class="journal-summary">${escape(story.lead)}</p>
+      ${metadata(story)}
     </div>
   </article>`;
 }
@@ -52,7 +53,7 @@ export async function renderJournal(page, readSource) {
       </header>
       ${storyCard(feature, true)}
       <section id="architecture" aria-labelledby="journal-architecture-heading">
-        <h2 id="journal-architecture-heading">Ещё в журнале</h2>
+        <h2 id="journal-architecture-heading">Последние публикации</h2>
         <div class="journal-stories">${more.map(story => storyCard(story)).join('\n')}</div>
       </section>
       <p class="journal-archive home-links"><a href="${journalArchive}">Архив на прежнем сайте A–News</a></p>

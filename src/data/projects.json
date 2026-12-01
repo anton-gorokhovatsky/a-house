@@ -86,7 +86,7 @@
         "name": "A–News",
         "indexDescription": "Онлайн-журнал",
         "overview": "news",
-        "overviewLinkLabel": "Читать журнал A–News",
+        "overviewLinkLabel": "Все материалы A–News",
         "bookmark": "a-news",
         "works": [
           {"title": "«Парфенон» в миниатюре", "date": "2026-11-20", "source": "Дизайн", "text": "Булавка, которую Дарья Белякова придумала к пятилетию Joser, повторяет сечение колонны Парфенона.", "href": "@@ROOT@@news/joser/"},
