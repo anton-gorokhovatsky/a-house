@@ -91,11 +91,6 @@ body { background-color: var(--ah-paper); color: var(--ah-ink); }
   scroll-margin-block: 1rem;
 }
 .site-theme[hidden] { display: none; }
-#t-header .site-theme { display: none; color: inherit; }
-.home-masthead .site-theme { --theme-note: var(--ah-quiet); }
-@media (max-width: 61.25em) {
-  #t-header .site-theme:not([hidden]) { display: block; }
-}
 .site-theme legend {
   float: inline-start;
   width: 100%;

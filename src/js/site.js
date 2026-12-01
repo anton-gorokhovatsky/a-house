@@ -138,6 +138,35 @@ if (header) {
   const compact = matchMedia('(max-width: 61.25em)');
   const coveredRegions = [document.getElementById('site-content'), document.getElementById('t-footer')];
   const regionsToRestore = new Set();
+  const siteMap = menu.querySelector('.site-menu-grid');
+  const wideMapOrder = [...(siteMap?.children ?? [])];
+  const house = siteMap?.querySelector('.site-menu-details');
+  const directory = siteMap?.querySelector('.site-directory-guide');
+  const categories = siteMap?.querySelector('.site-index-navigation');
+  const participation = house?.querySelector('.site-menu-participation');
+  const sections = house?.querySelector('.menu-sections');
+  const projects = sections?.querySelector('.site-menu-projects');
+  const utilities = siteMap?.querySelector('.site-menu-utilities');
+  const directions = utilities?.querySelector('.menu-visit');
+  const mapDisclosures = siteMap?.querySelectorAll('.site-menu-disclosure');
+
+  function arrangeSiteMap() {
+    if (!siteMap) return;
+    // Keep reading and keyboard order aligned with the visible groups at either width.
+    if (compact.matches) {
+      siteMap.prepend(house, directory, participation);
+      directory.append(categories);
+      siteMap.insertBefore(directions, utilities);
+      utilities.querySelector('.home-menu-about').prepend(projects);
+    } else {
+      house.querySelector('.site-menu-columns').append(participation);
+      sections.append(projects);
+      utilities.append(directions);
+      siteMap.append(...wideMapOrder);
+    }
+    for (const disclosure of mapDisclosures) disclosure.open = !compact.matches;
+  }
+
   const guideList = menu.querySelector('[data-guide-events]');
   const guideEvents = guideList ? [...guideList.children] : [];
   let refreshGuideEvents;
@@ -189,6 +218,7 @@ if (header) {
     if (entryBookmark?.getClientRects().length) entryBookmark.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
+  if (compact.matches) arrangeSiteMap();
   header.dataset.navReady = '';
   openMenu(false);
   measureHeader();
@@ -218,6 +248,7 @@ if (header) {
       const returnFocus = menu.contains(focused) ||
         (header.contains(focused) && !focused.getClientRects().length);
       openMenu(false);
+      arrangeSiteMap();
       if (returnFocus) toggle.focus({ preventScroll: true });
       return;
     }
@@ -268,7 +299,9 @@ if (header) {
   // Continue into the page when the visitor tabs past the full-screen disclosure.
   menu.addEventListener('keydown', event => {
     if (event.key !== 'Tab' || event.shiftKey || toggle.getAttribute('aria-expanded') !== 'true') return;
-    const stops = [...menu.querySelectorAll('a[href], button:enabled, input:checked')].filter(item => item.getClientRects().length);
+    const stops = [...menu.querySelectorAll('a[href], button:enabled, input:checked, details > summary')]
+      .filter(item => item.getClientRects().length &&
+        (item.matches('summary') || !item.closest('details:not([open])')));
     if (document.activeElement !== stops.at(-1)) return;
     openMenu(false);
     const precedingStops = [...header.querySelectorAll('a[href], button:enabled')].filter(item =>

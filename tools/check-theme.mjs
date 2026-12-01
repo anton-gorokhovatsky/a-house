@@ -101,22 +101,9 @@ export async function checkTheme(browser, url) {
     const beforeMenu = await reading();
     const toggle = page.locator('.site-menu-toggle');
     await tapVisible(page, toggle);
-    const menu = group(page.locator('#site-navigation'));
-    for (const [value, label] of [['system', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']]) {
-      const radio = menu.getByRole('radio', { name: label, exact: true });
-      await radio.scrollIntoViewIfNeeded();
-      await tapVisible(page, radio);
-      assert.ok(await radio.isChecked());
-      assert.equal(await radio.evaluate(node => getComputedStyle(node).outlineStyle), 'none');
-      assert.equal(await page.locator('#site-theme :checked').inputValue(), value, 'The footer shares the menu preference');
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-      assert.deepEqual(await reading(), beforeMenu, 'Choosing a theme preserves the reading position, route and history');
-    }
-    await menu.getByRole('radio', { name: 'Тёмная' }).focus();
-    await page.keyboard.press('ArrowLeft');
-    assert.ok(await menu.getByRole('radio', { name: 'Светлая' }).isChecked());
-    assert.ok(await menu.getByRole('radio', { name: 'Светлая' }).evaluate(node => node.matches(':focus-visible') && getComputedStyle(node).outlineStyle !== 'none'));
-    await page.keyboard.press('ArrowRight');
+    assert.equal(await group(page.locator('#site-navigation')).count(), 0, 'The map has no theme controls');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    assert.deepEqual(await reading(), beforeMenu, 'Opening the map preserves the reading position, route and history');
     await page.keyboard.press('Escape');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     assert.ok(await toggle.evaluate(button => document.activeElement === button));

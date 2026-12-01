@@ -140,11 +140,9 @@ for (const file of htmlFiles) {
         !styles.at(-1)[1].startsWith(base + 'styles/theme.css?')) {
       errors.push(file + ' must restore the saved theme before styles and apply the shared palette last');
     }
-    for (const [tag, qualifier, id] of [['nav', ' id="site-navigation"', 'menu-theme'], ['footer', '', 'site-theme']]) {
-      const region = source.match(new RegExp('<' + tag + '\\b' + qualifier + '[^>]*>[\\s\\S]*?</' + tag + '>'))?.[0];
-      if (!region?.includes('id="' + id + '" data-site-theme')) {
-        errors.push(file + ' is missing its theme choices in the ' + tag);
-      }
+    const footer = source.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+    if (!footer?.includes('id="site-theme" data-site-theme')) {
+      errors.push(file + ' is missing its theme choices in the footer');
     }
   }
   // The House renovation announcement also returns HTTP 200. A consent link

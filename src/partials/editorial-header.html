@@ -15,7 +15,7 @@
     <div class="header-search-inner">
       <!-- HEADER SEARCH -->
       <div class="site-menu-grid" data-search-start>
-        <section class="site-guide" aria-labelledby="site-guide-visit">
+        <section class="site-guide site-menu-wide-label" aria-labelledby="site-guide-visit">
           <h2 id="site-guide-visit">Куда сходить?</h2>
           <ul class="site-guide-events" data-guide-events hidden>
             <!-- GUIDE PROGRAMME -->
@@ -25,30 +25,29 @@
             <a href="@@ROOT@@#visit">Адрес и часы работы</a>
           </div>
         </section>
-        <div class="site-guide">
-          <section aria-labelledby="site-guide-bureau">
-            <h2 id="site-guide-bureau">Как найти бюро?</h2>
-            <p>Выберите нужные услуги и специализацию. Проекты и контакты — в профилях бюро.</p>
-            <a href="{{directory:services/}}">Подобрать бюро в A–Index</a>
-          </section>
-          <ul class="site-guide-index-links" aria-label="Другие возможности A–Index">
+        <section class="site-guide site-directory-guide" aria-labelledby="site-guide-bureau">
+          <h2 id="site-guide-bureau"><span class="site-menu-wide-label">Как найти бюро?</span><span class="site-menu-compact-label">A–Index</span></h2>
+          <p class="site-menu-wide-label">Выберите нужные услуги и специализацию. Проекты и контакты — в профилях бюро.</p>
+          <ul class="site-guide-index-links">
+            <li><a href="{{directory:services/}}">Подобрать бюро в A–Index</a></li>
             <li><a href="{{directory:products/}}">Поставщики</a></li>
             <li><a href="{{directory:vacancies/}}">Вакансии</a></li>
             <li><a href="{{directoryApplication}}">Подать заявку от бюро</a></li>
           </ul>
-        </div>
+        </section>
         <div class="site-menu-details">
           <h2>A–House</h2>
           <div class="site-menu-columns">
             <div class="site-menu-group">
-              <h3>Разделы</h3>
+              <h3 class="site-menu-wide-label">Разделы</h3>
               <ul class="menu-sections">
                 <!-- PRIMARY NAVIGATION -->
-                <li><a data-home-view href="{{home}}#projects">{{projectsLabel}}</a></li>
+                <li class="site-menu-projects"><a data-home-view href="{{home}}#projects">{{projectsLabel}}</a></li>
               </ul>
             </div>
-            <div class="site-menu-group">
-              <h3>Участие</h3>
+            <div class="site-menu-group site-menu-participation">
+              <h3 class="site-menu-wide-label">Участие</h3>
+              <h2 class="site-menu-compact-label">Участие в A–House</h2>
               <ul class="menu-secondary">
                 <!-- SECONDARY NAVIGATION -->
                 <li><a href="@@ROOT@@rent/">Аренда пространств</a></li>
@@ -56,8 +55,9 @@
             </div>
           </div>
         </div>
-        <div class="site-index-navigation">
-          <h2>A–Index</h2>
+        <details class="site-index-navigation site-menu-disclosure" open>
+          <summary><span>Категории A–Index</span></summary>
+          <h2 class="site-menu-wide-label">A–Index</h2>
           <div class="site-menu-columns">
             <div class="site-menu-group">
               <h3>Бюро</h3>
@@ -76,20 +76,20 @@
               </ul>
             </div>
           </div>
-        </div>
+        </details>
         <div class="site-menu-utilities">
           <ul class="home-menu-about">
             <li><a href="@@ROOT@@about/">Об A–House</a></li>
             <li><a href="#t-footer">Контакты</a></li>
           </ul>
-          <!-- MENU THEME CONTROL -->
-          <div class="menu-visit">
-            <h2>Как добраться</h2>
+          <details class="menu-visit site-menu-disclosure" open>
+            <summary><span>Как добраться</span></summary>
+            <h2 class="site-menu-wide-label">Как добраться</h2>
             <ul>
               <li><a href="{{venue.house.map}}"><span>{{venue.house.name}}</span> <span>{{venue.house.address}}</span></a></li>
               <li><a href="{{venue.entrepreneur.map}}"><span>{{venue.entrepreneur.name}}</span> <span>{{venue.entrepreneur.address}}</span></a></li>
             </ul>
-          </div>
+          </details>
         </div>
       </div>
     </div>

@@ -12,8 +12,12 @@ export function linkJournalArticles(html) {
   });
 }
 
+function publicationDay(date) {
+  return `<time datetime="${date}">${dates.format(new Date(date))}</time>`;
+}
+
 function metadata({ series, date }) {
-  return `<p class="home-meta">${escape(series)} · <time datetime="${date}">${dates.format(new Date(date))}</time></p>`;
+  return `<p class="home-meta">${escape(series)} · ${publicationDay(date)}</p>`;
 }
 
 function articleDate({ date, time }) {
@@ -46,16 +50,28 @@ function storyCard(story, lead = false) {
 export async function renderJournal(page, readSource) {
   if (page.journal === true) {
     const [feature, ...more] = journalStories;
-    more.sort((left, right) => right.date.localeCompare(left.date));
+    more.sort((left, right) => right.date.localeCompare(left.date) ||
+      (right.time ?? '').localeCompare(left.time ?? ''));
+    const latest = more.slice(0, 2);
+    const earlier = more.slice(latest.length);
     return `<main id="site-content" class="home-editorial journal-page" tabindex="-1" data-restore-fragment>
       <header class="journal-masthead">
         <div><h1>A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>
       </header>
-      ${storyCard(feature, true)}
-      <section id="architecture" aria-labelledby="journal-architecture-heading">
-        <h2 id="journal-architecture-heading">Последние публикации</h2>
-        <div class="journal-stories">${more.map(story => storyCard(story)).join('\n')}</div>
-      </section>
+      <div class="journal-front">
+        ${storyCard(feature, true)}
+        ${latest.length ? `<section class="journal-latest" aria-labelledby="journal-latest-heading">
+          <h2 id="journal-latest-heading">Последние публикации</h2>
+          <ul role="list">${latest.map(story => `<li>
+            <h3><a href="${storyURL(story)}">${escape(story.title)}</a></h3>
+            <p class="home-meta">${publicationDay(story.date)}</p>
+          </li>`).join('\n')}</ul>
+        </section>` : ''}
+      </div>
+      ${earlier.length ? `<section id="architecture" aria-labelledby="journal-architecture-heading">
+        <h2 id="journal-architecture-heading">Ранее</h2>
+        <div class="journal-stories">${earlier.map(story => storyCard(story)).join('\n')}</div>
+      </section>` : ''}
       <p class="journal-archive home-links"><a href="${journalArchive}">Архив на прежнем сайте A–News</a></p>
     </main>`;
   }

@@ -234,10 +234,16 @@ async function checkHomeNavigation(page) {
 }
 
 async function checkExpiredProgram(page) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ ...viewport, width: 1180 });
   await page.goto(url);
   const endDates = await page.locator('#program [data-end]').evaluateAll(items => items.map(item => item.dataset.end));
-  if (!endDates.length) return;
+  if (!endDates.length) {
+    await page.setViewportSize(viewport);
+    return;
+  }
   const toggle = page.getByRole('button', { name: 'Карта сайта', exact: true });
+  const guide = page.getByRole('region', { name: 'Куда сходить?' });
   const guideRows = page.locator('#site-navigation [data-guide-event]');
   const guideCount = await guideRows.count();
   if (guideCount) {
@@ -263,10 +269,10 @@ async function checkExpiredProgram(page) {
   assert.ok(await page.locator('[data-events-empty]').isVisible(), 'An ended program must point visitors to fresh announcements');
   assert.equal(await page.locator('[data-home-now]').isVisible(), false, 'An expired exhibition cannot be featured as current');
   await toggle.press('Enter');
-  const guide = page.getByRole('region', { name: 'Куда сходить?' });
   assert.equal(await guide.locator('[data-guide-event]:visible').count(), 0, 'The guide excludes expired events');
   assert.equal(await guide.getByRole('link', { name: 'Адрес и часы работы' }).getAttribute('href'), base + '#visit');
   await page.keyboard.press('Escape');
+  await page.setViewportSize(viewport);
   const ids = await page.locator('#program [data-end]').evaluateAll(items => items.map(item => item.id));
   await page.locator('[data-past-calendar]').click();
   await page.waitForURL(url + 'calendar/#past');
@@ -963,7 +969,7 @@ async function checkEnlargedMenu(page) {
     const edge = document.documentElement.clientWidth;
     const fits = rect => rect.width === 0 || (rect.left >= 0 && rect.right <= edge + 1);
     const range = document.createRange();
-    const textFits = [...journal.querySelectorAll('h1,h2,h3,figcaption,.journal-summary')].every(node => {
+    const textFits = [...journal.querySelectorAll('h1,h2,h3,figcaption,.journal-summary,time')].every(node => {
       range.selectNodeContents(node);
       return [...range.getClientRects()].every(fits);
     });
@@ -1466,6 +1472,23 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
   assert.equal(await secondary.count(), 5);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
+  assert.equal(await indexRoutes.locator('[data-site-theme]').count(), 0, 'Theme choices belong in the footer');
+  assert.ok(await page.locator('#t-footer [data-site-theme]').isVisible());
+  assert.equal(await indexRoutes.locator('#site-guide-visit').isVisible(), !mobile, 'The event guide belongs to the wide layout');
+  if (mobile) {
+    const firstRoutes = await indexRoutes.evaluate(map => {
+      const field = map.querySelector('input[type="search"]');
+      const searchEnd = field.getBoundingClientRect().bottom;
+      const mapEnd = map.getBoundingClientRect().bottom;
+      return [...map.querySelectorAll('.site-menu-details .menu-sections a, .site-guide-index-links a')].map(link => {
+        const { top, bottom, height } = link.getBoundingClientRect();
+        return height >= 44 && top >= searchEnd && bottom <= mapEnd;
+      });
+    });
+    assert.deepEqual(firstRoutes, Array(8).fill(true), 'The map starts with eight touch targets below search in the first phone viewport');
+    assert.equal(await indexRoutes.locator('details[open]').count(), 0, 'Details start collapsed on a phone');
+    await indexRoutes.locator('.site-directory-guide').getByText('Категории A–Index', { exact: true }).tap();
+  }
   for (const [label, path] of [['Подобрать бюро в A–Index', 'services/'], ['Интерьеры', 'services/interiors/'],
     ['Поставщики', 'products/'], ['Материалы', 'products/materialy/'], ['Вакансии', 'vacancies/'],
     ['Подать заявку от бюро', 'submit-organisation/']]) {
@@ -1476,7 +1499,7 @@ async function checkHomeRoutes(page, mobile) {
   const primaryLabels = ['События', 'Журнал', 'Дома и адреса', 'Издательство'];
   const sectionsInOrder = await page.locator('#t-header .menu-sections').evaluateAll(lists =>
     lists.map(list => [...list.querySelectorAll('a')].map(link => link.textContent.trim().replaceAll('­', '').replace(/\s+/gu, ' '))));
-  assert.deepEqual(sectionsInOrder, [primaryLabels, [...primaryLabels, 'Все проекты']]);
+  assert.deepEqual(sectionsInOrder, [primaryLabels, mobile ? primaryLabels : [...primaryLabels, 'Все проекты']]);
   await page.keyboard.press('Escape');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
@@ -1484,17 +1507,19 @@ async function checkHomeRoutes(page, mobile) {
     await menu.focus();
     await page.keyboard.press('Enter');
     assert.ok(await page.locator('#site-content').evaluate(el => el.inert), 'The full-screen menu covers the page content');
-    const maps = page.locator('.menu-visit a:visible');
+    const directions = indexRoutes.locator('.menu-visit > summary');
+    const maps = indexRoutes.locator('.menu-visit a:visible');
+    await directions.press('Enter');
     assert.equal(await maps.count(), 2);
     await page.keyboard.press('Escape');
     assert.equal(await menu.getAttribute('aria-expanded'), 'false');
     assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
     assert.equal(await page.locator('#site-content').evaluate(el => el.inert), false);
     await menu.press('Enter');
-    await maps.last().focus();
+    await indexRoutes.getByRole('link', { name: 'Контакты', exact: true }).focus();
     await page.keyboard.press('Tab');
     assert.ok(await page.locator('#site-content').evaluate(el => el.contains(document.activeElement)),
-      'Tab past the last direction link must continue into the page');
+      'Tab past the last map control must continue into the page');
     await menu.focus();
     await page.keyboard.press('Enter');
     await calendarLink.press('Enter');
@@ -1591,7 +1616,22 @@ async function checkJournalAndSearch(page, mobile) {
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
-  await page.getByRole('heading', { level: 2, name: 'Последние публикации', exact: true }).waitFor();
+  const latest = page.getByRole('region', { name: 'Последние публикации', exact: true });
+  await latest.waitFor();
+  const expectedLatest = journalStories.slice(1).sort((left, right) =>
+    (right.date + (right.time ?? '')).localeCompare(left.date + (left.time ?? ''))).slice(0, 2);
+  assert.deepEqual(await latest.locator('li').evaluateAll(items => items.map(item =>
+    [item.querySelector('a').href, item.querySelector('time').dateTime])),
+  expectedLatest.map(story => [url + 'news/' + story.slug + '/', story.date]));
+  const publicationLinks = await page.locator('.journal-page :is(.journal-lead, .journal-latest, .journal-stories) a')
+    .evaluateAll(links => links.map(link => link.href));
+  assert.equal(new Set(publicationLinks).size, journalStories.length, 'Every publication appears once on the journal homepage');
+  assert.equal(publicationLinks.length, journalStories.length);
+  const featureBox = await page.locator('.journal-lead').boundingBox();
+  const latestBox = await latest.boundingBox();
+  assert.ok(mobile ? latestBox.y > featureBox.y + featureBox.height && Math.abs(latestBox.x - featureBox.x) < 1
+    : latestBox.x > featureBox.x + featureBox.width && Math.abs(latestBox.y - featureBox.y) < 1,
+  'The two latest items appear below the feature on a phone and alongside it on a wide screen');
   const spacing = await page.locator('.journal-stories').evaluate(list => {
     const [opening, following, nextRow] = list.querySelectorAll('.journal-card');
     const next = opening.offsetTop === following.offsetTop ? nextRow : following;
@@ -1606,6 +1646,10 @@ async function checkJournalAndSearch(page, mobile) {
   });
   assert.ok(spacing[0] < spacing[1] && spacing[2] > 0 && spacing[3] > spacing[4] && spacing[5],
     'The photo and its credit, the editorial copy and the next story retain distinct spacing');
+  await activate(latest.getByRole('link').first());
+  await page.waitForURL(url + 'news/' + expectedLatest[0].slug + '/');
+  await page.goBack();
+  await latest.getByRole('link').first().waitFor();
   await activate(page.locator('.journal-lead').getByRole('link'));
   await page.waitForURL(url + 'news/bilbao/');
   assert.equal(await page.locator('.publication-body img').count(), 14);
@@ -1665,8 +1709,8 @@ async function checkJournalAndSearch(page, mobile) {
   }
   assert.deepEqual(await readingPosition(), beforeSearch, 'Opening search preserves the reading position and header height');
   assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'The same panel shows routes before search');
-  assert.ok(await disclosure.getByRole('heading', { name: 'Куда сходить?' }).isVisible());
-  const bureauGuide = disclosure.getByRole('region', { name: 'Как найти бюро?' });
+  if (!mobile) assert.ok(await disclosure.getByRole('heading', { name: 'Куда сходить?' }).isVisible());
+  const bureauGuide = disclosure.getByRole('region', { name: mobile ? 'A–Index' : 'Как найти бюро?', exact: true });
   assert.equal(await bureauGuide.getByRole('link', { name: 'Подобрать бюро в A–Index' }).getAttribute('href'),
     'https://aindexproject.com/services/');
   if (mobile) {

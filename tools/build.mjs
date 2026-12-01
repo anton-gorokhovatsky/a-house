@@ -226,7 +226,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const guideProgramme = renderGuideProgramme(homeEvents, base);
   const comfort = events.find(event => event.id === 'designing-comfort');
   const themeControl = await source('partials/theme-control.html');
-  const menuTheme = themeControl.replaceAll('{{themeId}}', 'menu-theme');
   const footerTheme = themeControl.replaceAll('{{themeId}}', 'site-theme');
   const [shell, editorialHeader, footerTemplate, homeFooterTemplate, memberPrograms, friendTemplate, memberTemplate, agreements,
     headerSearch, searchResults, primaryNavigation, secondaryNavigation] = await Promise.all([
@@ -372,7 +371,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- FOOTER -->', () => homeFooterTemplate)
       .replaceAll('<!-- PRIMARY NAVIGATION -->', () => primary)
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
-      .replace('<!-- MENU THEME CONTROL -->', () => menuTheme)
       .replace('<!-- HEADER SEARCH -->', () => headerSearch)
       .replace('<!-- GUIDE PROGRAMME -->', () => guideProgramme)
       .replace(/\{\{directory:([a-z/]*?)\}\}/g, (_, section) => escape(new URL(section, directoryProject.href).href))
