@@ -46,7 +46,7 @@
   gap: 0;
   min-inline-size: 0;
   background-color: var(--paper);
-  border-block-end: 2px solid light-dark(#98d9ff, var(--ah-rule));
+  border-block-end: 2px solid #98d9ff;
 }
 .header-search .site-search-form input {
   flex: 1 1 auto;
@@ -60,9 +60,6 @@
 }
 .header-search .site-search-form input::placeholder { color: var(--quiet); opacity: 1; }
 .header-search .site-search-form input:focus::placeholder { opacity: 0; }
-.header-search .site-search-form:has(input:focus) {
-  border-block-end-color: light-dark(var(--ah-rule), #98d9ff);
-}
 .header-search .site-search-form input::-webkit-search-cancel-button { filter: grayscale(1); }
 #t-header .header-search .site-search-form button {
   flex: none; position: relative;

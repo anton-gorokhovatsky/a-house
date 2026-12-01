@@ -1569,8 +1569,9 @@ async function checkJournalAndSearch(page, mobile) {
   assert.deepEqual(await readingPosition(), beforeSearch, 'Opening search preserves the reading position and header height');
   assert.ok(await input.evaluate(field => field === document.activeElement));
   assert.deepEqual(await input.evaluate(field => [getComputedStyle(field).boxShadow,
-    getComputedStyle(field, '::placeholder').opacity, getComputedStyle(field.form).borderBlockEndWidth]),
-    ['none', '0', '2px'], 'The text caret and a single underline show where to type');
+    getComputedStyle(field, '::placeholder').opacity, getComputedStyle(field.form).borderBlockEndWidth,
+    getComputedStyle(field.form).borderBlockEndColor]),
+    ['none', '0', '2px', 'rgb(152, 217, 255)'], 'The caret sits above the blue underline when search opens');
   const suggestions = panel.getByRole('navigation', { name: 'Примеры запросов' });
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
