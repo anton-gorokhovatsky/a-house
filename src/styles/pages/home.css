@@ -22,9 +22,13 @@
 .editorial-pair { align-items: start; align-content: start; }
 .home-page #t-header.home-masthead {
   --menu-link-gap: clamp(.85rem, 1.75vw, 1.6rem);
+  position: relative;
   background: var(--paper); color: var(--ink);
   font: var(--label-weight) var(--type-ui)/1.3 var(--text);
 }
+/* The always-visible directory scrolls with the page when the disclosure script is unavailable. */
+.home-page #t-header.home-masthead[data-nav-ready] { position: sticky; inset-block-start: 0; }
+html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; }
 .home-header-inner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: .25rem clamp(1.25rem, 3.2vw, 3.5rem); max-inline-size: var(--measure);
@@ -559,7 +563,6 @@
   .home-header-inner { gap: .2rem .35rem; padding-block: .2rem; }
   .home-navigation-group { margin-inline-start: auto; }
   .home-page #t-header .site-main-navigation { display: none; }
-  .home-page #t-header.home-masthead[data-nav-ready] { position: sticky; inset-block-start: 0; }
   html:has(.home-masthead[data-nav-ready]) { scroll-padding-block-start: var(--site-header-height); }
   html:has(.home-masthead .site-menu-toggle[aria-expanded="true"]) { overflow: hidden; }
   .home-page #t-header[data-nav-ready] .site-navigation {
