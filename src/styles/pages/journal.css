@@ -15,7 +15,7 @@
 .journal-page .journal-lead h2, .journal-page .journal-card h3 { margin-block: .22em 0; font-family: var(--display); }
 .journal-page :is(.journal-lead h2, .journal-card h3) a, .journal-related a {
   text-decoration: underline;
-  text-decoration-thickness: var(--link-press-thickness, 1px);
+  text-decoration-thickness: var(--link-underline-thickness, 1px);
   text-decoration-color: var(--link-underline-color);
   text-underline-offset: var(--link-underline-offset);
 }

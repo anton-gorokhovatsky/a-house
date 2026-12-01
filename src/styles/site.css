@@ -8,9 +8,12 @@ a:focus-visible, a[href]:active:not([aria-disabled="true"]) {
   --link-underline-color: currentColor;
   --link-feedback-duration: 0ms;
 }
-a[href]:active:not([aria-disabled="true"]) { --link-press-thickness: 2px; }
+a[href]:active:not([aria-disabled="true"]) { --link-underline-thickness: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  a:hover { --link-underline-color: currentColor; }
+  a[href]:hover:not([aria-disabled="true"]) {
+    --link-underline-color: currentColor;
+    --link-underline-thickness: 2px;
+  }
 }
 .home-page :is(a[href], button:not(:disabled), summary) {
   -webkit-tap-highlight-color: color-mix(in srgb, currentColor 14%, transparent);
@@ -77,7 +80,7 @@ main:focus { outline: none; }
   max-width: 100%;
   padding-block: .23em;
   color: inherit;
-  text-decoration: underline var(--link-press-thickness, 1px) var(--link-underline-color);
+  text-decoration: underline var(--link-underline-thickness, 1px) var(--link-underline-color);
   text-underline-offset: var(--link-underline-offset);
 }
 #t-footer .footer-legal nav a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

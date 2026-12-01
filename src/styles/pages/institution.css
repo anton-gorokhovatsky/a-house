@@ -132,7 +132,7 @@
   text-decoration: underline;
   text-decoration-color: var(--link-underline-color);
   text-underline-offset: var(--link-underline-offset);
-  text-decoration-thickness: var(--link-press-thickness, 1px);
+  text-decoration-thickness: var(--link-underline-thickness, 1px);
 }
 
 .institution-page .institution-entries {

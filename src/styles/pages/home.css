@@ -157,7 +157,7 @@
 .home-section-head > a, .home-section-head .home-links > a { font-weight: var(--label-weight); }
 .home-page .home-editorial .home-links > a:not(:first-child) { color: var(--quiet); }
 .home-page .home-editorial :is(.home-links > a,.home-section-tail > a,.home-section-head > a,.home-program-links a,.venue-program a,.home-venue-link,.home-places .home-address a,.home-feature-heading h3 a,.home-event-link,.calendar-event-copy h3 a) {
-  text-decoration: underline; text-decoration-thickness: var(--link-press-thickness, 1px); text-underline-offset: var(--link-underline-offset);
+  text-decoration: underline; text-decoration-thickness: var(--link-underline-thickness, 1px); text-underline-offset: var(--link-underline-offset);
   text-decoration-color: var(--link-underline-color);
 }
 
@@ -389,7 +389,7 @@
 .home-page .press-book .book-subtitle { margin: -.12em 0 .6em; color: var(--quiet); font-size: var(--note-size); }
 .book-preview a { display: inline-block; align-content: center; min-block-size: 44px; margin-block-start: .3em; }
 .home-page .home-editorial .book-preview a:not(.press-file),
-.press-file-label { text-decoration: underline; text-underline-offset: var(--link-underline-offset); text-decoration-color: var(--link-underline-color); text-decoration-thickness: var(--link-press-thickness, 1px); }
+.press-file-label { text-decoration: underline; text-underline-offset: var(--link-underline-offset); text-decoration-color: var(--link-underline-color); text-decoration-thickness: var(--link-underline-thickness, 1px); }
 .press-file small { display: inline-block; max-inline-size: 100%; color: var(--quiet); font-size: var(--note-size); }
 @container book-list (max-width: 19rem) {
   .press-book { grid-template-columns: minmax(0, 1fr); }
@@ -399,7 +399,7 @@
 .home-directory > .home-section-head { margin-block-end: .5rem; }
 .home-project-navigation { display: flex; flex-wrap: wrap; gap: 0 1.5em; margin-block-end: var(--group); }
 .home-page .home-editorial :is(.home-project-navigation a,.home-project-name) {
-  text-decoration: underline; text-decoration-thickness: var(--link-press-thickness, 1px); text-underline-offset: var(--link-underline-offset);
+  text-decoration: underline; text-decoration-thickness: var(--link-underline-thickness, 1px); text-underline-offset: var(--link-underline-offset);
   text-decoration-color: var(--link-underline-color);
 }
 .home-project-navigation a {
@@ -510,8 +510,8 @@
 .home-page #t-footer .t389__list_item a[href^="mailto:"] { white-space: normal; overflow-wrap: anywhere; }
 
 @media (hover: hover) and (pointer: fine) {
-  .home-page .home-editorial a:not(.home-project-row,.press-file,.home-action):hover, .home-page #t-header :is(.site-main-navigation, .site-navigation) a:hover,
-  .home-page #t-header .home-tools :is(button, a):hover { text-decoration: underline var(--link-press-thickness, 1px) currentColor; text-underline-offset: var(--link-underline-offset); }
+  .home-page .home-editorial a[href]:not(.home-project-row,.press-file,.home-action,[aria-disabled="true"]):hover, .home-page #t-header :is(.site-main-navigation, .site-navigation) a:hover,
+  .home-page #t-header .home-tools :is(button, a):hover { text-decoration: underline var(--link-underline-thickness, 1px) currentColor; text-underline-offset: var(--link-underline-offset); }
 }
 .home-page .home-editorial a:not(.home-project-row,.press-file,.home-action,[aria-disabled="true"]):active,
 .home-page #t-header :is(.site-main-navigation a, .site-navigation a, .home-tools button, .home-tools a):active {
@@ -633,7 +633,7 @@
 .home-footer-navigation a { display: inline-block; min-block-size: 44px; align-content: center; }
 .home-page #t-footer.home-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
-  .home-page #t-footer.home-footer a:hover { text-decoration: underline 1px currentColor; text-underline-offset: var(--link-underline-offset); }
+  .home-page #t-footer.home-footer a:hover { text-decoration: underline var(--link-underline-thickness, 1px) currentColor; text-underline-offset: var(--link-underline-offset); }
 }
 .home-page #t-footer.home-footer a:active { text-decoration: underline 2px currentColor; text-underline-offset: var(--link-underline-offset); }
 @media (max-width:54em) {
