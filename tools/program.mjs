@@ -101,6 +101,15 @@ export function renderVenueProgram(events, venue, base, today = moscowDay()) {
     <p data-venue-empty${items ? ' hidden' : ''}>Новые даты пока не объявлены.</p></div>`;
 }
 
+export function renderGuideProgramme(events, base, today = moscowDay()) {
+  return events.filter(event => event.end >= today).sort(compareEventStarts).map(event =>
+    `<div data-guide-event ${scheduleAttributes(event)} hidden>
+      <p class="site-guide-meta"><span>${scheduleDate(event, dateLine(event, today))}</span> <span>${esc(event.shortVenue || event.venue)}</span></p>
+      <a href="${esc(eventDestination(event, base + 'calendar/'))}">${esc(event.title)}</a>
+    </div>`
+  ).join('\n');
+}
+
 function photoExhibition(spotlight, featureTemplate, base, today, featured) {
   const fields = {
     attrs: attributes(spotlight, today), date: scheduleDate(spotlight, dateLine(spotlight, today)), kind: esc(spotlight.kind),

@@ -243,6 +243,11 @@ async function checkExpiredProgram(page) {
   await page.reload();
   assert.ok(await page.locator('[data-events-empty]').isVisible(), 'An ended program must point visitors to fresh announcements');
   assert.equal(await page.locator('[data-home-now]').isVisible(), false, 'An expired exhibition cannot be featured as current');
+  await page.getByRole('button', { name: 'Путеводитель', exact: true }).press('Enter');
+  const guide = page.getByRole('region', { name: 'Куда сходить?' });
+  assert.equal(await guide.locator('[data-guide-event]:visible').count(), 0, 'The guide excludes expired events');
+  assert.equal(await guide.getByRole('link', { name: 'Адрес и часы работы' }).getAttribute('href'), base + '#visit');
+  await page.keyboard.press('Escape');
   const ids = await page.locator('#program [data-end]').evaluateAll(items => items.map(item => item.id));
   await page.locator('[data-past-calendar]').click();
   await page.waitForURL(url + 'calendar/#past');
@@ -1419,7 +1424,7 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await publisherLink.isVisible(), !mobile, 'The main sections are visible on wide screens');
   const indexLink = page.locator('.home-index-link');
   const indexClosed = await indexLink.boundingBox();
-  const indexRoutes = page.locator('#site-navigation .site-index-navigation');
+  const indexRoutes = page.locator('#site-navigation');
   const secondary = page.locator('#site-navigation .menu-secondary a:visible');
   assert.ok(indexClosed && await indexLink.getAttribute('href') === 'https://aindexproject.com/');
   assert.equal(await indexRoutes.isVisible(), false);
@@ -1428,7 +1433,7 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
   assert.equal(await secondary.count(), 6);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
-  for (const [label, path] of [['Бюро', 'services/'], ['Интерьеры', 'services/interiors/'],
+  for (const [label, path] of [['Подобрать бюро в A–Index', 'services/'], ['Интерьеры', 'services/interiors/'],
     ['Поставщики', 'products/'], ['Материалы', 'products/materialy/'], ['Вакансии', 'vacancies/'],
     ['Подать заявку от бюро', 'submit-organisation/']]) {
     const link = indexRoutes.getByRole('link', { name: label, exact: true });
@@ -1544,7 +1549,7 @@ async function checkJournalAndSearch(page, mobile) {
     await primary.waitFor();
   }
   const journal = header.getByRole('link', { name: 'Журнал', exact: true });
-  if (mobile) await header.getByRole('button', { name: 'Указатель' }).tap();
+  if (mobile) await header.getByRole('button', { name: 'Путеводитель' }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
@@ -1579,6 +1584,10 @@ async function checkJournalAndSearch(page, mobile) {
   }
   assert.deepEqual(await readingPosition(), beforeSearch, 'Opening search preserves the reading position and header height');
   assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'The same panel shows routes before search');
+  assert.ok(await disclosure.getByRole('heading', { name: 'Куда сходить?' }).isVisible());
+  const bureauGuide = disclosure.getByRole('region', { name: 'Как найти бюро?' });
+  assert.equal(await bureauGuide.getByRole('link', { name: 'Подобрать бюро в A–Index' }).getAttribute('href'),
+    'https://aindexproject.com/services/');
   if (mobile) {
     assert.ok(await disclosure.evaluate(element => element === document.activeElement), 'Opening the panel does not start mobile text entry');
     await input.tap();

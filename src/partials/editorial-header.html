@@ -7,14 +7,34 @@
           <!-- PRIMARY NAVIGATION -->
         </ul>
       </nav>
-      <button type="button" class="site-menu-toggle" aria-label="Указатель" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label" aria-hidden="true">Указатель</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button>
+      <button type="button" class="site-menu-toggle" aria-label="Путеводитель" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label" aria-hidden="true">Путеводитель</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button>
     </div>
     <a href="{{directory:}}" class="home-index-link">A–Index</a>
   </div>
-  <nav id="site-navigation" class="site-navigation header-search" aria-label="Указатель сайта" tabindex="-1" data-search>
+  <nav id="site-navigation" class="site-navigation header-search" aria-label="Путеводитель" tabindex="-1" data-search>
     <div class="header-search-inner">
       <!-- HEADER SEARCH -->
       <div class="site-menu-grid" data-search-start>
+        <section class="site-guide" aria-labelledby="site-guide-visit">
+          <h2 id="site-guide-visit">Куда сходить?</h2>
+          <!-- GUIDE PROGRAMME -->
+          <div data-guide-fallback>
+            <p>Загляните в Дом A–House в Большом Афанасьевском переулке.</p>
+            <a href="@@ROOT@@#visit">Адрес и часы работы</a>
+          </div>
+        </section>
+        <div class="site-guide">
+          <section aria-labelledby="site-guide-bureau">
+            <h2 id="site-guide-bureau">Как найти бюро?</h2>
+            <p>Выберите нужные услуги и специализацию. Проекты и контакты — в профилях бюро.</p>
+            <a href="{{directory:services/}}">Подобрать бюро в A–Index</a>
+          </section>
+          <ul class="site-guide-index-links" aria-label="Другие возможности A–Index">
+            <li><a href="{{directory:products/}}">Поставщики</a></li>
+            <li><a href="{{directory:vacancies/}}">Вакансии</a></li>
+            <li><a href="{{directoryApplication}}">Подать заявку от бюро</a></li>
+          </ul>
+        </div>
         <div class="site-menu-details">
           <h2>A–House</h2>
           <div class="site-menu-links">
@@ -31,7 +51,7 @@
           <h2>A–Index</h2>
           <ul class="site-index-links">
             <li>
-              <a href="{{directory:services/}}">Бюро</a>
+              <h3>Бюро</h3>
               <ul class="site-index-categories">
                 <li><a href="{{directory:services/architecture/}}">Архитектура</a></li>
                 <li><a href="{{directory:services/interiors/}}">Интерьеры</a></li>
@@ -39,15 +59,13 @@
               </ul>
             </li>
             <li>
-              <a href="{{directory:products/}}">Поставщики</a>
+              <h3>Поставщики</h3>
               <ul class="site-index-categories">
                 <li><a href="{{directory:products/materialy/}}">Материалы</a></li>
                 <li><a href="{{directory:products/mebel/}}">Мебель</a></li>
                 <li><a href="{{directory:products/svet/}}">Свет</a></li>
               </ul>
             </li>
-            <li><a href="{{directory:vacancies/}}">Вакансии</a></li>
-            <li><a href="{{directoryApplication}}">Подать заявку от бюро</a></li>
           </ul>
         </div>
         <div class="site-menu-utilities">

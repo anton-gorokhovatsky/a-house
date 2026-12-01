@@ -137,6 +137,24 @@ if (header) {
   const compact = matchMedia('(max-width: 61.25em)');
   const coveredRegions = [document.getElementById('site-content'), document.getElementById('t-footer')];
   const regionsToRestore = new Set();
+  const guideEvents = [...menu.querySelectorAll('[data-guide-event]')];
+  let refreshGuideEvent;
+  if (guideEvents.length) {
+    const guideDates = guideEvents.map(item => item.dataset);
+    const guideFallback = menu.querySelector('[data-guide-fallback]');
+    import('./schedule-dates.js').then(({ moscowDay, selectGuideEvent, updateScheduleDate }) => {
+      refreshGuideEvent = () => {
+        const now = new Date();
+        const selected = selectGuideEvent(guideDates, now);
+        for (const item of guideEvents) {
+          item.hidden = item.dataset !== selected;
+          if (!item.hidden) updateScheduleDate(item, moscowDay(now));
+        }
+        guideFallback.hidden = Boolean(selected);
+      };
+      refreshGuideEvent();
+    }, () => { /* Keep the visit information if the schedule script is unavailable. */ });
+  }
 
   function openSubmenu(open) {
     if (!submenu || !trigger) return;
@@ -145,7 +163,7 @@ if (header) {
   }
   function openMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? (editorial ? 'Закрыть указатель' : 'Закрыть меню') : menuLabel);
+    toggle.setAttribute('aria-label', open ? (editorial ? 'Закрыть путеводитель' : 'Закрыть меню') : menuLabel);
     menu.hidden = (editorial || compact.matches) && !open;
     if (open && compact.matches) {
       for (const region of coveredRegions) {
@@ -211,6 +229,7 @@ if (header) {
   window.addEventListener('pageshow', event => { if (event.persisted) openMenu(false); });
   toggle.addEventListener('click', event => {
     const opening = menu.hidden;
+    if (opening) refreshGuideEvent?.();
     openMenu(opening);
     if (opening && editorial) {
       menu.scrollTop = 0;

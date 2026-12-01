@@ -9,7 +9,7 @@ import { markDeferredBackgrounds } from './deferred-backgrounds.mjs';
 import { markExternalLinks } from './external-links.mjs';
 import { loadImageDelivery } from './images.mjs';
 import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, routesWithEvents } from './calendar.mjs';
-import { renderProgram, renderVenueProgram } from './program.mjs';
+import { renderGuideProgramme, renderProgram, renderVenueProgram } from './program.mjs';
 import { renderAIndexEntryLinks, renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
@@ -223,6 +223,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     ? [project, aBuildPeriodical] : [project]);
   const homeEvents = scheduledEvents.filter(event => event.home !== false);
   const program = renderProgram(homeEvents, await source('partials/program-feature.html'), base, delivery.imageSize);
+  const guideProgramme = renderGuideProgramme(homeEvents, base);
   const comfort = events.find(event => event.id === 'designing-comfort');
   const themeControl = await source('partials/theme-control.html');
   const menuTheme = themeControl.replaceAll('{{themeId}}', 'menu-theme');
@@ -280,7 +281,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   await writeFile(path.join(output, 'js', catalogueFile), searchCatalogue.data);
   const searchScript = path.join(output, 'js/search.js');
   await writeFile(searchScript, (await readFile(searchScript, 'utf8')).replace(catalogueFile, catalogueFile + '?v=' + catalogueDigest));
-  const scheduleScripts = new Set(['js/home.js', 'js/calendar.js', 'js/rental.js']);
+  const scheduleScripts = new Set(['js/site.js', 'js/home.js', 'js/calendar.js', 'js/rental.js']);
   const scheduleImport = './schedule-dates.js';
   const scheduleBytes = await readFile(path.join(output, 'js', scheduleImport));
   const scheduleDigest = createHash('sha256').update(scheduleBytes).digest('hex').slice(0,12);
@@ -373,6 +374,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
       .replace('<!-- MENU THEME CONTROL -->', () => menuTheme)
       .replace('<!-- HEADER SEARCH -->', () => headerSearch)
+      .replace('<!-- GUIDE PROGRAMME -->', () => guideProgramme)
       .replace(/\{\{directory:([a-z/]*?)\}\}/g, (_, section) => escape(new URL(section, directoryProject.href).href))
       .replace('{{directoryApplication}}', () => escape(directoryApplication))
       .replaceAll('{{eventsLabel}}', 'События')
