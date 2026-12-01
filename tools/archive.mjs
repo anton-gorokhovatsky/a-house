@@ -135,7 +135,6 @@ export function renderPrintRelease({ edition, latest, printRelease }) {
         </div>
       </div>
     </section>`,
-    homeLink: `<a class="home-introduction-issue" href="#home-${id}">Вышел ${title}</a>`,
     homePreview: `<article class="home-press-release print-release-layout" id="home-${id}" tabindex="-1" aria-labelledby="home-${id}-title">
       <div>
         <p class="home-kicker">Печатный выпуск</p>

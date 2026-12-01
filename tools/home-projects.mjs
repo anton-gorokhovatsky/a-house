@@ -4,16 +4,8 @@ import { journalStories } from '../src/data/journal.mjs';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const link = (href, title, className = '') => `<a${className ? ' class="' + className + '"' : ''} href="${escape(href)}">${escape(title)}</a>`;
 
-export function renderAIndexEntryLinks(entries, fromOverview = false) {
-  return entries.map(({ id, title, href }) => {
-    if (!fromOverview) return link(href, title);
-    const destination = new URL(href);
-    destination.searchParams.set('utm_source', 'a-house');
-    destination.searchParams.set('utm_medium', 'referral');
-    destination.searchParams.set('utm_campaign', 'a-index');
-    destination.searchParams.set('utm_content', 'home-' + id);
-    return link(destination.href, title);
-  }).join('\n');
+export function renderAIndexEntryLinks(entries) {
+  return entries.map(({ title, href }) => link(href, title)).join('\n');
 }
 
 export function renderProjectNavigation(directions) {

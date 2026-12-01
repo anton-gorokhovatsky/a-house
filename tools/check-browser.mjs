@@ -163,17 +163,13 @@ async function checkMobileExhibition(page) {
     assert.ok((await details.boundingBox()).height >= 44);
     const place = await poster.locator('.home-venue-link').boundingBox();
     const button = await action.boundingBox();
-    const intro = await page.locator('.home-introduction').boundingBox();
     const events = page.locator('.home-program-head');
-    const indexLinks = await page.locator('.home-index-links > a').evaluateAll(links =>
-      links.map(link => link.getBoundingClientRect().toJSON()));
-    assert.equal(indexLinks.length, 2);
-    assert.ok(indexLinks.every(link => link.height >= 44 && link.left >= 0 && link.right <= width && link.bottom <= height),
-      'Both A–Index actions are visible and tappable before scrolling');
-    assert.ok(intro.y + intro.height <= (await events.boundingBox()).y && frame.bottom <= heading.y &&
+    assert.ok(await page.locator('#overview > :first-child').evaluate(section => section.id === 'program'),
+      'The overview should open directly on the programme');
+    assert.ok(frame.bottom <= heading.y &&
       heading.y + heading.height <= place.y &&
       place.y + place.height <= button.y && button.height >= 44,
-      'The opening scene leads from the introduction and A–Index to the exhibition photograph, title and booking');
+      'The opening scene leads from the exhibition photograph to the title and booking');
     if (width >= 375) assert.ok(heading.y + heading.height <= height, 'The full title fits on typical phone screens');
     if (height >= 844) assert.ok(button.y + button.height <= height, 'Booking is visible on a tall phone');
     await events.evaluate(el => el.scrollIntoView({block:'start', behavior:'instant'}));
@@ -225,7 +221,7 @@ async function checkHomeNavigation(page) {
     return scrollY;
   });
   assert.ok(scroll > 0);
-  const publication = page.locator('#site-navigation').getByRole('link', {name: 'Издательство', exact: true});
+  const publication = page.locator('.site-main-navigation').getByRole('link', {name: 'Издательство', exact: true});
   const headerBox = await page.locator('#t-header').boundingBox();
   const box = await publication.boundingBox();
   assert.ok(headerBox.y === 0 && box.y >= 0 && box.y + box.height <= headerBox.height);
@@ -233,7 +229,7 @@ async function checkHomeNavigation(page) {
   await page.waitForURL(url + 'press/');
   await page.goBack();
   await page.waitForFunction(y => Math.abs(scrollY - y) <= 2 &&
-    document.activeElement?.matches('#site-navigation a[href$="/press/"]'), scroll);
+    document.activeElement?.matches('.site-main-navigation a[href$="/press/"]'), scroll);
 }
 
 async function checkExpiredProgram(page) {
@@ -529,8 +525,8 @@ async function checkVisitorLinks(page, mobile) {
     assert.ok(await jobs.getByRole('heading', { name: 'Работа в A–House' }).isVisible());
   }
   await page.goto(url);
-  const about = page.getByRole('main').getByRole('link', {name: 'Об A–House', exact: true});
-  await about.scrollIntoViewIfNeeded();
+  await activate(page.locator('.site-menu-toggle'));
+  const about = page.locator('#site-navigation').getByRole('link', {name: 'Об A–House', exact: true});
   await activate(about);
   await page.waitForURL(url + 'about/');
   const destination = page.getByRole('main');
@@ -541,7 +537,7 @@ async function checkVisitorLinks(page, mobile) {
   assert.equal(await destination.locator('#patrons img').count(), 22);
   if (mobile) await checkAboutFilm(page);
   await page.goBack();
-  await page.waitForFunction(() => document.activeElement?.pathname?.endsWith('/about/'));
+  await page.waitForFunction(() => document.activeElement?.matches('.site-menu-toggle'));
   assert.equal(await page.locator('#publication-archive').count(), 0);
   assert.equal(await page.locator('#projects').isVisible(), false, 'The catalogue opens from navigation as its own view');
   const projects = projectGroups.flatMap(group => group.projects);
@@ -640,7 +636,7 @@ async function checkVisitorLinks(page, mobile) {
     return top >= 0 && top < innerHeight / 2;
   });
   await page.goto(url);
-  if (mobile) await page.locator('.site-menu-toggle').tap();
+  await activate(page.locator('.site-menu-toggle'));
   await activate(page.locator('#site-navigation a[href="#projects"]'));
   await page.waitForURL(url + '#projects');
   assert.equal(await page.locator('#projects .home-project-row:visible').count(), projects.length);
@@ -1385,9 +1381,10 @@ async function checkHomeRoutes(page, mobile) {
       'A standalone section title has a larger desktop scale than its overview heading');
   }
   const menu = page.locator('.site-menu-toggle');
-  const calendarLink = page.locator('.site-navigation a[href$="/calendar/"]');
+  const mainNavigation = page.locator(mobile ? '#site-navigation' : '.site-main-navigation');
+  const calendarLink = mainNavigation.locator('a[href$="/calendar/"]');
   const publisherPath = new URL('press/', url).pathname;
-  const publisherLink = page.locator('#site-navigation a[href="' + publisherPath + '"]');
+  const publisherLink = mainNavigation.locator('a[href="' + publisherPath + '"]');
   const media = page.locator('#media');
   assert.equal(await section('program').isVisible(), true);
   assert.equal(await media.isVisible(), true);
@@ -1409,33 +1406,32 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await page.locator('#t-header a[href="' + new URL('archive/', url).pathname +
     '"], #t-footer a[href="' + new URL('archive/', url).pathname + '"]').count(), 0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  assert.equal(await menu.isVisible(), mobile, 'Only a compact header needs a menu toggle');
-  assert.ok(await publisherLink.isVisible(), 'The main sections are visible before interaction');
-  const indexNavigation = page.getByRole('navigation', { name: 'Справочник A–Index' });
-  for (const [label, path] of [['Бюро', 'services/'], ['Поставщики', 'products/'], ['Вакансии', 'vacancies/']]) {
-    const link = indexNavigation.getByRole('link', { name: label, exact: true });
-    assert.ok(await link.isVisible(), 'A–Index routes are visible alongside the main sections');
+  assert.ok(await menu.isVisible());
+  assert.equal(await publisherLink.isVisible(), !mobile, 'The main sections are visible on wide screens');
+  const indexLink = page.locator('.home-index-link');
+  const indexClosed = await indexLink.boundingBox();
+  const indexRoutes = page.locator('#site-navigation .site-index-navigation');
+  const secondary = page.locator('#site-navigation .menu-secondary a:visible');
+  assert.ok(indexClosed && await indexLink.getAttribute('href') === 'https://aindexproject.com/');
+  assert.equal(await indexRoutes.isVisible(), false);
+  if (mobile) await menu.tap();
+  else await menu.press('Enter');
+  assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+  assert.equal(await secondary.count(), 5);
+  assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
+  for (const [label, path] of [['Бюро', 'services/'], ['Поставщики', 'products/'], ['Вакансии', 'vacancies/'],
+    ['Подать заявку от бюро', 'submit-organisation/']]) {
+    const link = indexRoutes.getByRole('link', { name: label, exact: true });
+    assert.ok(await link.isVisible(), 'The menu explains the A–Index destinations');
     assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
   }
-  const secondary = page.locator('#site-navigation .menu-secondary a:visible');
-  if (!mobile) {
-    const tops = locator => locator.evaluateAll(items => items.map(a => Math.round(a.getBoundingClientRect().top)));
-    const primaryRow = await tops(page.locator('#site-navigation .menu-sections a:visible'));
-    const additionalRow = await tops(secondary);
-    assert.ok(primaryRow.length === 4 && Math.max(...primaryRow) - Math.min(...primaryRow) < 2, 'The four primary destinations share one row');
-    assert.ok(additionalRow.length === 5 && Math.max(...additionalRow) - Math.min(...additionalRow) < 2,
-      'The five additional destinations remain together and visible');
-    assert.ok(primaryRow[0] < additionalRow[0], 'Primary sections precede the additional sections');
-  }
+  assert.equal(await page.locator('#t-header .menu-sections a:visible').count(), 4);
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
   if (mobile) {
-    const houses = page.locator('.site-main-navigation a[href$="#visit"]');
     await menu.focus();
-    await menu.scrollIntoViewIfNeeded();
-    const housesClosed = await houses.boundingBox();
     await page.keyboard.press('Enter');
-    assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-    assert.equal(await secondary.count(), 5);
-    assert.deepEqual(await houses.boundingBox(), housesClosed, 'Opening the menu must keep the main sections in place');
     assert.ok(await page.locator('#site-content').evaluate(el => el.inert), 'The full-screen menu covers the page content');
     const maps = page.locator('.menu-visit a:visible');
     assert.equal(await maps.count(), 2);
@@ -1496,6 +1492,7 @@ async function checkHomeRoutes(page, mobile) {
   await media.waitFor({ state: 'visible' });
   assert.equal(new URL(page.url()).hash, '#media', 'Back must restore the reading bookmark');
   if (mobile) await menu.tap();
+  else await menu.press('Enter');
   const friendLink = page.locator('#site-navigation').getByRole('link', {name: 'Подписка A–Friend', exact: true, includeHidden: true});
   assert.equal(await friendLink.evaluate(link => link.closest('li').previousElementSibling?.querySelector('a')?.href), url + 'club/');
   if (mobile) await friendLink.tap();
@@ -1530,16 +1527,14 @@ async function checkJournalAndSearch(page, mobile) {
   await page.goto(url);
   if (!mobile) {
     const viewport = page.viewportSize();
-    const menu = header.getByRole('button', { name: 'Все разделы A–House' });
+    const primary = header.locator('.site-main-navigation');
     await page.setViewportSize({ ...viewport, width: 980 });
-    await menu.waitFor();
+    await primary.waitFor({ state: 'hidden' });
     await page.setViewportSize(viewport);
-    await menu.waitFor({ state: 'hidden' });
+    await primary.waitFor();
   }
   const journal = header.getByRole('link', { name: 'Журнал', exact: true });
-  if (mobile && !await journal.isVisible()) {
-    await header.getByRole('button', { name: 'Все разделы A–House' }).tap();
-  }
+  if (mobile) await header.getByRole('button', { name: 'Разделы A–House и A–Index' }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
@@ -1573,6 +1568,9 @@ async function checkJournalAndSearch(page, mobile) {
   }
   assert.deepEqual(await readingPosition(), beforeSearch, 'Opening search preserves the reading position and header height');
   assert.ok(await input.evaluate(field => field === document.activeElement));
+  assert.deepEqual(await input.evaluate(field => [getComputedStyle(field).boxShadow,
+    getComputedStyle(field, '::placeholder').opacity, getComputedStyle(field.form).borderBlockEndWidth]),
+    ['none', '0', '2px'], 'The text caret and a single underline show where to type');
   const suggestions = panel.getByRole('navigation', { name: 'Примеры запросов' });
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });

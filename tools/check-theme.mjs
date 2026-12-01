@@ -76,7 +76,7 @@ export async function checkTheme(browser, url) {
     assert.ok(luminance(light) > .75 && luminance(dark) < .15, 'A first visit follows the device');
     assert.equal(await contacts(page), dark, 'In system dark mode the page continues through contacts');
     assert.deepEqual(await images(), originals, 'The covers keep their artwork in both themes');
-    await checkReadable(page.locator('.home-introduction p').first());
+    await checkReadable(page.locator('#home-program-heading'));
     await checkReadable(page.locator('.home-footer-contacts a').first());
     await checkReadable(group(page).locator('legend'));
     const targets = await group(page).locator('label').evaluateAll(labels => labels.map(label => label.getBoundingClientRect().height));

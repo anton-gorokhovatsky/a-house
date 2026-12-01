@@ -127,7 +127,8 @@ function cancelPositioningOnInput() {
 const header = document.querySelector('.site-header');
 if (header) {
   const toggle = header.querySelector('.site-menu-toggle');
-  const menu = header.querySelector('.site-menu-details') || document.getElementById(toggle.getAttribute('aria-controls'));
+  const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+  const editorial = header.classList.contains('home-masthead');
   const menuLabel = toggle.getAttribute('aria-label');
   const headerLinks = [...header.querySelectorAll('a[href]')];
   const presence = header.querySelector('.site-nav-presence');
@@ -145,8 +146,8 @@ if (header) {
   function openMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Закрыть меню' : menuLabel);
-    menu.hidden = compact.matches && !open;
-    if (open) {
+    menu.hidden = (editorial || compact.matches) && !open;
+    if (open && compact.matches) {
       for (const region of coveredRegions) {
         if (!region || region.inert) continue;
         region.inert = true;
@@ -190,6 +191,14 @@ if (header) {
     }), { once: true, signal: input.signal });
   }
   compact.addEventListener('change', () => {
+    if (editorial) {
+      const focused = document.activeElement;
+      const returnFocus = menu.contains(focused) ||
+        (header.contains(focused) && !focused.getClientRects().length);
+      openMenu(false);
+      if (returnFocus) toggle.focus({ preventScroll: true });
+      return;
+    }
     if (compact.matches && menu.contains(document.activeElement)) toggle.focus({preventScroll: true});
     const focused = document.activeElement;
     const restoreFocus = !compact.matches && (focused === toggle || (header.contains(focused) && !focused.getClientRects().length));
@@ -203,7 +212,10 @@ if (header) {
   toggle.addEventListener('click', () => {
     const opening = menu.hidden;
     openMenu(opening);
-    if (!opening) toggle.focus({ preventScroll: true });
+    if (opening && editorial) {
+      const firstLink = [...menu.querySelectorAll('a[href]')].find(link => link.getClientRects().length);
+      firstLink?.focus({ preventScroll: true });
+    } else if (!opening) toggle.focus({ preventScroll: true });
   });
   trigger?.addEventListener('click', () => openSubmenu(submenu.hidden));
   trigger?.addEventListener('keydown', event => {
@@ -321,8 +333,7 @@ function restoreVisitor(returning) {
     if (!link || interrupted || (entry.from && entry.from !== location.href)) return;
     for (let details = link.closest('details'); details; details = details.parentElement.closest('details')) details.open = true;
     let target = link;
-    const navigation = link.closest('.site-navigation');
-    if (link.closest('.site-menu-details[hidden]') || (navigation && getComputedStyle(navigation).display === 'none')) {
+    if (link.closest('.site-navigation[hidden]')) {
       target = header?.querySelector('.site-menu-toggle');
     } else if (link.closest('.site-submenu[hidden]')) {
       target = header?.querySelector('.site-presence-toggle');

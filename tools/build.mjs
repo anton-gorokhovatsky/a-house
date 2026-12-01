@@ -191,7 +191,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const projects = directions.flatMap(group => group.projects);
   const directoryProject = projects.find(project => project.overview === 'directory');
   const aIndexEntries = directoryProject.entryLinks;
-  const aIndexHomeLinks = renderAIndexEntryLinks(aIndexEntries, true);
+  const directoryApplication = aIndexEntries.find(entry => entry.id === 'submit-bureau').href;
   const aIndexDirectoryLinks = renderAIndexEntryLinks(aIndexEntries);
   const houseProjects = projects.filter(project => project.venue);
   const printEditions = JSON.parse(await source('data/print-editions.json'));
@@ -228,11 +228,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const menuTheme = themeControl.replaceAll('{{themeId}}', 'menu-theme');
   const footerTheme = themeControl.replaceAll('{{themeId}}', 'site-theme');
   const [shell, editorialHeader, footerTemplate, homeFooterTemplate, memberPrograms, friendTemplate, memberTemplate, agreements,
-    headerSearch, searchResults, secondaryNavigation] = await Promise.all([
+    headerSearch, searchResults, primaryNavigation, secondaryNavigation] = await Promise.all([
     'layout.html', 'partials/editorial-header.html', 'partials/footer.html',
     'partials/home-footer.html', 'partials/member-programs.html', 'partials/friend-order.html',
     'partials/member-application.html', 'partials/membership-agreements.html',
-    'partials/header-search.html', 'partials/search-results.html', 'partials/editorial-secondary-links.html'
+    'partials/header-search.html', 'partials/search-results.html', 'partials/editorial-primary-links.html',
+    'partials/editorial-secondary-links.html'
   ].map(source));
   const footerContent = new Map();
   for (const [, name, content] of footerTemplate.matchAll(/<!-- footer:(\w+) -->([\s\S]*?)<!-- \/footer -->/g)) {
@@ -358,21 +359,24 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('{{friendCurrent}}', page.slug === 'a-friend' ? ' aria-current="page"' : '')
       .replace('{{partnershipCurrent}}', page.slug === 'partnership' ? ' aria-current="page"'
         : page.slug === 'special_projects' || page.rental ? ' aria-current="location"' : '');
+    const primary = primaryNavigation
+      .replace('{{programCurrent}}', programPage ? ' aria-current="location"' : '')
+      .replace('{{housesCurrent}}', housePages.has(page.slug) ? ' aria-current="location"' : '')
+      .replace('{{pressCurrent}}', pressPages.has(page.slug) ? ' aria-current="' + (page.slug === 'press' ? 'page' : 'location') + '"' : '')
+      .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : '');
     const body = markup
       .replace('<!-- EDITORIAL HEADER -->', () => editorialHeader
         .replaceAll('{{wordmarkTag}}', home ? 'h1' : 'div')
-        .replace('{{wordmarkDestination}}', home ? 'data-home-brand="@@ROOT@@"' : 'href="@@ROOT@@" aria-label="A–House, на главную"')
-        .replace('{{programCurrent}}', programPage ? ' aria-current="location"' : '')
-        .replace('{{housesCurrent}}', housePages.has(page.slug) ? ' aria-current="location"' : '')
-        .replace('{{pressCurrent}}', pressPages.has(page.slug) ? ' aria-current="' + (page.slug === 'press' ? 'page' : 'location') + '"' : '')
-        .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : ''))
+        .replace('{{wordmarkDestination}}', home ? 'data-home-brand="@@ROOT@@"' : 'href="@@ROOT@@" aria-label="A–House, на главную"'))
       .replace('<!-- FOOTER -->', () => homeFooterTemplate)
+      .replaceAll('<!-- PRIMARY NAVIGATION -->', () => primary)
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
       .replace('<!-- MENU THEME CONTROL -->', () => menuTheme)
       .replace('<!-- HEADER SEARCH TOGGLE -->', () => page.slug === 'search' ? '' :
         '<button type="button" class="header-search-toggle" aria-label="Поиск" aria-expanded="false" aria-controls="header-search" hidden><span class="home-open-label" aria-hidden="true">Поиск</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button><noscript><a href="@@ROOT@@search/">Поиск</a></noscript>')
       .replace('<!-- HEADER SEARCH -->', () => page.slug === 'search' ? '' : headerSearch)
       .replace(/\{\{directory:([a-z/]*?)\}\}/g, (_, section) => escape(new URL(section, directoryProject.href).href))
+      .replace('{{directoryApplication}}', () => escape(directoryApplication))
       .replaceAll('{{eventsLabel}}', 'События')
       .replaceAll('{{housesLabel}}', 'Дома и адреса')
       .replaceAll('{{projectsLabel}}', 'Все проекты')
@@ -384,7 +388,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace(/<!-- VENUE PROGRAM (\w+) -->/g, (_, key) => renderVenueProgram(home ? homeEvents : scheduledEvents, venues[key].name, base))
       .replace(/<!-- HOUSE WORK (\w+) -->/g, (_, key) => renderProjectWorks(houseProjects.find(project => project.venue === key)))
       .replace('<!-- A-HOUSE JOBS -->', () => jobs)
-      .replace('<!-- A-INDEX HOME LINKS -->', () => aIndexHomeLinks)
       .replace('<!-- A-INDEX DIRECTORY LINKS -->', () => aIndexDirectoryLinks)
       .replace('<!-- SEARCH RESULTS -->', () => searchResults)
       .replace('<!-- SEARCH SUGGESTIONS -->', () => searchCatalogue.suggestions)
@@ -395,7 +398,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PRESS PRINT RELEASE -->', () => printReleases.map(release => release.press).join('\n'))
       .replace('<!-- CURRENT PRINT ISSUES -->', () => renderCurrentPrintIssues(currentPrintIssues))
       .replace('<!-- PRESS PERIODICALS -->', () => renderHomeProjects(periodicals, events, 'editions'))
-      .replace('<!-- HOME PRINT RELEASE -->', () => homePrintRelease?.homeLink ?? '')
       .replace('<!-- HOME PRESS PREVIEW -->', () => homePrintRelease?.homePreview ?? '')
       .replace('<!-- FRIEND FEATURED COVERS -->', () => renderFriendCovers(currentPrintIssues))
       .replace('<!-- PRESS CONTENTS -->', () => renderPressNavigation(page.slug))
