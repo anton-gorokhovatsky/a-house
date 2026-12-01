@@ -77,6 +77,8 @@
 .header-search .site-search-form input::-webkit-search-cancel-button { filter: grayscale(1); }
 .header-search[data-open] .site-search-form {
   background-color: var(--paper);
+  /* A–H Brandbook: the blue swatch accents lines. */
+  box-shadow: inset 0 2px #98d9ff;
 }
 .header-search:not([data-open]) .site-search-form button { display: none; }
 #t-header .header-search .site-search-form button {
