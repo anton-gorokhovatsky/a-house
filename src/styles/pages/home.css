@@ -78,7 +78,8 @@
 }
 .home-page #t-header .site-menu-utilities {
   grid-column: 1;
-  display: grid; gap: .45rem;
+  display: grid; gap: clamp(.85rem, 1.35vw, 1.25rem);
+  padding-block-end: .875rem;
 }
 .home-page #t-header :is(.site-main-navigation, .site-menu-grid) ul {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--menu-link-gap);
@@ -104,6 +105,11 @@
 }
 .home-page #t-header .site-index-categories a { color: var(--quiet); }
 .home-page #t-header .home-menu-about a { color: var(--quiet); }
+.home-page #t-header .menu-visit ul {
+  display: grid; align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, 42%)), 1fr));
+  row-gap: .55rem;
+}
 .menu-visit a > span { display: block; }
 .menu-visit a > span:first-child { text-decoration: underline; text-decoration-color: var(--link-underline-color); text-underline-offset: var(--link-underline-offset); }
 .menu-visit a > span + span { margin-top: .15em; color: var(--quiet); font-size: var(--note-size); line-height: 1.35; }
