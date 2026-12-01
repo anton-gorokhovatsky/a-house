@@ -64,20 +64,15 @@ function articleText(story, body) {
 }
 
 function continuation(story, next, body) {
-  const opening = body.match(/^\s*<p class="journal-standfirst">[\s\S]*?<\/p>/u)?.[0] ?? '';
-  const remainder = body.slice(opening.length).replace(/<(\/?)h2(?=[\s>])/g, '<$1h3');
-  return `<article class="journal-related" aria-labelledby="journal-related-heading">
+  const text = body.replace(/<(\/?)h2(?=[\s>])/g, '<$1h3');
+  return `<article id="next-article" class="journal-related" aria-labelledby="journal-related-heading">
     <header class="journal-next">
       <p class="home-meta">Дальше по теме</p>
       <h2 id="journal-related-heading"><a href="${storyURL(next)}">${escape(next.title)}</a></h2>
       ${articleDate(next)}
       <p class="journal-connection">${escape(story.next.note)}</p>
     </header>
-    ${opening ? `<div class="publication-body">${opening}</div>` : ''}
-    <details class="journal-continuation">
-      <summary><span class="when-closed">Продолжить чтение</span><span class="when-open">Свернуть продолжение</span></summary>
-      ${articleText(next, remainder)}
-    </details>
+    ${articleText(next, text)}
   </article>`;
 }
 
@@ -124,7 +119,7 @@ export async function renderJournal(page, readSource) {
       </header>
       ${articleText(story, body)}
     </article>
-    ${next ? continuation(story, next, nextBody) : ''}
     <p class="journal-visit journal-all home-links"><a href="@@ROOT@@news/">Все материалы журнала</a></p>
+    ${next ? continuation(story, next, nextBody) : ''}
   </main>`;
 }

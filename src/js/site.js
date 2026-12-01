@@ -331,13 +331,8 @@ if (header) {
   }
 }
 
-const journalContinuation = document.querySelector('.journal-continuation');
 const journalNextLink = document.querySelector('.journal-next h2 > a');
-if (journalContinuation) {
-  journalContinuation.open = history.state?.journalContinuationOpen === true;
-  journalContinuation.addEventListener('toggle', () => {
-    history.replaceState({ ...history.state, journalContinuationOpen: journalContinuation.open }, '');
-  });
+if (journalNextLink) {
   let bookmarkTimer;
   window.addEventListener('scroll', () => {
     window.clearTimeout(bookmarkTimer);

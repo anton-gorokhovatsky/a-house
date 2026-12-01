@@ -1682,24 +1682,27 @@ async function checkJournalAndSearch(page, mobile) {
   assert.equal(opening.sideBySide, !mobile, 'Photographs in a pair stack on a phone and share a row on a wide screen');
 
   const related = page.locator('.journal-related');
-  const preview = related.locator(':scope > .publication-body .journal-standfirst');
-  const summary = related.locator('summary');
-  const nextBody = related.locator('.journal-continuation > .publication-body');
+  const nextBody = related.locator(':scope > .publication-body');
   const nextLink = related.locator('h2 > a');
+  assert.equal(await related.count(), 1, 'There is one continuation in the reading flow');
+  assert.ok(await related.getByText('Дальше по теме', { exact: true }).isVisible());
+  assert.equal(await related.locator(':scope > details').count(), 0);
   assert.ok((await related.locator('.journal-connection').innerText()).includes('Саша Ким'));
-  assert.ok(await preview.isVisible());
-  assert.equal(await nextBody.isVisible(), false, 'The first paragraph introduces the continuation while the rest is folded');
   assert.equal(await nextLink.evaluate(link => link.href), url + 'news/ges-2/');
-  const nextOpening = await preview.textContent();
-  await activate(summary);
-  assert.equal(page.url(), url + 'news/bilbao/');
+  assert.ok(await related.evaluate(article =>
+    article.previousElementSibling.matches('.journal-all') &&
+    getComputedStyle(article.querySelector('header')).borderBlockStartWidth !== '0px'),
+  'The journal exit and dividing line precede the start of the next article');
+  const nextOpening = await nextBody.locator('.journal-standfirst').textContent();
   assert.ok(await nextBody.isVisible());
-  assert.equal(await nextBody.locator('img').count(), 22, 'The continuation includes the complete GES-2 photo essay');
+  const nextPhotos = nextBody.locator('img');
+  assert.equal(await nextPhotos.count(), 22, 'The continuation includes the complete GES-2 photo essay');
   assert.ok(await nextBody.locator('h3').count() > 0, 'Subheads follow the heading level of the second article');
-  await activate(summary);
-  assert.equal(await nextBody.isVisible(), false);
-  await activate(summary);
-  await page.waitForFunction(() => history.state?.journalContinuationOpen === true);
+  const historyLength = await page.evaluate(() => history.length);
+  await nextPhotos.first().scrollIntoViewIfNeeded();
+  assert.ok(await nextPhotos.first().isVisible(), 'The scroll reaches the next article without activation');
+  assert.equal(page.url(), url + 'news/bilbao/');
+  assert.equal(await page.evaluate(() => history.length), historyLength);
   await nextLink.evaluate(link => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
   let nextLinkTop = (await nextLink.boundingBox()).y;
   await activate(nextLink);
@@ -1720,7 +1723,7 @@ async function checkJournalAndSearch(page, mobile) {
       const link = document.querySelector('.journal-next h2 a');
       return link === document.activeElement && Math.abs(link.getBoundingClientRect().top - top) <= 3;
     }, nextLinkTop);
-    assert.ok(await nextBody.isVisible(), 'Back keeps the continuation open and returns to the same place');
+    assert.ok(await nextBody.isVisible(), 'The continuation is still in the page after Back');
     if (revisit === 0) {
       await page.evaluate(() => window.scrollBy({top: 80, behavior: 'instant'}));
       nextLinkTop = (await nextLink.boundingBox()).y;
