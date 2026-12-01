@@ -53,6 +53,7 @@ function page(title, content, signedIn = false) {
 }
 
 export const projectsId = 'projects';
+export const regulationsHref = '#regulations';
 
 export function headerContent({ logo = '/logo.svg', method = 'post', action = '/logout', section, showRanking = false } = {}) {
   const link = (href, name, current) => '<a href="' + href + '"' + (section === current ? ' aria-current="page"' : '') + '>' + name + '</a>';
@@ -67,6 +68,12 @@ export function headerContent({ logo = '/logo.svg', method = 'post', action = '/
 
 export function regulationsDocument(url) {
   return typeof url === 'string' && /^https:\/\/disk\.360\.yandex\.ru\/[di]\/[\w-]+$/.test(url) ? url : null;
+}
+
+export function regulationsLink(label, className = '') {
+  const style = className ? ' class="' + escape(className) + '"' : '';
+  return '<a' + style + ' data-regulations href="' + regulationsHref +
+    '" target="_blank" rel="noopener noreferrer">' + escape(label) + '</a>';
 }
 
 function juryIntroduction() {
@@ -119,7 +126,7 @@ function welcomeContent(sheet, rulesUrl) {
   }
   const url = rulesUrl ?? regulationsDocument(sheet?.regulations_url);
   const rulesButton = url
-    ? '<a class="primary rules-button" data-regulations href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">Регламент жюри</a>'
+    ? regulationsLink('Регламент жюри', 'primary rules-button')
     : '';
   return '<section class="welcome"><div class="wrap content pagehead">' +
     heading('Рады видеть вас в составе жюри конкурса!') + juryIntroduction() +

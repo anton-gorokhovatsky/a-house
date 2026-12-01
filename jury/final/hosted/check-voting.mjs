@@ -380,7 +380,8 @@ async function checkRoleLayout(browser, options, act, role) {
     assert.equal(await page.getByRole('group', { name:'Рекомендовать на номинацию', exact:true }).getByRole('checkbox').count(), 4);
 
     assert.equal(fault.regulationsRequests, undefined);
-    const regulations = page.getByRole('link', { name:'Положение о работе жюри' });
+    const regulations = page.getByRole('link', { name:'Положение о работе жюри', exact:true });
+    assert.equal(await regulations.getAttribute('href'), '#regulations');
     await observeRegulationsPreview(page);
     await act(regulations);
     await page.waitForFunction(() => document.body.dataset.regulationsPreview === 'https://disk.360.yandex.ru/d/fixture');
@@ -917,7 +918,7 @@ try {
       assert.equal(await introduction.getByText(/конфликт\s+интересов|Спасибо|Регламент работы жюри/).count(), 0);
       assert.deepEqual(await page.locator('.work-number').allTextContents(), works.map((_, i) => String(i + 1).padStart(2, '0')));
       const regulations = page.getByRole('link', { name: 'Регламент жюри' });
-      assert.equal(await regulations.getAttribute('href'), 'https://disk.360.yandex.ru/d/fixture');
+      assert.equal(await regulations.getAttribute('href'), '#regulations');
       assert.equal(fault.regulationsRequests, undefined);
       await observeRegulationsPreview(page);
       let releaseRegulations;
@@ -930,8 +931,21 @@ try {
         assert.equal(await page.locator('body').getAttribute('data-regulations-preview'), null);
       } finally { releaseRegulations(); }
       await page.waitForFunction(() => document.body.dataset.regulationsPreview?.startsWith('blob:'));
-      assert.equal(await regulations.getAttribute('href'), 'https://disk.360.yandex.ru/d/fixture');
+      assert.equal(await regulations.getAttribute('href'), '#regulations');
       assert.equal(fault.regulationsRequests, 1);
+
+      const copiedAddress = await regulations.evaluate(link => link.href);
+      const documentTab = await context.newPage();
+      try {
+        await documentTab.goto(copiedAddress);
+        await documentTab.getByLabel('Логин', { exact:true }).fill(login);
+        assert.equal(fault.regulationsRequests, 1);
+        await documentTab.getByLabel('Пароль').fill('test');
+        await act(documentTab.getByRole('button', { name:'Войти', exact:true }));
+        await documentTab.waitForURL(/^blob:/, { waitUntil:'commit' });
+        assert.equal(fault.regulationsRequests, 2);
+      } finally { await documentTab.close(); }
+
       const marked = page.locator('a[id="' + id + '"]');
       assert.equal(await marked.locator('.work-mark.is-scored svg').count(), 1);
       assert.ok((await marked.ariaSnapshot()).includes('Оценена'));

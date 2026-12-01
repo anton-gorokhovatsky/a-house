@@ -1,5 +1,5 @@
 import { backend } from './config.js';
-import { cabinetMarkup, displayText, catalogueContent, headerContent, projectsId, signInContent, workContent, workNavigation, regulationsDocument } from './views.js';
+import { cabinetMarkup, displayText, catalogueContent, headerContent, projectsId, signInContent, workContent, workNavigation, regulationsHref } from './views.js';
 import { FinalVoting } from './voting.js';
 import { FinalGallery } from './gallery.js';
 import { rankingContent, rankingRows } from './ranking.js';
@@ -325,6 +325,10 @@ function showCatalogue({ animateProjects = false } = {}) {
   closeGallery?.();
   closeGallery = null;
   if (!session || !works.length) return;
+  if (location.hash === regulationsHref) {
+    void showRegulations();
+    return;
+  }
   const state = catalogueRoute();
   const { route, area, id, fromRanking, work, ranked, sort, suffix } = state;
   let content;
@@ -415,8 +419,17 @@ function pdfPreview() {
   return preview;
 }
 
-async function openRegulations(event, link) {
-  const source = link.href;
+async function showRegulations() {
+  const epoch = sessionEpoch;
+  sessionNotice('Открываем положение о работе жюри…', false);
+  const href = await loadRegulations(voting.regulationsUrl);
+  if (epoch !== sessionEpoch || location.hash !== regulationsHref) return;
+  if (href) location.replace(href);
+  else sessionNotice('Положение о работе жюри пока недоступно.', true);
+}
+
+async function openRegulations(event) {
+  const source = voting.regulationsUrl;
   const preview = pdfPreview();
   if (!preview) return;
   event.preventDefault();
@@ -502,8 +515,8 @@ cabinet.addEventListener('focusin', event => {
 cabinet.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest?.('a');
-  if (link?.hasAttribute('data-regulations') && regulationsDocument(link.href)) {
-    void openRegulations(event, link);
+  if (link?.getAttribute('href') === regulationsHref && voting?.regulationsUrl) {
+    void openRegulations(event);
     return;
   }
   const hash = '#' + projectsId;
