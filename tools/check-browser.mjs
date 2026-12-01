@@ -1576,13 +1576,41 @@ async function checkJournalAndSearch(page, mobile) {
   await page.waitForURL(url + 'news/bilbao/');
   assert.equal(await page.locator('.publication-body img').count(), 14);
   assert.equal(await page.locator('.publication-body h2').count(), 3);
+  const opening = await page.locator('.journal-reader').evaluate((reader, isMobile) => {
+    const heading = reader.querySelector('h1');
+    const date = reader.querySelector('.journal-article-date');
+    const body = reader.querySelector('.publication-body');
+    const lead = body.firstElementChild;
+    const [left, right] = body.querySelectorAll('.journal-gallery img');
+    return {
+      order: Boolean(heading.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+        Boolean(date.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+        lead.matches('p.journal-standfirst'),
+      centred: getComputedStyle(heading).textAlign === 'center',
+      noCoverBeforeLead: !reader.querySelector('article > figure'),
+      bodyWidth: lead.clientWidth,
+      mediaWidth: left.clientWidth + (isMobile ? 0 : right.clientWidth),
+      sideBySide: Math.abs(left.getBoundingClientRect().top - right.getBoundingClientRect().top) < 1,
+      creditAfterBody: body.nextElementSibling?.matches('.journal-attribution')
+    };
+  }, mobile);
+  assert.ok(opening.order && opening.centred && opening.noCoverBeforeLead && opening.creditAfterBody);
+  assert.ok(opening.mediaWidth > opening.bodyWidth);
+  assert.equal(opening.sideBySide, !mobile, 'Photographs in a pair stack on a phone and share a row on a wide screen');
+  assert.ok((await page.locator('.journal-next h2 + p').innerText()).includes('Саша Ким'));
   await activate(page.locator('.journal-related a[href$="/news/ges-2/"]'));
   await page.waitForURL(url + 'news/ges-2/');
   assert.equal(await page.locator('.publication-body figure img').count(), 22);
   assert.equal(await page.locator('.publication-body figure img[alt=""]').count(), 0, 'The photo essay conveys the scene as well as the caption');
+  const portrait = page.locator('.publication-body .journal-portrait img');
+  const portraitShape = await portrait.evaluate(image => {
+    const box = image.getBoundingClientRect();
+    return [getComputedStyle(image).borderTopLeftRadius, Math.round(box.width), Math.round(box.height)];
+  });
+  assert.deepEqual(portraitShape, mobile ? ['50%', page.viewportSize().width, page.viewportSize().width] : ['50%', 217, 217]);
 
   const from = page.url();
-  const input = header.getByRole('searchbox', { name: 'Поиск по сайту A–House' });
+  const input = header.getByRole('search', { name: 'Поиск по сайту A–House' }).getByRole('searchbox', { name: 'Введите запрос' });
   const toggle = header.locator('.site-menu-toggle');
   const disclosure = header.locator('#site-navigation');
   const panel = disclosure.locator('.header-search-panel');
@@ -1614,11 +1642,15 @@ async function checkJournalAndSearch(page, mobile) {
   assert.ok(await input.evaluate(field => field === document.activeElement));
   assert.deepEqual(await input.evaluate(async field => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const form = getComputedStyle(field.form);
     const panel = getComputedStyle(field.closest('#site-navigation'));
-    return [getComputedStyle(field, '::placeholder').opacity, form.borderBlockEndWidth,
-      form.borderBlockEndColor === getComputedStyle(field).color, panel.borderBlockEndWidth, panel.borderBlockEndColor];
-  }), ['0', '1px', true, '2px', 'rgb(152, 217, 255)'], 'The blue line marks the panel edge while the search keeps its own focus feedback');
+    const inputStyle = getComputedStyle(field);
+    const submit = field.form.querySelector('button');
+    return [field.placeholder.trim(), field.value,
+      inputStyle.borderBlockStartWidth, inputStyle.borderBlockEndWidth,
+      inputStyle.boxShadow !== 'none', inputStyle.caretColor === inputStyle.color,
+      field.getBoundingClientRect().right < submit.getBoundingClientRect().left, panel.borderBlockEndColor];
+  }), ['Введите запрос', '', '0px', '1px', true, true, true, 'rgb(152, 217, 255)'],
+  'The focused input has its own underline next to the button and the blue line marks the panel edge');
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
   for (const [query, destination] of [
@@ -1642,6 +1674,7 @@ async function checkJournalAndSearch(page, mobile) {
     ['как стать членом клуба', 'club/#programs'],
     ['Клубная карта', 'club/#programs'],
     ['Аренда зала', 'rent/'],
+    ['Часы Finch', '#visit'],
     ['Бадаевский', 'news/badaevsky-design/']
   ]) {
     await input.fill(query);
@@ -1653,10 +1686,20 @@ async function checkJournalAndSearch(page, mobile) {
   await input.fill('Новое');
   await input.press('Enter');
   await first.waitFor();
-  assert.equal(await first.evaluate(link => link.href), url + 'news/vyksa-residency/');
-  assert.equal(await first.innerText(), journalStories.find(story => story.slug === 'vyksa-residency').title);
+  assert.equal(await first.evaluate(link => link.href), 'https://aindexproject.com/organisations/novoe/');
+  assert.ok(await panel.locator('.search-results a[href$="/news/vyksa-residency/"]').isVisible());
   await index.waitFor();
   assert.equal(new URL(await index.getAttribute('href')).searchParams.get('s'), 'Новое');
+
+  await input.fill('Поставщик мебели');
+  await input.press('Enter');
+  await first.waitFor();
+  assert.equal(await first.evaluate(link => link.href), 'https://aindexproject.com/products/');
+
+  await input.fill('Есть ли парковка');
+  await input.press('Enter');
+  await panel.getByText(/^На A–House ничего не найдено/).waitFor();
+  assert.equal(await index.isVisible(), false);
 
   await input.fill('figura A');
   await activate(header.getByRole('button', { name: 'Найти', exact: true }));
@@ -1685,6 +1728,25 @@ async function checkJournalAndSearch(page, mobile) {
   assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'A fresh opening shows the sections again');
   assert.equal(await input.inputValue(), '');
   await page.keyboard.press('Escape');
+  await page.goto(url);
+  await activate(toggle);
+  await activate(disclosure.locator('.menu-sections').getByRole('link', { name: 'Дома и адреса', exact: true }));
+  await page.waitForURL(url + '#visit');
+  await page.goBack();
+  await page.waitForURL(url);
+  await page.waitForFunction(() => document.activeElement?.matches('#t-header .site-menu-toggle'));
+  await activate(toggle);
+  await input.fill('Часы Finch');
+  await input.press('Enter');
+  await activate(first);
+  await page.waitForURL(url + '#visit');
+  await page.goBack();
+  await page.waitForFunction(() => document.activeElement?.matches('.header-search .search-results a'));
+  const searchOnReturn = await input.evaluate(async field => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return [field.value, field.closest('#site-navigation').hidden];
+  });
+  assert.deepEqual(searchOnReturn, ['Часы Finch', false], 'Back from the home section keeps the original query and the site map open');
   await page.goto(url + 'search/?q=' + encodeURIComponent('Клубная карта'));
   await page.locator('.site-search .search-results a[href$="/club/#programs"]').waitFor();
 }

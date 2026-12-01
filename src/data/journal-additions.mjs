@@ -15,11 +15,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/predmetnyj-dizajn-po-motivam-badaevskogo/",
-    "related": [
-      "liaigre",
-      "catalog"
-    ],
-    "searchKeywords": "Бадаевский Capital Group Herzog de Meuron"
+    "searchKeywords": "Бадаевский Capital Group Herzog de Meuron",
+    "time": "15:27",
+    "next": {
+      "slug": "lumarch",
+      "note": "Коллекция для «Бадаевского» связывает архитектуру и предметный дизайн. У «Люмарха» сотрудничество с архитекторами привело к модульной системе светильников."
+    }
   },
   {
     "slug": "vyksa-residency",
@@ -37,12 +38,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/ot-promyshlennogo-proizvodstva-k-kulture-art-rezidencziya-vyksa/",
-    "related": [
-      "it-office-1904",
-      "dom-predprinimatelya"
-    ],
-    "separateCover": true,
-    "searchKeywords": "арт-резиденция Выкса Сергей Неботов архитектура культурный центр"
+    "searchKeywords": "арт-резиденция Выкса Сергей Неботов архитектура культурный центр",
+    "time": "18:04",
+    "next": {
+      "slug": "it-office-1904",
+      "note": "В Выксе архитектура работает с историей места. В московском проекте Osetskaya.Salov ту же задачу решают в масштабе одного этажа доходного дома."
+    }
   },
   {
     "slug": "archetype-argentina",
@@ -60,12 +61,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/proekt-archetype-stal-finalistom-mezhdunarodnogo-konkursa-v-argentine/",
-    "related": [
-      "bilbao",
-      "zha-africa"
-    ],
-    "separateCover": true,
-    "searchKeywords": "Кильмес Revealing Quilmes археологический музей"
+    "searchKeywords": "Кильмес Revealing Quilmes археологический музей",
+    "time": "19:16",
+    "next": {
+      "slug": "bilbao",
+      "note": "В проекте музея Кильмес важен путь посетителя. В Бильбао архитекторы .ket показывают, как движение меняет восприятие уже построенного музея."
+    }
   },
   {
     "slug": "zha-africa",
@@ -83,11 +84,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/zha-postroili-svoe-pervoe-zdanie-v-afrike/",
-    "related": [
-      "tr-warszawa",
-      "bilbao"
-    ],
-    "searchKeywords": "Заха Хадид Zaha Hadid Architects Рабат Марокко Королевский театр"
+    "searchKeywords": "Заха Хадид Zaha Hadid Architects Рабат Марокко Королевский театр",
+    "time": "16:52",
+    "next": {
+      "slug": "tr-warszawa",
+      "note": "Как театр меняет облик города, видно и в варшавском проекте Thomas Phifer and Partners. Там свет и отражения определяют характер фасада."
+    }
   },
   {
     "slug": "lumarch",
@@ -105,12 +107,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/konstruktor-sveta-modulnaya-linejka-i-avtorskij-dizajn-lyumarh/",
-    "related": [
-      "liaigre",
-      "badaevsky-design"
-    ],
-    "separateCover": true,
-    "searchKeywords": "Lumarch светильники модульное освещение"
+    "searchKeywords": "Lumarch светильники модульное освещение",
+    "time": "19:01",
+    "next": {
+      "slug": "liaigre",
+      "note": "От светильников, рассчитанных на разные сочетания, к трём предметам с собственной историей. Liaigre возвращается к своему наследию и переосмысляет знакомые формы."
+    }
   },
   {
     "slug": "liaigre",
@@ -128,11 +130,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/liaigre-predstavil-tri-predmeta-interera-obrativshis-k-svoemu-naslediyu/",
-    "related": [
-      "lumarch",
-      "badaevsky-design"
-    ],
-    "searchKeywords": "диван Constantin лампа Frank Soliste"
+    "searchKeywords": "диван Constantin лампа Frank Soliste",
+    "time": "17:49",
+    "next": {
+      "slug": "joser",
+      "note": "У Liaigre источником новых предметов стало наследие марки. В украшении Joser таким источником оказалась деталь Парфенона."
+    }
   },
   {
     "slug": "madrid-triangle",
@@ -150,12 +153,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/v-czentre-madrida-poyavilsya-gigantskij-chernyj-treugolnik/",
-    "related": [
-      "ges-2",
-      "jan-schlegel"
-    ],
-    "separateCover": true,
-    "searchKeywords": "паноптикон PANOPTICON SpY Сибелес Мадрид"
+    "searchKeywords": "паноптикон PANOPTICON SpY Сибелес Мадрид",
+    "time": "17:01",
+    "next": {
+      "slug": "jan-schlegel",
+      "note": "Инсталляция SpY меняет взгляд на привычную площадь. Ян Шлегель рассказывает, как с похожей задачей справляется фотография архитектуры."
+    }
   },
   {
     "slug": "coffee-omsk",
@@ -173,12 +176,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/kofejnaya-laboratoriya-ot-da-bureau-v-omske/",
-    "related": [
-      "akme-flower-shop",
-      "ekonika-lokastova"
-    ],
-    "separateCover": true,
-    "searchKeywords": "Skuratov Coffee DA BUREAU Омск обжарка"
+    "searchKeywords": "Skuratov Coffee DA BUREAU Омск обжарка",
+    "time": "15:33",
+    "next": {
+      "slug": "akme-flower-shop",
+      "note": "В омской кофейне характер интерьера задаёт обжарка. В цветочном магазине AKME с этой задачей работают сохранённая краска, сталь и дневной свет."
+    }
   },
   {
     "slug": "interior-design-30",
@@ -196,12 +199,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/manifest-vmesto-retrospektivy-30-let-interior-design/",
-    "related": [
-      "catalog",
-      "ges-2"
-    ],
-    "separateCover": true,
-    "searchKeywords": "интерьер дизайн Сцена Дом Богдан Кочуров"
+    "searchKeywords": "интерьер дизайн Сцена Дом Богдан Кочуров",
+    "time": "13:20",
+    "next": {
+      "slug": "catalog",
+      "note": "У спектакля «Сцена:Дом» и ярмарки |catalog| общая задача — собрать публику вокруг искусства. Алина Крюкова рассказывает, как ярмарка выбирает участников."
+    }
   },
   {
     "slug": "it-office-1904",
@@ -219,11 +222,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/it-ofis-v-dohodnom-dome-1904-goda/",
-    "related": [
-      "dom-a-house",
-      "vyksa-residency"
-    ],
-    "searchKeywords": "Патриаршие пруды опен-спейс офис"
+    "searchKeywords": "Патриаршие пруды опен-спейс офис",
+    "time": "16:38",
+    "next": {
+      "slug": "dom-a-house",
+      "note": "Ещё один московский доходный дом получил новое назначение. В Большом Афанасьевском он стал площадкой для выставок, встреч и клуба A–House."
+    }
   },
   {
     "slug": "akme-flower-shop",
@@ -241,12 +245,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/steny-bukety-czvetochnyi-magazin-ot-studii-akme/",
-    "related": [
-      "coffee-omsk",
-      "ekonika-lokastova"
-    ],
-    "separateCover": true,
-    "searchKeywords": "maryglow цветы студия AKME"
+    "searchKeywords": "maryglow цветы студия AKME",
+    "time": "10:13",
+    "next": {
+      "slug": "ekonika-lokastova",
+      "note": "Как ещё может быть устроен магазин, показывает Елена Локастова. Третий этаж флагмана Ekonika она спроектировала как частные апартаменты."
+    }
   },
   {
     "slug": "ekonika-lokastova",
@@ -264,12 +268,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/privatnaya-gostinaya-interer-ekoniki-ot-eleny-lokastovoj/",
-    "related": [
-      "akme-flower-shop",
-      "liaigre"
-    ],
-    "separateCover": true,
-    "searchKeywords": "Эконика Малая Бронная Елена Локастова"
+    "searchKeywords": "Эконика Малая Бронная Елена Локастова",
+    "time": "18:32",
+    "next": {
+      "slug": "coffee-omsk",
+      "note": "Интерьер Ekonika напоминает частный дом. В кофейне DA BUREAU характер общественного пространства задаёт открытая обжарка."
+    }
   },
   {
     "slug": "tr-warszawa",
@@ -287,12 +291,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/byuro-thomas-phifer-and-partners-predstavilo-obnovlennyj-proekt-teatra-tr-warszawa/",
-    "related": [
-      "zha-africa",
-      "bilbao"
-    ],
-    "separateCover": true,
-    "searchKeywords": "театр Варшава Thomas Phifer Парадная площадь"
+    "searchKeywords": "театр Варшава Thomas Phifer Парадная площадь",
+    "time": "17:52",
+    "next": {
+      "slug": "bilbao",
+      "note": "Фасад варшавского театра спроектирован так, чтобы по-разному отражать свет. В Бильбао видно, как здание Гери меняется при смене ракурса."
+    }
   },
   {
     "slug": "jan-schlegel",
@@ -310,11 +314,12 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/yan-shlegel-v-mamm-ya-reshil-prevratit-zdaniya-v-portrety/",
-    "related": [
-      "ges-2",
-      "madrid-triangle"
-    ],
-    "searchKeywords": "Jan Schlegel МАММ Фотобиеннале брутализм"
+    "searchKeywords": "Jan Schlegel МАММ Фотобиеннале брутализм",
+    "time": "15:33",
+    "next": {
+      "slug": "ges-2",
+      "note": "Шлегель меняет взгляд на здание через фотографию. В «ГЭС-2» Саша Ким меняет восприятие искусства с помощью маршрута и отражений."
+    }
   },
   {
     "slug": "dom-predprinimatelya",
@@ -332,15 +337,15 @@ export const journalAdditions = [
       "smallWidth": 680
     },
     "source": "https://news.ahouseproject.com/dom-predprinimatelya-intervyu-dari-belyakovoi-i-andreya-zavadskih/",
-    "related": [
-      "dom-a-house",
-      "vyksa-residency"
-    ],
-    "separateCover": true,
     "visitorLink": {
       "href": "@@ROOT@@dompredprinimatelya/",
       "title": "О Доме предпринимателя"
     },
-    "searchKeywords": "Точка Банк Дом предпринимателя Дарья Белякова Андрей Завадских Малый Каретный"
+    "searchKeywords": "Точка Банк Дом предпринимателя Дарья Белякова Андрей Завадских Малый Каретный",
+    "time": "11:59",
+    "next": {
+      "slug": "vyksa-residency",
+      "note": "Дом предпринимателя появился как место встречи профессионального сообщества. В Выксе архитектура арт-резиденции помогает выстроить отношения с городом."
+    }
   }
 ];

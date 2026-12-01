@@ -27,8 +27,10 @@ export function renderSearchCatalogue(routes, project, base) {
       'найти консультанта консалтер консалтеры консалтинг девелопмент градостроительный'),
     directory('https://aindexproject.com/vacancies/', 'Вакансии в A–Index', 'Работа у архитектурных бюро и компаний.',
       'найти работу вакансии архитектора архитектурное бюро ищу работу трудоустройство стажировка'),
-    own('#visit', 'Дома и адреса', 'Адреса, часы, условия входа и программы обеих площадок.',
-      'как добраться часы работы адрес большой афанасьевский дом предпринимателя'),
+    directory(new URL('products/', project.href).href, 'Поставщики в A–Index', 'Материалы, мебель, свет и другие товары для проектов.',
+      'найти выбрать поставщик поставщики поставщика поставщиков поставщику мебели мебель осветительных приборов свет света материалов отделочных материал отделка'),
+    own('#visit', 'Дома и адреса', 'Адреса и программы двух Домов, часы работы Дома A–House и кафе Finch.',
+      'как добраться часы работы когда работает открыто со скольки адрес большой афанасьевский дом предпринимателя кафе кофейня finch финч'),
     own('rent/', 'Аренда пространств', 'Залы двух Домов, условия аренды и запрос на дату.',
       'снять арендовать забронировать зал зала залов площадка площадку площадки пространство пространства помещений помещение аренда аренды для встречи мероприятия лекции', 'Аренда пространств'),
     own('press/#print-archive', 'Архив печатных номеров', 'Газеты и журналы A–Press по выпускам.',
@@ -38,6 +40,8 @@ export function renderSearchCatalogue(routes, project, base) {
   for (const { studio, href, text } of project.feature.portfolios) {
     catalogue.set(href, { href, title: studio, summary: text, section: 'Справочник A–Index' });
   }
+  const novoe = new URL('organisations/novoe/', project.href).href;
+  catalogue.set(novoe, { href: novoe, title: 'Бюро «Новое»', summary: 'Портфолио и контакты архитектурного бюро.', section: 'Справочник A–Index' });
   for (const page of routes) {
     if (['home', 'search', '404'].includes(page.slug) || (page.event && !isScheduledEvent(page.event))) continue;
     const event = page.event;

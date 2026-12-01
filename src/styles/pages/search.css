@@ -31,26 +31,30 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  gap: 0;
+  gap: .3rem;
   min-inline-size: 0;
-  max-inline-size: none;
+  max-inline-size: 32rem;
   background-color: var(--paper);
-  border-block-end: 1px solid var(--ah-rule);
+  --search-focus: var(--ink);
 }
-.header-search .site-search-form:focus-within { border-block-end-color: var(--ink); }
+@supports (color: light-dark(white, black)) {
+  .header-search .site-search-form { --search-focus: light-dark(var(--ink), #edfbbd); }
+}
 .header-search .site-search-form input {
   flex: 1 1 auto;
   inline-size: 0; min-inline-size: 0;
-  padding-inline: 0 .55rem;
+  padding-inline: 8px 6px;
   border: 0;
+  border-block-end: 1px solid var(--ah-rule);
   border-radius: 0;
   background: transparent;
   color: var(--ink);
+  caret-color: var(--ink);
   font-size: max(1rem, var(--type-ui));
 }
 .header-search .site-search-form input::placeholder { color: var(--quiet); opacity: 1; }
-.header-search .site-search-form input:focus::placeholder { opacity: 0; }
 .header-search .site-search-form input::-webkit-search-cancel-button { filter: grayscale(1); }
+.header-search .site-search-form input:placeholder-shown::-webkit-search-cancel-button { display: none; }
 #t-header .header-search .site-search-form button {
   flex: none; position: relative;
   inline-size: 44px; padding: 0;
@@ -67,7 +71,11 @@
   inline-size: 6px; border-block-end: 1.5px solid currentColor;
   transform: rotate(45deg); transform-origin: left center;
 }
-#t-header .header-search .site-search-form input:focus { outline: none; }
+#t-header .header-search .site-search-form input:focus {
+  outline: none;
+  border-block-end-color: var(--search-focus);
+  box-shadow: inset 0 -1px var(--search-focus);
+}
 .header-search-panel { padding-block-start: .7rem; }
 #t-header .header-search-panel :is(p, h2, ul) { margin: 0; }
 #t-header .header-search-panel ul { padding: 0; list-style: none; }
@@ -118,8 +126,9 @@
 }
 #t-header .header-search .header-search-submit:focus-visible { outline-offset: -3px; }
 @media (forced-colors: active) {
-  .header-search .site-search-form { border-block-end-color: CanvasText; }
+  .header-search .site-search-form { --search-focus: Highlight; }
+  .header-search .site-search-form input { border-block-end-color: CanvasText; }
+  #t-header .header-search .site-search-form input:focus { border-block-end-width: 2px; }
   .header-search-panel { outline: 1px solid CanvasText; outline-offset: -1px; }
-  .header-search .site-search-form:focus-within { border-block-end-color: Highlight; }
   .header-search-panel .search-status:focus { outline-color: Highlight; }
 }

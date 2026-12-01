@@ -27,7 +27,7 @@ function maySearchDirectory(terms, matches) {
   if (matches.some(({ item }) => !item.guide && item.section === 'Справочник A–Index')) return true;
   if (matches.some(match => match.score > summaryMatch) || !terms.length ||
     terms.some(term => /^(клуб|член|аренд|зал|выстав|билет|календар|событи|встреч|подпис|скачат|газет|журнал|контакт|вход|адрес)/.test(term))) return false;
-  return terms.length <= 3 || terms.some(term => /^(бюро|архитектор|проектиров|дизайнер|светодизайн|портфолио)/.test(term));
+  return terms.some(term => /^(бюро|архитектор|проектиров|дизайнер|светодизайн|портфолио|поставщи|ваканс)/.test(term));
 }
 
 function resultRow(item, externalMark) {
@@ -142,10 +142,13 @@ function attachSearch(root) {
 
   response.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
-    if (!link || !plainClick(event)) return;
-    const entry = { scope: root.id, from: location.href, href: link.href, query: input.value.trim(), scrollY: window.scrollY,
+    if (!link || !plainClick(event) || link.href === location.href) return;
+    const searchReturn = { scope: root.id, from: location.href, href: link.href, query: input.value.trim(), scrollY: window.scrollY,
       panelScroll: panel ? root.scrollTop : 0 };
-    history.replaceState({ ...history.state, searchReturn: entry }, '');
+    const state = { ...history.state, searchReturn };
+    // A search result starts a new trip from this entry and owns its return focus.
+    delete state.homeReturn;
+    history.replaceState(state, '');
   });
 
   function restoreQuery() {

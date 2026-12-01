@@ -33,7 +33,9 @@ function formatCount(match, number, offset, text) {
 }
 
 function wrapNames(text, pattern) {
-  return text.replace(pattern, name => '<span class="project-name">' + name + '</span>')
+  const keepName = name => '<span class="project-name">' + name + '</span>';
+  return text.replace(pattern, keepName)
+    .replace(/(?<![\p{L}\p{N}])a—(?:s—t—r|с—т—р)—a(?![\p{L}\p{N}])/giu, keepName)
     .replace(/«([АA][-‑–—]ком)(мью)(ни)(кейшнс)»([.,;:!?…])?/giu,
       '<span class="legal-name"><span>«$1</span>&shy;$2&shy;$3&shy;$4»$5</span>');
 }

@@ -581,6 +581,10 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-ways.home-overview-only { display: none; }
 }
 @media(max-width:48em) {
+  .site-menu-details .site-menu-columns { grid-template-columns: minmax(0, 1fr); row-gap: .65rem; }
+  .home-page #t-header .site-menu-details .site-menu-group > ul {
+    display: flex; align-items: flex-start; column-gap: .85rem;
+  }
   .home-program-head { align-items: center; margin-bottom: .65rem; gap: .1rem 1rem; }
   .home-feature-slot .home-feature {
     grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "heading" "visit" "report"; gap: 0;

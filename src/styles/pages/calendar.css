@@ -139,7 +139,7 @@
 .event-kind { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1em; color: var(--quiet); font-size: var(--note-size); }
 .home-page .event-opening h1 {
   margin: .15em 0 0; max-inline-size: 24ch;
-  font: 400 var(--lead-size)/1.08 var(--display); letter-spacing: normal; text-wrap: balance; hyphens: auto; overflow-wrap: break-word;
+  font: 400 var(--lead-size)/1.08 var(--display); letter-spacing: normal; text-wrap: balance; hyphens: manual; overflow-wrap: break-word;
 }
 .event-body { display: grid; gap: var(--group); }
 .event-when, .event-story { min-inline-size: 0; }
@@ -160,6 +160,6 @@
   .event-photos img:only-child { grid-column: 1 / -1; max-inline-size: 50rem; }
 }
 @container event-calendar (max-width: 12em) {
-  .home-page .event-opening h1 { font-size: min(var(--chapter-size), 15cqi); text-wrap: balance; hyphens: manual; }
+  .home-page .event-opening h1 { font-size: min(var(--chapter-size), 15cqi); }
   .event-opening h1 .project-name { white-space: normal; overflow-wrap: anywhere; }
 }

@@ -284,8 +284,10 @@ if (header) {
     if (!target) return;
     if (target.tabIndex < 0) target.tabIndex = -1;
     openMenu(false);
+    const destination = link.href;
     // A selection may reveal its target as part of the fragment navigation.
     requestAnimationFrame(() => {
+      if (location.href !== destination) return;
       if (document.activeElement === document.body || header.contains(document.activeElement)) {
         target.focus({ preventScroll: true });
       }
@@ -322,8 +324,9 @@ document.addEventListener('click', event => {
   const fromPinnedHeader = inHeader && scrollY > 0 && getComputedStyle(header).position === 'sticky';
   // A link in the pinned menu stays at the same screen position as the page scrolls.
   if (fromPinnedHeader) visitorReturn.scrollY = scrollY;
-  // WebKit can otherwise jump back to the fragment after restoring the visible link.
-  const restoreScroll = !samePage && (fromPinnedHeader || (location.hash && !inHeader)) && history.scrollRestoration === 'auto';
+  // WebKit can overwrite the position of a fragment or a link after a long article.
+  const restoreScroll = !samePage && (fromPinnedHeader || (location.hash && !inHeader) || link.closest('.journal-next')) &&
+    history.scrollRestoration === 'auto';
   if (restoreScroll) visitorReturn.restoreAutomaticScroll = true;
   history.replaceState({ ...history.state, visitorReturn }, '');
   if (restoreScroll) history.scrollRestoration = 'manual';
