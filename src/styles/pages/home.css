@@ -588,7 +588,10 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-page #t-header .site-menu-grid :is(.menu-sections, .menu-secondary, .site-guide-index-links) a {
     display: block;
   }
-  .home-page #t-header .site-menu-grid .site-guide-index-links a { color: var(--ink); }
+  .home-page #t-header .site-menu-grid .site-guide-index-links a {
+    color: var(--ink); align-content: start;
+    padding-block: max(.18em, calc((44px - 1.3em) / 2));
+  }
   .site-directory-guide > .site-index-navigation { margin-block-start: .4rem; }
   .site-menu-disclosure > summary {
     display: flex; align-items: center; justify-content: space-between; gap: .75rem;

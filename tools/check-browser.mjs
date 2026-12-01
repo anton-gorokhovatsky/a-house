@@ -1489,7 +1489,7 @@ async function checkHomeRoutes(page, mobile) {
     assert.equal(await indexRoutes.locator('details[open]').count(), 0, 'Details start collapsed on a phone');
     await indexRoutes.locator('.site-directory-guide').getByText('Категории A–Index', { exact: true }).tap();
   }
-  for (const [label, path] of [['Подобрать бюро в A–Index', 'services/'], ['Интерьеры', 'services/interiors/'],
+  for (const [label, path] of [['Подобрать бюро', 'services/'], ['Интерьеры', 'services/interiors/'],
     ['Поставщики', 'products/'], ['Материалы', 'products/materialy/'], ['Вакансии', 'vacancies/'],
     ['Подать заявку от бюро', 'submit-organisation/']]) {
     const link = indexRoutes.getByRole('link', { name: label, exact: true });
@@ -1716,6 +1716,17 @@ async function checkJournalAndSearch(page, mobile) {
     return [getComputedStyle(image).borderTopLeftRadius, Math.round(box.width), Math.round(box.height)];
   });
   assert.deepEqual(portraitShape, mobile ? ['50%', page.viewportSize().width, page.viewportSize().width] : ['50%', 217, 217]);
+  const captionLines = await articleBody.locator('.journal-portrait figcaption').evaluate(async caption => {
+    await document.fonts.ready;
+    const range = document.createRange();
+    return [...caption.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => {
+      range.selectNodeContents(node);
+      const lines = [...range.getClientRects()].filter(rect => rect.width > 0);
+      return { text: node.textContent.trim(), count: lines.length, top: lines[0]?.top };
+    });
+  });
+  assert.deepEqual(captionLines.map(({ text, count }) => [text, count]), [['Саша Ким', 1], ['архитектор экспозиции', 1]]);
+  assert.ok(captionLines[0].top < captionLines[1].top, 'The role sits on its own line below the name');
   for (let revisit = 0; revisit < 2; revisit++) {
     await page.goBack();
     await page.waitForURL(url + 'news/bilbao/');
@@ -1757,7 +1768,7 @@ async function checkJournalAndSearch(page, mobile) {
   assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'The same panel shows routes before search');
   if (!mobile) assert.ok(await disclosure.getByRole('heading', { name: 'Куда сходить?' }).isVisible());
   const bureauGuide = disclosure.getByRole('region', { name: mobile ? 'A–Index' : 'Как найти бюро?', exact: true });
-  assert.equal(await bureauGuide.getByRole('link', { name: 'Подобрать бюро в A–Index' }).getAttribute('href'),
+  assert.equal(await bureauGuide.getByRole('link', { name: 'Подобрать бюро', exact: true }).getAttribute('href'),
     'https://aindexproject.com/services/');
   if (mobile) {
     assert.ok(await disclosure.evaluate(element => element === document.activeElement), 'Opening the panel does not start mobile text entry');
