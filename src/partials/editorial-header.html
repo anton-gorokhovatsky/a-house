@@ -55,9 +55,8 @@
             </div>
           </div>
         </div>
-        <details class="site-index-navigation site-menu-disclosure" open>
-          <summary><span>Категории A–Index</span></summary>
-          <h2 class="site-menu-wide-label">A–Index</h2>
+        <section class="site-index-navigation site-menu-wide-label" aria-labelledby="site-menu-index-label">
+          <h2 id="site-menu-index-label">A–Index</h2>
           <div class="site-menu-columns">
             <div class="site-menu-group">
               <h3>Бюро</h3>
@@ -76,20 +75,19 @@
               </ul>
             </div>
           </div>
-        </details>
+        </section>
         <div class="site-menu-utilities">
           <ul class="home-menu-about">
             <li><a href="@@ROOT@@about/">Об A–House</a></li>
             <li><a href="#t-footer">Контакты</a></li>
           </ul>
-          <details class="menu-visit site-menu-disclosure" open>
-            <summary><span>Как добраться</span></summary>
-            <h2 class="site-menu-wide-label">Как добраться</h2>
+          <section class="menu-visit site-menu-wide-label" aria-labelledby="site-menu-visit-label">
+            <h2 id="site-menu-visit-label">Как добраться</h2>
             <ul>
               <li><a href="{{venue.house.map}}"><span>{{venue.house.name}}</span> <span>{{venue.house.address}}</span></a></li>
               <li><a href="{{venue.entrepreneur.map}}"><span>{{venue.entrepreneur.name}}</span> <span>{{venue.entrepreneur.address}}</span></a></li>
             </ul>
-          </details>
+          </section>
         </div>
       </div>
     </div>

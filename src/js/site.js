@@ -142,29 +142,22 @@ if (header) {
   const wideMapOrder = [...(siteMap?.children ?? [])];
   const house = siteMap?.querySelector('.site-menu-details');
   const directory = siteMap?.querySelector('.site-directory-guide');
-  const categories = siteMap?.querySelector('.site-index-navigation');
   const participation = house?.querySelector('.site-menu-participation');
   const sections = house?.querySelector('.menu-sections');
   const projects = sections?.querySelector('.site-menu-projects');
   const utilities = siteMap?.querySelector('.site-menu-utilities');
-  const directions = utilities?.querySelector('.menu-visit');
-  const mapDisclosures = siteMap?.querySelectorAll('.site-menu-disclosure');
 
   function arrangeSiteMap() {
     if (!siteMap) return;
     // Keep reading and keyboard order aligned with the visible groups at either width.
     if (compact.matches) {
       siteMap.prepend(house, directory, participation);
-      directory.append(categories);
-      siteMap.insertBefore(directions, utilities);
       utilities.querySelector('.home-menu-about').prepend(projects);
     } else {
       house.querySelector('.site-menu-columns').append(participation);
       sections.append(projects);
-      utilities.append(directions);
       siteMap.append(...wideMapOrder);
     }
-    for (const disclosure of mapDisclosures) disclosure.open = !compact.matches;
   }
 
   const guideList = menu.querySelector('[data-guide-events]');

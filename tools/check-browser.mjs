@@ -1475,6 +1475,8 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await indexRoutes.locator('[data-site-theme]').count(), 0, 'Theme choices belong in the footer');
   assert.ok(await page.locator('#t-footer [data-site-theme]').isVisible());
   assert.equal(await indexRoutes.locator('#site-guide-visit').isVisible(), !mobile, 'The event guide belongs to the wide layout');
+  assert.equal(await indexRoutes.locator('.site-index-navigation').isVisible(), !mobile);
+  assert.equal(await indexRoutes.locator('.menu-visit a:visible').count(), mobile ? 0 : 2);
   if (mobile) {
     const firstRoutes = await indexRoutes.evaluate(map => {
       const field = map.querySelector('input[type="search"]');
@@ -1486,12 +1488,12 @@ async function checkHomeRoutes(page, mobile) {
       });
     });
     assert.deepEqual(firstRoutes, Array(8).fill(true), 'The map starts with eight touch targets below search in the first phone viewport');
-    assert.equal(await indexRoutes.locator('details[open]').count(), 0, 'Details start collapsed on a phone');
-    await indexRoutes.locator('.site-directory-guide').getByText('Категории A–Index', { exact: true }).tap();
+    assert.equal(await indexRoutes.locator('summary:visible').count(), 0, 'The mobile map uses direct links');
   }
-  for (const [label, path] of [['Подобрать бюро', 'services/'], ['Интерьеры', 'services/interiors/'],
-    ['Поставщики', 'products/'], ['Материалы', 'products/materialy/'], ['Вакансии', 'vacancies/'],
-    ['Подать заявку от бюро', 'submit-organisation/']]) {
+  const directoryLinks = [['Подобрать бюро', 'services/'], ['Подать заявку от бюро', 'submit-organisation/'],
+    ['Поставщики', 'products/'], ['Вакансии', 'vacancies/']];
+  if (!mobile) directoryLinks.push(['Интерьеры', 'services/interiors/'], ['Материалы', 'products/materialy/']);
+  for (const [label, path] of directoryLinks) {
     const link = indexRoutes.getByRole('link', { name: label, exact: true });
     assert.ok(await link.isVisible(), 'The menu explains the A–Index destinations');
     assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
@@ -1507,10 +1509,6 @@ async function checkHomeRoutes(page, mobile) {
     await menu.focus();
     await page.keyboard.press('Enter');
     assert.ok(await page.locator('#site-content').evaluate(el => el.inert), 'The full-screen menu covers the page content');
-    const directions = indexRoutes.locator('.menu-visit > summary');
-    const maps = indexRoutes.locator('.menu-visit a:visible');
-    await directions.press('Enter');
-    assert.equal(await maps.count(), 2);
     await page.keyboard.press('Escape');
     assert.equal(await menu.getAttribute('aria-expanded'), 'false');
     assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
@@ -1867,6 +1865,7 @@ async function checkJournalAndSearch(page, mobile) {
   await activate(toggle);
   await activate(disclosure.locator('.menu-sections').getByRole('link', { name: 'Дома и адреса', exact: true }));
   await page.waitForURL(url + '#visit');
+  assert.equal(await page.locator('#visit .home-map-link:visible').count(), 2, 'The houses page provides both addresses and map links');
   await page.goBack();
   await page.waitForURL(url);
   await page.waitForFunction(() => document.activeElement?.matches('#t-header .site-menu-toggle'));

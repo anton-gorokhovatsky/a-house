@@ -80,7 +80,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page #t-header .site-menu-grid h2 {
   margin: 0 0 .25em; font: 400 var(--type-card)/1.18 var(--display);
 }
-.site-menu-compact-label, .site-menu-disclosure > summary { display: none; }
+.site-menu-compact-label { display: none; }
 .home-page #t-header .site-menu-utilities {
   grid-column: 1;
   display: grid; gap: clamp(.85rem, 1.35vw, 1.25rem);
@@ -591,23 +591,6 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-page #t-header .site-menu-grid .site-guide-index-links a {
     color: var(--ink); align-content: start;
     padding-block: max(.18em, calc((44px - 1.3em) / 2));
-  }
-  .site-directory-guide > .site-index-navigation { margin-block-start: .4rem; }
-  .site-menu-disclosure > summary {
-    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
-    min-block-size: 44px; padding-block: .2em;
-    list-style: none; border-block-start: 1px solid var(--ah-rule); cursor: pointer;
-  }
-  .site-menu-disclosure > summary::-webkit-details-marker { display: none; }
-  .site-menu-disclosure > summary::after {
-    content: ""; flex: 0 0 auto; margin-inline-end: .25em;
-    inline-size: .43em; block-size: .43em;
-    border: solid currentColor; border-width: 0 1px 1px 0;
-    transform: translateY(-.1em) rotate(45deg);
-  }
-  .site-menu-disclosure[open] > summary::after { transform: translateY(.1em) rotate(225deg); }
-  .home-page #t-header .site-menu-disclosure[open] > :is(ul, .site-menu-columns) {
-    padding-block: .3rem .85rem;
   }
   .home-page #t-header .site-menu-utilities { row-gap: .3rem; padding-block-start: .6rem; }
 }
