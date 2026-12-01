@@ -7,17 +7,19 @@
           <!-- PRIMARY NAVIGATION -->
         </ul>
       </nav>
-      <button type="button" class="site-menu-toggle" aria-label="Путеводитель" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label" aria-hidden="true">Путеводитель</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button>
+      <button type="button" class="site-menu-toggle" aria-label="Карта сайта" data-close-label="Закрыть карту сайта" aria-expanded="false" aria-controls="site-navigation"><span class="home-open-label" aria-hidden="true">Карта сайта</span><span class="home-close-label" aria-hidden="true">Закрыть</span></button>
     </div>
     <a href="{{directory:}}" class="home-index-link">A–Index</a>
   </div>
-  <nav id="site-navigation" class="site-navigation header-search" aria-label="Путеводитель" tabindex="-1" data-search>
+  <nav id="site-navigation" class="site-navigation header-search" aria-label="Карта сайта и поиск" tabindex="-1" data-search>
     <div class="header-search-inner">
       <!-- HEADER SEARCH -->
       <div class="site-menu-grid" data-search-start>
         <section class="site-guide" aria-labelledby="site-guide-visit">
           <h2 id="site-guide-visit">Куда сходить?</h2>
-          <!-- GUIDE PROGRAMME -->
+          <ul class="site-guide-events" data-guide-events hidden>
+            <!-- GUIDE PROGRAMME -->
+          </ul>
           <div data-guide-fallback>
             <p>Загляните в Дом A–House в Большом Афанасьевском переулке.</p>
             <a href="@@ROOT@@#visit">Адрес и часы работы</a>
@@ -37,36 +39,43 @@
         </div>
         <div class="site-menu-details">
           <h2>A–House</h2>
-          <div class="site-menu-links">
-            <ul class="menu-sections">
-              <!-- PRIMARY NAVIGATION -->
-            </ul>
-            <ul class="menu-secondary">
-              <!-- SECONDARY NAVIGATION -->
-              <li><a href="@@ROOT@@rent/">Аренда пространств</a></li>
-            </ul>
+          <div class="site-menu-columns">
+            <div class="site-menu-group">
+              <h3>Разделы</h3>
+              <ul class="menu-sections">
+                <!-- PRIMARY NAVIGATION -->
+                <li><a data-home-view href="{{home}}#projects">{{projectsLabel}}</a></li>
+              </ul>
+            </div>
+            <div class="site-menu-group">
+              <h3>Участие</h3>
+              <ul class="menu-secondary">
+                <!-- SECONDARY NAVIGATION -->
+                <li><a href="@@ROOT@@rent/">Аренда пространств</a></li>
+              </ul>
+            </div>
           </div>
         </div>
         <div class="site-index-navigation">
           <h2>A–Index</h2>
-          <ul class="site-index-links">
-            <li>
+          <div class="site-menu-columns">
+            <div class="site-menu-group">
               <h3>Бюро</h3>
               <ul class="site-index-categories">
                 <li><a href="{{directory:services/architecture/}}">Архитектура</a></li>
                 <li><a href="{{directory:services/interiors/}}">Интерьеры</a></li>
                 <li><a href="{{directory:services/light/}}">Светодизайн</a></li>
               </ul>
-            </li>
-            <li>
+            </div>
+            <div class="site-menu-group">
               <h3>Поставщики</h3>
               <ul class="site-index-categories">
                 <li><a href="{{directory:products/materialy/}}">Материалы</a></li>
                 <li><a href="{{directory:products/mebel/}}">Мебель</a></li>
                 <li><a href="{{directory:products/svet/}}">Свет</a></li>
               </ul>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
         <div class="site-menu-utilities">
           <ul class="home-menu-about">

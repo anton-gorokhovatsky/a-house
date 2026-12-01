@@ -103,10 +103,10 @@ export function renderVenueProgram(events, venue, base, today = moscowDay()) {
 
 export function renderGuideProgramme(events, base, today = moscowDay()) {
   return events.filter(event => event.end >= today).sort(compareEventStarts).map(event =>
-    `<div data-guide-event ${scheduleAttributes(event)} hidden>
+    `<li data-guide-event ${scheduleAttributes(event)} hidden>
       <p class="site-guide-meta"><span>${scheduleDate(event, dateLine(event, today))}</span> <span>${esc(event.shortVenue || event.venue)}</span></p>
       <a href="${esc(eventDestination(event, base + 'calendar/'))}">${esc(event.title)}</a>
-    </div>`
+    </li>`
   ).join('\n');
 }
 

@@ -88,16 +88,13 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page #t-header :is(.site-main-navigation, .site-menu-grid) ul {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--menu-link-gap);
 }
-.home-page #t-header :is(.site-menu-links, .site-menu-grid .site-index-links) {
-  display: grid; align-items: start;
+.site-menu-columns {
+  display: grid; align-items: start; row-gap: .85rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8em, 42%)), 1fr));
   column-gap: var(--menu-link-gap);
 }
-.home-page #t-header :is(.site-menu-links ul, .site-menu-grid .site-index-categories) {
+.home-page #t-header .site-menu-group > ul {
   display: grid; justify-items: start;
-}
-.home-page #t-header .site-index-categories {
-  padding-inline-start: .75rem; border-inline-start: 1px solid var(--ah-rule);
 }
 .home-page #t-header :is(.site-main-navigation, .site-menu-grid) a {
   display: inline-block; align-content: center; min-block-size: 44px; max-inline-size: 100%;
@@ -108,6 +105,10 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   text-decoration: underline; text-underline-offset: var(--link-underline-offset);
 }
 .site-guide { padding-block-end: .55rem; }
+.home-page #t-header .site-menu-grid .site-guide-events {
+  display: grid; align-items: start; gap: .75rem;
+}
+.home-page #t-header .site-menu-grid .site-guide-events[hidden] { display: none; }
 .home-page #t-header .site-guide p { margin: 0; max-inline-size: 41ch; font: 400 var(--type-ui)/1.4 var(--pro-text); }
 .home-page #t-header .site-guide .site-guide-meta {
   display: flex; flex-wrap: wrap; gap: .1em .75em; color: var(--quiet);
@@ -118,8 +119,10 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   text-underline-offset: var(--link-underline-offset);
 }
 .home-page #t-header .site-guide-index-links a { color: var(--quiet); }
-.home-page #t-header .site-index-links h3 { margin: .15em 0 .45em; font: inherit; }
-.home-page #t-header .site-index-categories a { color: var(--quiet); }
+.home-page #t-header .site-menu-group h3 {
+  margin: .15em 0 .2em; color: var(--quiet);
+  font: var(--label-weight) var(--note-size)/1.4 var(--text);
+}
 .home-page #t-header .home-menu-about a { color: var(--quiet); }
 .home-page #t-header .menu-visit ul {
   display: grid; align-items: start;

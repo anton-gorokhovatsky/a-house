@@ -130,6 +130,7 @@ if (header) {
   const menu = document.getElementById(toggle.getAttribute('aria-controls'));
   const editorial = header.classList.contains('home-masthead');
   const menuLabel = toggle.getAttribute('aria-label');
+  const closeMenuLabel = toggle.dataset.closeLabel || 'Закрыть меню';
   const headerLinks = [...header.querySelectorAll('a[href]')];
   const presence = header.querySelector('.site-nav-presence');
   const trigger = presence?.querySelector('button');
@@ -137,22 +138,25 @@ if (header) {
   const compact = matchMedia('(max-width: 61.25em)');
   const coveredRegions = [document.getElementById('site-content'), document.getElementById('t-footer')];
   const regionsToRestore = new Set();
-  const guideEvents = [...menu.querySelectorAll('[data-guide-event]')];
-  let refreshGuideEvent;
+  const guideList = menu.querySelector('[data-guide-events]');
+  const guideEvents = guideList ? [...guideList.children] : [];
+  let refreshGuideEvents;
   if (guideEvents.length) {
     const guideDates = guideEvents.map(item => item.dataset);
     const guideFallback = menu.querySelector('[data-guide-fallback]');
-    import('./schedule-dates.js').then(({ moscowDay, selectGuideEvent, updateScheduleDate }) => {
-      refreshGuideEvent = () => {
+    import('./schedule-dates.js').then(({ moscowDay, selectGuideEvents, updateScheduleDate }) => {
+      refreshGuideEvents = () => {
         const now = new Date();
-        const selected = selectGuideEvent(guideDates, now);
+        const today = moscowDay(now);
+        const selected = new Set(selectGuideEvents(guideDates, now));
         for (const item of guideEvents) {
-          item.hidden = item.dataset !== selected;
-          if (!item.hidden) updateScheduleDate(item, moscowDay(now));
+          item.hidden = !selected.has(item.dataset);
+          if (!item.hidden) updateScheduleDate(item, today);
         }
-        guideFallback.hidden = Boolean(selected);
+        guideList.hidden = selected.size === 0;
+        guideFallback.hidden = !guideList.hidden;
       };
-      refreshGuideEvent();
+      refreshGuideEvents();
     }, () => { /* Keep the visit information if the schedule script is unavailable. */ });
   }
 
@@ -163,7 +167,7 @@ if (header) {
   }
   function openMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? (editorial ? 'Закрыть путеводитель' : 'Закрыть меню') : menuLabel);
+    toggle.setAttribute('aria-label', open ? closeMenuLabel : menuLabel);
     menu.hidden = (editorial || compact.matches) && !open;
     if (open && compact.matches) {
       for (const region of coveredRegions) {
@@ -229,7 +233,7 @@ if (header) {
   window.addEventListener('pageshow', event => { if (event.persisted) openMenu(false); });
   toggle.addEventListener('click', event => {
     const opening = menu.hidden;
-    if (opening) refreshGuideEvent?.();
+    if (opening) refreshGuideEvents?.();
     openMenu(opening);
     if (opening && editorial) {
       menu.scrollTop = 0;

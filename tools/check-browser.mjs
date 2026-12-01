@@ -237,13 +237,32 @@ async function checkExpiredProgram(page) {
   await page.goto(url);
   const endDates = await page.locator('#program [data-end]').evaluateAll(items => items.map(item => item.dataset.end));
   if (!endDates.length) return;
+  const toggle = page.getByRole('button', { name: 'Карта сайта', exact: true });
+  const guideRows = page.locator('#site-navigation [data-guide-event]');
+  const guideCount = await guideRows.count();
+  if (guideCount) {
+    const firstDay = await guideRows.first().getAttribute('data-start');
+    await page.clock.setFixedTime(new Date(Date.parse(firstDay + 'T00:00:00+03:00') - 1));
+    const nearestCount = Math.min(2, guideCount);
+    await toggle.press('Enter');
+    await guideRows.nth(nearestCount - 1).waitFor();
+    assert.deepEqual(await page.locator('[data-guide-event]:visible a').evaluateAll(links => links.map(link => link.href)),
+      await guideRows.evaluateAll(rows => rows.slice(0, 2).map(row => row.querySelector('a').href)),
+      'The site map lists the nearest events in order');
+    if (nearestCount === 2) {
+      const [first, second] = await page.locator('[data-guide-event]:visible').evaluateAll(rows =>
+        rows.map(row => row.getBoundingClientRect().toJSON()));
+      assert.ok(second.top - first.bottom >= 8, 'The map separates each event from the next event’s date');
+    }
+    await page.keyboard.press('Escape');
+  }
   const afterProgram = new Date(endDates.sort().at(-1) + 'T12:00:00+03:00');
   afterProgram.setUTCDate(afterProgram.getUTCDate() + 1);
   await page.clock.setFixedTime(afterProgram);
   await page.reload();
   assert.ok(await page.locator('[data-events-empty]').isVisible(), 'An ended program must point visitors to fresh announcements');
   assert.equal(await page.locator('[data-home-now]').isVisible(), false, 'An expired exhibition cannot be featured as current');
-  await page.getByRole('button', { name: 'Путеводитель', exact: true }).press('Enter');
+  await toggle.press('Enter');
   const guide = page.getByRole('region', { name: 'Куда сходить?' });
   assert.equal(await guide.locator('[data-guide-event]:visible').count(), 0, 'The guide excludes expired events');
   assert.equal(await guide.getByRole('link', { name: 'Адрес и часы работы' }).getAttribute('href'), base + '#visit');
@@ -1431,7 +1450,7 @@ async function checkHomeRoutes(page, mobile) {
   if (mobile) await menu.tap();
   else await menu.press('Enter');
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-  assert.equal(await secondary.count(), 6);
+  assert.equal(await secondary.count(), 5);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
   for (const [label, path] of [['Подобрать бюро в A–Index', 'services/'], ['Интерьеры', 'services/interiors/'],
     ['Поставщики', 'products/'], ['Материалы', 'products/materialy/'], ['Вакансии', 'vacancies/'],
@@ -1440,7 +1459,7 @@ async function checkHomeRoutes(page, mobile) {
     assert.ok(await link.isVisible(), 'The menu explains the A–Index destinations');
     assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
   }
-  assert.equal(await page.locator('#site-navigation .menu-sections a:visible').count(), 4);
+  assert.equal(await page.locator('#site-navigation .menu-sections a:visible').count(), 5);
   await page.keyboard.press('Escape');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
@@ -1549,7 +1568,7 @@ async function checkJournalAndSearch(page, mobile) {
     await primary.waitFor();
   }
   const journal = header.getByRole('link', { name: 'Журнал', exact: true });
-  if (mobile) await header.getByRole('button', { name: 'Путеводитель' }).tap();
+  if (mobile) await header.getByRole('button', { name: 'Карта сайта', exact: true }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();

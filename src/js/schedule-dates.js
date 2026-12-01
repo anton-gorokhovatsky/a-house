@@ -28,13 +28,13 @@ export function selectHomeFeature(orderedEvents, day) {
     ?? illustrated[0];
 }
 
-export function selectGuideEvent(orderedEvents, now = new Date()) {
+export function selectGuideEvents(orderedEvents, now = new Date()) {
   const today = moscowDay(now);
-  return orderedEvents.find(({ start, end, time }) => {
+  return orderedEvents.filter(({ start, end, time }) => {
     if (end < today) return false;
     if (!isEventToday({ start, end }, today) || !time) return true;
     return now < new Date(start + 'T' + time + ':00+03:00');
-  });
+  }).slice(0, 2);
 }
 
 export function updateScheduleDate(card, day) {
