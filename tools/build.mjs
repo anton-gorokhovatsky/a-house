@@ -14,7 +14,7 @@ import { renderAIndexEntryLinks, renderFestivalEditions, renderHomeProjects, ren
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
-import { venues } from '../src/data/institution-pages.mjs';
+import { partnershipEmail, venues } from '../src/data/institution-pages.mjs';
 import { renderRentalPage } from './rental.mjs';
 import { clubPrograms } from '../src/data/club-programs.mjs';
 import { compareEventStarts } from '../src/js/schedule-dates.js';
@@ -184,6 +184,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const output = outputDirectory ?? file('dist');
   const delivery = await loadImageDelivery(projectRoot);
   const events = await readEventCatalog();
+  const firstForum = events.find(event => event.id === 'a-forum-2026');
   const scheduledEvents = events.filter(isScheduledEvent);
   const jobs = renderJobs(JSON.parse(await source('data/jobs.json')));
   const directions = JSON.parse(await source('data/projects.json'));
@@ -345,12 +346,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       await writeFile(path.join(location, 'index.html'), standaloneDocument(html, base, urls, externalLinksStyle));
       continue;
     }
-    const programPage = page.slug === 'calendar' || page.slug === 'a-fest' || Boolean(page.event);
+    const programPage = ['calendar', 'a-fest', 'a-forum'].includes(page.slug) || Boolean(page.event);
     const template = page.event ? 'event' : page.slug;
     let pageContent = page.pressIssue ? ''
       : page.journal ? await renderJournal(page, source)
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
-      : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug) : await source('pages/' + template + '.html'));
+      : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug, firstForum) : await source('pages/' + template + '.html'));
     if (readerPage(page)) pageContent = renderPublication(page, pageContent);
     const markup = pageContent.includes('<!-- EDITORIAL HEADER -->') ? pageContent :
       '<div id="allrecords" class="t-records home-page">\n<!-- EDITORIAL HEADER -->\n' + pageContent + '\n<!-- FOOTER -->\n</div>';
@@ -393,6 +394,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PROJECT NAVIGATION -->', () => projectNavigation)
       .replace(/<!-- PROJECTS (\w+) -->/g, (_, group) => renderHomeProjects(projects, events, group))
       .replace('<!-- FESTIVAL EDITIONS -->', () => renderFestivalEditions(events))
+      .replace('{{partnershipEmail}}', partnershipEmail)
       .replace('<!-- PRESS PRINT RELEASE -->', () => printReleases.map(release => release.press).join('\n'))
       .replace('<!-- CURRENT PRINT ISSUES -->', () => renderCurrentPrintIssues(currentPrintIssues))
       .replace('<!-- PRESS PERIODICALS -->', () => renderHomeProjects(periodicals, events, 'editions'))

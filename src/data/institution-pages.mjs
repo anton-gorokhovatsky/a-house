@@ -4,7 +4,8 @@ const link = (label, href) => ({ label, href });
 const photo = (file, width, height, alt, caption) => ({ file, width, height, alt, caption });
 const houseStory = '@@ROOT@@news/dom-a-house/';
 const museumProgram = 'https://mmoma.ru/learn/lectures/special_courses/mmoma_x_a-house/description';
-const partners = 'mailto:partners@ahouseproject.com';
+export const partnershipEmail = 'partners@ahouseproject.com';
+const partners = 'mailto:' + partnershipEmail;
 
 export const venues = {
   house: {
@@ -44,6 +45,7 @@ export const institutionPages = {
           { title: 'A–Press', text: 'Издательство выпускает книги, периодику, каталоги и исследования об архитектуре, городе и современной культуре.', href: '@@ROOT@@press/' },
           { title: 'A–Index', text: 'Профессиональное сообщество и справочник архитектурных бюро, дизайнеров и строительных компаний.', href: 'https://aindexproject.com/' },
           { title: 'A–Fest', text: 'Городской фестиваль с выставками, экскурсиями и встречами в бюро. После выставок проекты остаются в каталогах A–Press.', href: '@@ROOT@@a-fest/' },
+          { title: 'A–Forum', text: 'Деловой форум о гостиничной индустрии. Архитекторы, отельеры и девелоперы обсуждают проектирование и управление гостиницами.', href: '@@ROOT@@a-forum/' },
           { title: 'A–School', text: 'Просветительское направление объединяет лекции, воркшопы, интенсивы и исследования в области архитектуры, урбанистики и дизайна.', href: '@@ROOT@@education/' },
           { title: 'A–Private', text: 'Закрытый клуб A–House для людей, которым важны качество архитектуры, эстетика и развитие городской среды.', href: '@@ROOT@@club/' }
         ]
@@ -180,7 +182,7 @@ export const institutionPages = {
             id: 'special-projects',
             title: 'Спецпроекты и мероприятия',
             text: 'С МТС мы запустили архитектурный конкурс, с Ricci подготовили исследование о долголетии, а в пространстве A–House приняли выставку-превью благотворительного аукциона Фонда Cosmoscow.',
-            links: [link('Смотреть совместные проекты', '@@ROOT@@special_projects/')],
+            links: [link('Смотреть совместные проекты', '@@ROOT@@special_projects/'), link('Партнёрство на A–Fest', '@@ROOT@@a-fest/#partnership')],
             photo: photo('FET_3390-d880b60fce0a.jpg', 1680, 1120, 'Работы на выставке «Вертиго» в пространстве A–House.', 'Выставка «Вертиго» Фонда Cosmoscow, 2024.')
           },
           {
@@ -205,3 +207,38 @@ export const institutionPages = {
     ]
   }
 };
+
+export function forumPage(edition) {
+  const picture = edition.photos[0];
+  return {
+    title: 'A–Forum',
+    event: edition,
+    lead: 'Деловой форум A–House о гостиничной индустрии. Архитекторы, отельеры и девелоперы обсуждают, как проектировать гостиницы и управлять ими.',
+    intro: 'Вход на первый форум был по персональным приглашениям.',
+    photo: { ...picture, file: picture.file.replace(/^media\//, ''), caption: 'Выставочный гостиничный номер A–Room на первом A–Forum' },
+    links: [link('Темы первого форума', '#topics'), link('Материалы форума', '#materials')],
+    sections: [
+      {
+        id: 'topics', title: 'О чём говорили',
+        entries: [
+          { title: 'Культура гостеприимства', text: 'Команда A–House разобрала, как изменились гостиницы за пять лет. Сергей Чобан и Дарья Белякова обсудили новые форматы отелей, роль архитектора и применение ИИ.' },
+          { title: 'Национальный турпродукт', text: 'Отельеры и представители туристической отрасли обсудили, как гостиницы, курорты и маршруты могут работать вместе и что из международного опыта применимо в России.' },
+          { title: 'Экономика отельного бизнеса', text: 'Эксперты Б1 представили обзор рынка, а Алексис Деларофф рассказал о росте и управлении гостиничными компаниями.' }
+        ]
+      },
+      {
+        id: 'exhibition', title: 'Выставка и A–Room',
+        paragraphs: [
+          'На втором этаже Дома предпринимателя показали проекты гостиниц архитекторов из A–Index. Сервис комплектации «2+2», divan.ru и Archipélago собрали выставочный номер A–Room. В нём можно было увидеть, как мебель, свет и зонирование меняют типовую планировку.'
+        ]
+      },
+      {
+        id: 'materials', title: 'Материалы форума',
+        entries: [
+          { title: 'Газета A–Build', href: '@@ROOT@@press/a-build/', text: 'К форуму A–Press выпустило номер о тех, кто работал над новым Домом A–House в Большом Афанасьевском переулке.' }
+        ],
+        links: edition.links.map(({ url, label, shortLabel }) => link(shortLabel || label, url))
+      }
+    ]
+  };
+}

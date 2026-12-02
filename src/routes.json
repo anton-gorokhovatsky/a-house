@@ -55,6 +55,14 @@
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/a-fest.css"]
   },
   {
+    "slug": "a-forum",
+    "title": "A–Forum — деловой форум A–House",
+    "description": "Первый A–Forum о гостиничной индустрии. Темы, выставочный номер A–Room, программа и материалы форума.",
+    "shareImage": "media/home/a-forum-room-1200-3729d151a092.webp",
+    "icon": "media/favicon-2-8b77dfa15dce.ico",
+    "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/institution.css"]
+  },
+  {
     "slug": "about",
     "title": "Об A–House",
     "description": "Как начался A–House, чем занимаются его школа, издательство и клуб. Два Дома в Москве, фильм о проекте и патроны.",

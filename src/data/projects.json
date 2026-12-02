@@ -58,7 +58,8 @@
         "indexDescription": "Форум о гостиничной индустрии",
         "overview": "gatherings",
         "description": "На закрытом форуме архитекторы, отельеры и девелоперы обсуждают, как проектировать гостиницы и управлять ими.",
-        "href": "#a-forum"
+        "href": "@@ROOT@@a-forum/",
+        "overviewLinkLabel": "О форуме A–Forum"
       },
       {
         "id": "a-fest",

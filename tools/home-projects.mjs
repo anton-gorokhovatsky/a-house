@@ -57,7 +57,7 @@ export function renderFestivalEditions(events) {
       <img src="@@ROOT@@${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" loading="lazy" decoding="async">
       ${photo.caption ? `<figcaption class="home-meta">${escape(photo.caption)}</figcaption>` : ''}
     </figure>` : '';
-    const reading = (edition.links || []).map(({ url, label }) => `<li>${link(url, label)}</li>`);
+    const reading = (edition.links || []).map(({ url, label, shortLabel }) => `<li>${link(url, shortLabel || label)}</li>`);
     return `<article class="fest-edition" aria-labelledby="${edition.id}">
       <header class="fest-edition-heading">
         <h3 id="${edition.id}">A–Fest ${year}</h3>
@@ -67,7 +67,7 @@ export function renderFestivalEditions(events) {
       <div class="fest-edition-copy">
         <p>${escape(edition.summary)}</p>
         ${edition.detail ? `<p>${escape(edition.detail)}</p>` : ''}
-        ${reading.length ? `<ul class="fest-materials" role="list">${reading.join('')}</ul>` : ''}
+        ${reading.length ? `<ul class="fest-materials" role="list" aria-label="Материалы A–Fest ${year}">${reading.join('')}</ul>` : ''}
       </div>
     </article>`;
   }).join('\n');

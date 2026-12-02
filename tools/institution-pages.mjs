@@ -1,4 +1,5 @@
-import { institutionPages } from '../src/data/institution-pages.mjs';
+import { forumPage, institutionPages } from '../src/data/institution-pages.mjs';
+import { eventDate } from './calendar.mjs';
 
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const link = ({ label, href }) => `<a href="${escape(href)}">${escape(label)}</a>`;
@@ -54,11 +55,11 @@ function sectionHeading(section) {
 }
 
 export function isInstitutionPage(slug) {
-  return Object.hasOwn(institutionPages, slug);
+  return slug === 'a-forum' || Object.hasOwn(institutionPages, slug);
 }
 
-export function renderInstitutionPage(slug) {
-  const page = institutionPages[slug];
+export function renderInstitutionPage(slug, firstForum) {
+  const page = slug === 'a-forum' ? forumPage(firstForum) : institutionPages[slug];
   const isMainSection = slug === 'partnership';
   const title = escape(page.title)
     .replace('предпринимателя', '<span class="wrap-group">пред&shy;при&shy;ни&shy;ма&shy;те&shy;ля</span>')
@@ -75,6 +76,7 @@ export function renderInstitutionPage(slug) {
         <div class="institution-intro">
           <h1 class="editorial-pair-title${isMainSection ? ' section-title' : ''}">${title}</h1>
           <p class="institution-lead">${escape(page.lead).replace('предпринимателей', 'пред&shy;при&shy;ни&shy;ма&shy;те&shy;лей')}</p>
+          ${page.event ? `<p class="home-meta">${eventDate(page.event)} · ${escape(page.event.venue)}</p>` : ''}
           ${page.intro ? '<p>' + escape(page.intro) + '</p>' : ''}
           ${links(page.links)}
         </div>
