@@ -496,6 +496,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page .home-gathering ul, .home-gathering li + li { margin-block-start: var(--story-gap); }
 .home-page .home-gathering .home-meta + p { margin-block-start: .4em; }
 .home-page .home-gathering .home-links { margin-block-start: .15em; gap: 0 1.25em; }
+.home-page .home-gathering > .home-links { margin-block-start: .65rem; }
 .home-page .home-gathering .home-links a { min-block-size: 44px; align-content: center; }
 .home-page .home-editorial .home-edition-brief h3 { margin: 0 0 .35em; font: 400 var(--type-card)/1.2 var(--display); }
 .home-edition-brief .project-examples p, .home-community .project-examples p { color: var(--quiet); }

@@ -10,7 +10,7 @@ import { markExternalLinks } from './external-links.mjs';
 import { loadImageDelivery } from './images.mjs';
 import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, routesWithEvents } from './calendar.mjs';
 import { renderGuideProgramme, renderProgram, renderVenueProgram } from './program.mjs';
-import { renderAIndexEntryLinks, renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
+import { renderAIndexEntryLinks, renderFestivalEditions, renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
@@ -345,7 +345,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       await writeFile(path.join(location, 'index.html'), standaloneDocument(html, base, urls, externalLinksStyle));
       continue;
     }
-    const programPage = page.slug === 'calendar' || Boolean(page.event);
+    const programPage = page.slug === 'calendar' || page.slug === 'a-fest' || Boolean(page.event);
     const template = page.event ? 'event' : page.slug;
     let pageContent = page.pressIssue ? ''
       : page.journal ? await renderJournal(page, source)
@@ -392,6 +392,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- SEARCH FALLBACK -->', () => searchCatalogue.fallback)
       .replace('<!-- PROJECT NAVIGATION -->', () => projectNavigation)
       .replace(/<!-- PROJECTS (\w+) -->/g, (_, group) => renderHomeProjects(projects, events, group))
+      .replace('<!-- FESTIVAL EDITIONS -->', () => renderFestivalEditions(events))
       .replace('<!-- PRESS PRINT RELEASE -->', () => printReleases.map(release => release.press).join('\n'))
       .replace('<!-- CURRENT PRINT ISSUES -->', () => renderCurrentPrintIssues(currentPrintIssues))
       .replace('<!-- PRESS PERIODICALS -->', () => renderHomeProjects(periodicals, events, 'editions'))

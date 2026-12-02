@@ -647,6 +647,7 @@ async function checkVisitorLinks(page, mobile) {
   assert.equal(await forum2026.getByRole('link', {name:/Итоги первого форума/}).getAttribute('href'), 'https://t.me/ahouseproject/10590');
   assert.equal(await festival2026.getByRole('link', {name:'Выставка «Архитектура 2.0»'}).getAttribute('href'), 'https://aindexproject.com/fest/');
   assert.equal(await festival2026.getByRole('link', {name:/Фоторепортаж со второго фестиваля/}).getAttribute('href'), 'https://t.me/ahouseproject/7777');
+  assert.equal(await festival.getByRole('link', {name:'Все выпуски A–Fest'}).getAttribute('href'), base + 'a-fest/');
   for (const feature of await features.all()) {
     const image = await feature.locator('img').first().boundingBox();
     const title = await feature.locator('.editorial-pair-title').boundingBox();
@@ -671,15 +672,23 @@ async function checkVisitorLinks(page, mobile) {
   await activate(page.locator('#site-navigation a[href="#projects"]'));
   await page.waitForURL(url + '#projects');
   assert.equal(await page.locator('#projects .home-project-row:visible').count(), projects.length);
-  for (const id of ['a-forum','a-fest']) {
-    const project = page.locator('#projects .home-project-row[href="#' + id + '"]');
-    await activate(project);
-    await page.waitForURL(url + '#' + id);
-    assert.equal(await page.evaluate(() => document.activeElement.id), id);
-    assert.ok(await gatherings.isVisible());
-    await page.goBack();
-    await page.waitForFunction(id => document.activeElement.getAttribute('href') === '#' + id, id);
-  }
+  await activate(page.locator('#projects .home-project-row[href="#a-forum"]'));
+  await page.waitForURL(url + '#a-forum');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'a-forum');
+  assert.ok(await gatherings.isVisible());
+  await page.goBack();
+  await page.waitForFunction(() => document.activeElement.getAttribute('href') === '#a-forum');
+  await activate(page.locator('#projects .home-project-row[href$="a-fest/"]'));
+  await page.waitForURL(url + 'a-fest/');
+  await page.getByRole('heading', { level: 1, name: 'A–Fest', exact: true }).waitFor();
+  assert.deepEqual(await page.locator('.fest-archive h3').allTextContents(), ['A–Fest 2026', 'A–Fest 2024']);
+  assert.ok(await page.getByText('Идея программы', { exact: true }).isVisible());
+  assert.equal(await page.getByRole('link', { name: 'Каталог «Архитектура 2.0»', exact: true }).getAttribute('href'), 'https://aindexproject.com/fest/#catalog');
+  await page.goBack();
+  await page.waitForURL(url + '#projects');
+  await page.goto(url + '#a-fest');
+  assert.ok(await festival.isVisible(), 'The published festival fragment still works');
+  await page.goto(url + '#projects');
   assert.equal(await page.locator('#projects a[href$="special_projects/"]').count(), 0);
   const press = page.locator('#a-media .home-project-row[href$="/press/"]');
   await activate(press);
