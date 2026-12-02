@@ -214,7 +214,6 @@ export function forumPage(edition) {
     title: 'A–Forum',
     event: edition,
     lead: 'Деловой форум A–House о гостиничной индустрии. Архитекторы, отельеры и девелоперы обсуждают, как проектировать гостиницы и управлять ими.',
-    intro: 'Вход на первый форум был по персональным приглашениям.',
     photo: { ...picture, file: picture.file.replace(/^media\//, ''), caption: 'Выставочный гостиничный номер A–Room на первом A–Forum' },
     links: [link('Темы первого форума', '#topics'), link('Материалы форума', '#materials')],
     sections: [

@@ -59,7 +59,7 @@
         "overview": "gatherings",
         "description": "На закрытом форуме архитекторы, отельеры и девелоперы обсуждают, как проектировать гостиницы и управлять ими.",
         "href": "@@ROOT@@a-forum/",
-        "overviewLinkLabel": "О форуме A–Forum"
+        "overviewLinkLabel": "Темы и материалы форума"
       },
       {
         "id": "a-fest",
@@ -68,7 +68,7 @@
         "overview": "gatherings",
         "description": "Городской архитектурный фестиваль A–House в Москве. Выставки, встречи в бюро и экскурсии на объекты.",
         "href": "@@ROOT@@a-fest/",
-        "overviewLinkLabel": "Все выпуски A–Fest"
+        "overviewLinkLabel": "Фестиваль по годам"
       },
       {
         "name": "Конкурс МТС «Меняя привычное»",
