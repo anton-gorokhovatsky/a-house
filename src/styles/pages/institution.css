@@ -91,6 +91,7 @@
   hyphens: auto;
   hyphenate-limit-chars: 7 3 3;
 }
+.home-page #tchoban-title { hyphens: manual; }
 
 .home-page .institution-copy > * + :is(p, dl, ul, .institution-photos, .institution-conversation-media, .institution-video) {
   margin-top: 1.4rem;
@@ -152,6 +153,16 @@
 
 .institution-entries dd {
   margin-top: .35rem;
+}
+
+.home-page .institution-copy > .institution-entries-title {
+  margin-block-start: 1.65rem;
+  font-size: var(--type-card);
+}
+.home-page .institution-copy > .institution-entries-title + .institution-entries {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  column-gap: var(--group);
+  margin-block-start: .7rem;
 }
 
 .institution-formats {
