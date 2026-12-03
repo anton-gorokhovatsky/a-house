@@ -299,6 +299,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (page.slug === 'home') return [...scripts, 'js/home.js', 'js/press.js'];
     if (page.slug === 'member' || page.slug === 'a-friend') return [...scripts, 'js/membership.js'];
     if (page.slug === 'press') return [...scripts, 'js/press.js'];
+    if (page.slug === 'a-forum') return [...scripts, 'js/video-note.js'];
     if (page.slug === 'calendar') return [...scripts, 'js/calendar.js'];
     if (page.rental === 'overview') return [...scripts, 'js/rental.js'];
     if (page.event) return [...scripts, 'js/event.js'];

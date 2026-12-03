@@ -17,6 +17,23 @@ function figure(photo, first = false) {
   return `<figure>${image(photo, first)}${photo.caption ? '<figcaption>' + escape(photo.caption) + '</figcaption>' : ''}</figure>`;
 }
 
+function openingMedia(opening, sectionId) {
+  const photo = `<div class="institution-photos photo-natural-width">${figure(opening.photo)}</div>`;
+  const clip = opening.clip;
+  if (!clip) return photo;
+  const videoId = escape(sectionId) + '-video';
+  return `<div class="institution-conversation-media">${photo}
+    <figure class="institution-clip" data-video-note>
+      <div class="institution-clip-player">
+        <video id="${videoId}" width="640" height="640" controls playsinline preload="none" poster="@@ROOT@@media/${escape(clip.poster)}" src="@@ROOT@@media/${escape(clip.file)}" aria-labelledby="${videoId}-caption" aria-describedby="${videoId}-description"></video>
+        <button type="button" aria-controls="${videoId}" aria-describedby="${videoId}-caption ${videoId}-description" hidden><span aria-hidden="true"></span></button>
+      </div>
+      <figcaption id="${videoId}-caption">${escape(clip.title)}</figcaption>
+      <span id="${videoId}-description" hidden>${escape(clip.description)}</span>
+      <p class="institution-clip-status" role="status"></p>
+    </figure></div>`;
+}
+
 function partnershipFormat(format) {
   return `<article class="institution-format${format.photo ? ' institution-format-photo editorial-pair' : ''}">
     <div>
@@ -29,8 +46,7 @@ function partnershipFormat(format) {
 }
 
 function sectionContent(section) {
-  const opening = section.opening ? `<p>${escape(section.opening.text)}</p>
-    <div class="institution-photos photo-natural-width">${figure(section.opening.photo)}</div>` : '';
+  const opening = section.opening ? `<p>${escape(section.opening.text)}</p>${openingMedia(section.opening, section.id)}` : '';
   const paragraphs = (section.paragraphs || []).map(text => '<p>' + escape(text) + '</p>').join('\n');
   const items = section.entries ? '<dl class="institution-entries">' + section.entries.map(entry =>
     '<div><dt' + (entry.id ? ' id="' + escape(entry.id) + '"' : '') + '>' + (entry.href ? link({ href: entry.href, label: entry.title }) : escape(entry.title)) + '</dt><dd>' + escape(entry.text) + links(entry.links) + '</dd></div>'
