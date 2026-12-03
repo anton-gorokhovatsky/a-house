@@ -45,25 +45,29 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   text-decoration: none;
 }
 .home-page #t-header[data-nav-ready] .site-menu-toggle {
-  display: inline-flex; align-items: center; gap: .4em;
+  display: inline-flex; align-items: center; gap: .24em;
 }
 .home-page #t-header .home-index-link { display: inline-block; align-content: center; margin-inline-start: auto; }
 .home-index-link .external-link-outline { stroke: var(--ink); }
 .site-map-indicator {
   display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; flex: none;
-  inline-size: .95em; block-size: .95em;
+  inline-size: .8em; block-size: .8em;
+  /* The condensed letters sit slightly above the centre of their line box. */
+  translate: 0 -.08em;
 }
 .site-map-indicator::before, .site-map-indicator::after {
-  content: ""; grid-area: 1 / 1; inline-size: .54em;
-  border-block-start: max(1.5px, .085em) solid currentColor;
+  content: ""; grid-area: 1 / 1; inline-size: .45em;
+  border-block-start: max(1px, .075em) solid currentColor;
 }
-.site-map-indicator::before { transform: translateX(-.18em) rotate(45deg); }
-.site-map-indicator::after { transform: translateX(.18em) rotate(-45deg); }
+.site-map-indicator::before { transform: translateX(-.15em) rotate(45deg); }
+.site-map-indicator::after { transform: translateX(.15em) rotate(-45deg); }
+.site-menu-toggle[aria-expanded="true"] .site-map-indicator::before,
+.site-menu-toggle[aria-expanded="true"] .site-map-indicator::after { inline-size: .78em; }
 .site-menu-toggle[aria-expanded="true"] .site-map-indicator::before {
-  inline-size: 1.08em; transform: rotate(45deg);
+  transform: rotate(45deg);
 }
 .site-menu-toggle[aria-expanded="true"] .site-map-indicator::after {
-  inline-size: 1.08em; transform: rotate(-45deg);
+  transform: rotate(-45deg);
 }
 
 .home-page #t-header .site-navigation {
