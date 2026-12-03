@@ -160,10 +160,15 @@
   gap: var(--group);
 }
 .home-page .institution-page .institution-formats-index .institution-links {
-  display: grid;
-  justify-items: start;
-  gap: 0;
+  display: block;
   margin-block-start: .45em;
+}
+.institution-formats-index .institution-links a {
+  display: block;
+  inline-size: fit-content;
+  min-block-size: var(--link-list-target);
+  padding-block: .12em;
+  align-content: center;
 }
 
 .institution-format > div { min-inline-size: 0; }

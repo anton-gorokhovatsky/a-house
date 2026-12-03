@@ -64,7 +64,12 @@
   .home-page .club-page .club-apply:hover, .home-page .club-opening p a:hover { text-decoration-color: currentColor; }
 }
 .club-terms { display: grid; align-items: baseline; gap: .65rem var(--group); }
-.home-page .club-page .club-terms .home-links { margin-block-start: .65rem; }
+.club-terms .home-links { row-gap: 0; }
+.club-terms .home-links a {
+  min-block-size: var(--link-list-target);
+  padding-block: .12em;
+  align-content: center;
+}
 
 @container club-content (min-width: 44em) {
   .club-intro, .club-programs article {

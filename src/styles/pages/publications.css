@@ -176,7 +176,7 @@
   -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-after: 4;
   hyphenate-limit-chars: 8 4 4; overflow-wrap: break-word;
 }
-.home-page .print-issue .press-page-links { display: grid; gap: 0; }
+.home-page .print-issue .press-page-links { display: grid; align-items: start; gap: 0; }
 .print-stories { margin-block-start: var(--group); }
 .home-page .print-stories h3 { font-size: var(--story-size); }
 .home-page .print-stories .press-page-links {
@@ -198,6 +198,11 @@
 }
 .home-page .press-page-links { display: flex; flex-wrap: wrap; gap: .2em 1.3em; align-items: baseline; margin-top: .65em; }
 .press-page-links a { display: inline-block; min-inline-size: 44px; max-width: 100%; padding-block: max(.35em,calc((44px - 1.46em) / 2)); }
+.print-series-nav a, .print-issue .press-page-links:has(> a + a) a {
+  min-block-size: var(--link-list-target);
+  padding-block: .12em;
+  align-content: center;
+}
 .home-page .home-editorial .press-page-links a.press-file { text-decoration: none; }
 .press-distribution { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--group); align-items: start; overflow-wrap: anywhere; }
 .press-distribution img { width: 100%; max-block-size: 28rem; object-fit: contain; object-position: left top; }

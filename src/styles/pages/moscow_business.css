@@ -84,6 +84,16 @@ html.moscow-dialog-open {
   padding-bottom: 3px;
   border-bottom: 1px solid transparent;
 }
+.ah :is(.tabs, .hero-nav) a {
+  display: inline-flex;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  align-items: center;
+  justify-content: center;
+}
+@media (any-pointer: coarse), (hover: none) {
+  .ah :is(.tabs, .hero-nav) a { min-block-size: 44px; min-inline-size: 44px; }
+}
 .ah .tabs a[aria-current] {
   border-color: currentColor;
 }
@@ -190,7 +200,7 @@ html.moscow-dialog-open {
     display: flex;
     justify-content: center;
     gap: 28px;
-    margin-top: 40px;
+    margin-top: 24px;
     font-size: 0.75rem;
     font-weight: 300;
   }
