@@ -44,20 +44,27 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;
   text-decoration: none;
 }
-.home-page #t-header[data-nav-ready] .site-menu-toggle { display: inline-grid; }
+.home-page #t-header[data-nav-ready] .site-menu-toggle {
+  display: inline-flex; align-items: center; gap: .4em;
+}
 .home-page #t-header .home-index-link { display: inline-block; align-content: center; margin-inline-start: auto; }
 .home-index-link .external-link-outline { stroke: var(--ink); }
-.site-menu-toggle > span { grid-area: 1 / 1; }
-.home-masthead .home-open-label { position: relative; padding-inline-end: 1em; }
-.home-masthead .home-open-label::after {
-  content: ""; position: absolute; inset: .28em 1px auto auto;
-  inline-size: .43em; block-size: .43em;
-  border: solid currentColor; border-width: 0 1px 1px 0;
-  transform: rotate(45deg);
+.site-map-indicator {
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; flex: none;
+  inline-size: .95em; block-size: .95em;
 }
-.site-menu-toggle .home-close-label,
-.site-menu-toggle[aria-expanded="true"] .home-open-label { visibility: hidden; }
-.site-menu-toggle[aria-expanded="true"] .home-close-label { visibility: visible; }
+.site-map-indicator::before, .site-map-indicator::after {
+  content: ""; grid-area: 1 / 1; inline-size: .54em;
+  border-block-start: max(1.5px, .085em) solid currentColor;
+}
+.site-map-indicator::before { transform: translateX(-.18em) rotate(45deg); }
+.site-map-indicator::after { transform: translateX(.18em) rotate(-45deg); }
+.site-menu-toggle[aria-expanded="true"] .site-map-indicator::before {
+  inline-size: 1.08em; transform: rotate(45deg);
+}
+.site-menu-toggle[aria-expanded="true"] .site-map-indicator::after {
+  inline-size: 1.08em; transform: rotate(-45deg);
+}
 
 .home-page #t-header .site-navigation {
   display: block; min-block-size: 0; padding: 0; background: var(--paper); color: var(--ink);
@@ -575,7 +582,10 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-header-inner { gap: .2rem .35rem; padding-block: .2rem; }
   .home-navigation-group { margin-inline-start: auto; }
   .home-page #t-header .site-main-navigation { display: none; }
-  html:has(.home-masthead[data-nav-ready]) { scroll-padding-block-start: var(--site-header-height); }
+  html:has(.home-masthead[data-nav-ready]) {
+    scroll-padding-block-start: var(--site-header-height);
+    scrollbar-gutter: stable;
+  }
   html:has(.home-masthead .site-menu-toggle[aria-expanded="true"]) { overflow: hidden; }
   .home-page #t-header[data-nav-ready] .site-navigation {
     block-size: calc(100dvh - var(--site-header-height)); padding: 0;

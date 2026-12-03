@@ -1493,6 +1493,10 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await publisherLink.isVisible(), !mobile, 'The main sections are visible on wide screens');
   const indexLink = page.locator('.home-index-link');
   const indexClosed = await indexLink.boundingBox();
+  const mapLabel = menu.getByText('Карта сайта', {exact: true});
+  const mapLabelClosed = await mapLabel.boundingBox();
+  const indicator = menu.locator('.site-map-indicator');
+  const indicatorClosed = await indicator.boundingBox();
   const indexRoutes = page.locator('#site-navigation');
   const secondary = page.locator('#site-navigation .menu-secondary a:visible');
   assert.ok(indexClosed && await indexLink.getAttribute('href') === 'https://aindexproject.com/');
@@ -1500,6 +1504,10 @@ async function checkHomeRoutes(page, mobile) {
   if (mobile) await menu.tap();
   else await menu.press('Enter');
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+  assert.ok(await mapLabel.isVisible() && await indicator.isVisible());
+  assert.deepEqual(await mapLabel.boundingBox(), mapLabelClosed, 'Opening the map keeps its visible name in place');
+  assert.deepEqual(await indicator.boundingBox(), indicatorClosed, 'The close mark occupies the original disclosure indicator');
+  assert.equal(await page.getByRole('button', {name:'Карта сайта', exact:true, expanded:true}).count(), 1);
   assert.equal(await secondary.count(), 5);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
   assert.equal(await indexRoutes.locator('[data-site-theme]').count(), 0, 'Theme choices belong in the footer');

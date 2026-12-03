@@ -130,7 +130,6 @@ if (header) {
   const menu = document.getElementById(toggle.getAttribute('aria-controls'));
   const editorial = header.classList.contains('home-masthead');
   const menuLabel = toggle.getAttribute('aria-label');
-  const closeMenuLabel = toggle.dataset.closeLabel || 'Закрыть меню';
   const headerLinks = [...header.querySelectorAll('a[href]')];
   const presence = header.querySelector('.site-nav-presence');
   const trigger = presence?.querySelector('button');
@@ -189,7 +188,7 @@ if (header) {
   }
   function openMenu(open) {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? closeMenuLabel : menuLabel);
+    if (menuLabel) toggle.setAttribute('aria-label', open ? 'Закрыть меню' : menuLabel);
     menu.hidden = (editorial || compact.matches) && !open;
     if (open && compact.matches) {
       for (const region of coveredRegions) {
