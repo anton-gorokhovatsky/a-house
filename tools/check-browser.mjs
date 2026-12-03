@@ -912,6 +912,43 @@ async function checkFooterDocuments(page, mobile) {
   }
 }
 
+async function checkSiteMapMarkAlignment(toggle) {
+  await toggle.evaluate(() => document.fonts.ready);
+  const screenshot = await toggle.screenshot({ scale: 'css' });
+  const offset = await toggle.evaluate(async (button, encoded) => {
+    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], {type: 'image/png'}));
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const origin = button.getBoundingClientRect().left;
+    const inkCentre = rect => {
+      const left = Math.max(0, Math.ceil(rect.left - origin));
+      const right = Math.min(canvas.width, Math.ceil(rect.right - origin));
+      let first = canvas.height, last = -1;
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = left; x < right; x++) {
+          if (Math.abs(pixels[4 * (y * canvas.width + x)] - pixels[0]) < 96) continue;
+          first = Math.min(first, y);
+          last = y;
+          break;
+        }
+      }
+      if (last < first) throw Error('Expected visible ink in the site map label and mark');
+      return (first + last) / 2;
+    };
+    const label = button.firstElementChild.firstChild;
+    const letter = document.createRange();
+    letter.setStart(label, label.length - 1);
+    letter.setEnd(label, label.length);
+    return inkCentre(button.lastElementChild.getBoundingClientRect()) - inkCentre(letter.getBoundingClientRect());
+  }, screenshot.toString('base64'));
+  assert.ok(Math.abs(offset) <= 1, `The site map mark must align with the final lowercase letter (offset ${offset}px)`);
+}
+
 async function checkEnlargedMenu(page) {
   await page.goto(url);
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
@@ -919,7 +956,9 @@ async function checkEnlargedMenu(page) {
   const wordmark = page.locator('.home-wordmark img');
   const originalWidth = await wordmark.evaluate(el => el.getBoundingClientRect().width);
   assert.ok(originalWidth >= 90, 'Enlarging text must leave a legible wordmark');
+  await checkSiteMapMarkAlignment(toggle);
   await toggle.press('Enter');
+  await checkSiteMapMarkAlignment(toggle);
   const menu = page.locator('#site-navigation');
   assert.ok(await menu.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'All menu columns must fit on the enlarged narrow screen');
   assert.equal(await wordmark.evaluate(el => el.getBoundingClientRect().width), originalWidth);
