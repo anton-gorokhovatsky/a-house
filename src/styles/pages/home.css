@@ -81,6 +81,11 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   margin: 0 0 .25em; font: 400 var(--type-card)/1.18 var(--display);
 }
 .site-menu-compact-label { display: none; }
+.directory-heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .85em; }
+.home-page #t-header .site-menu-grid .directory-heading a {
+  color: var(--quiet); text-decoration: underline; text-decoration-color: var(--link-underline-color);
+  text-underline-offset: var(--link-underline-offset);
+}
 .home-page #t-header .site-menu-utilities {
   grid-column: 1;
   display: grid; gap: clamp(.85rem, 1.35vw, 1.25rem);

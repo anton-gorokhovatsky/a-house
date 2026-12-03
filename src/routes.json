@@ -47,6 +47,16 @@
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/membership.css"]
   },
   {
+    "slug": "a-index",
+    "title": "A–Index — архитектурный справочник A–House",
+    "description": "Справочник архитектурных бюро и шоурум поставщиков. Как выбрать команду для проекта, подать заявку от бюро, найти работу или разместить вакансию.",
+    "searchTitle": "О справочнике A–Index",
+    "searchKeywords": "об индексе о справочнике что такое A-Index Aindex А Индекс А-Индекс эй индекс",
+    "shareImage": "media/home/a-index-exhibition-1280.webp",
+    "icon": "media/favicon-2-8b77dfa15dce.ico",
+    "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/a-index.css"]
+  },
+  {
     "slug": "a-fest",
     "title": "A–Fest — архитектурный фестиваль A–House",
     "description": "Архитектурный фестиваль A–House в Москве. Выпуски 2024 и 2026 годов, фотографии выставок, каталог «Архитектура 2.0» и идея следующего фестиваля.",
@@ -57,7 +67,8 @@
   {
     "slug": "a-forum",
     "title": "A–Forum — деловой форум A–House",
-    "description": "Первый A–Forum о гостиничной индустрии. Темы, выставочный номер A–Room, программа и материалы форума.",
+    "description": "Первый A–Forum о гостиничной индустрии. Разговор Дарьи Беляковой с Сергеем Чобаном, выставочный номер A–Room и материалы форума.",
+    "searchKeywords": "Сергей Чобан Чобаном Чобана Дарья Белякова СПИЧ архитектура гостеприимства отели гостиницы",
     "shareImage": "media/home/a-forum-room-1200-3729d151a092.webp",
     "icon": "media/favicon-2-8b77dfa15dce.ico",
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/institution.css"]

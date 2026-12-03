@@ -45,4 +45,11 @@ python3 tools/import_media.py --workers 6 --python-deps /путь/к/Pillow-font
 - **A–News**. Интерьер кафе Seth & Manni’s на Ибице из материала редакции. Фотограф Nacho Dorado указан в подписи на главной. [Статья](https://news.ahouseproject.com/memfis-na-ibicze-otkrytie-seth-mannis/) · [Исходная фотография](https://s3.regru.cloud/ahouse-media/uploads/2026/10/03-2.jpg)
 - **Дом предпринимателя**. Лекционный зал в Малом Каретном переулке из фотосерии Дома. [Фотосерия A–House](https://ahouseproject.com/dompredprinimatelya) · [Исходная фотография](https://static.tildacdn.com/tild3631-3561-4238-b931-393939316138/DI_09068-2_1.png)
 - **A–Fest**. Работа Manuel Herz Architects на выставке «Архитектура 2.0» из программы фестиваля 2026 года. [A–Fest](https://aindexproject.com/fest/) · [Исходная фотография](https://s3.regru.cloud/aindex-media/uploads/2026/05/dscf0502-1.png)
+- **Архив A–Fest 2026**. Этажерка «Система 1» на выставке «Архитектура 2.0» в ММОМА. Фотограф Даниил Анненков. В `fest/sistema-1-annenkov.webp` сохранён весь исходный кадр. [Проект и фотокредит на сайте бюро СХЕМА](https://cxe.ma/system1) · [Исходная фотография](https://static.tildacdn.com/tild3831-6465-4637-a562-636463366563/IMG_3693.JPG)
+- **Архив A–Fest 2024**. Снимки световой инсталляции и фотографий на белых занавесках взяты из галереи A–House на странице первой выставки. В публикации указана принадлежность к выставке, индивидуальная подпись фотографа отсутствует. [Выставка «Архитектура 1.0»](https://ahouseproject.com/tpost/2ls13l0of1-vistavka-arhitektura-10-v-ahouse)
 - **A–Forum**. Выставочный гостиничный номер A–Room. Исходный JPEG размером 1400 × 734 встроен в страницу форума и подписан в ней как A-Room. [A–Forum](https://news.ahouseproject.com/forum/)
+
+### Фотографии внутри проектов
+
+- **A–Index.** Зона справочника на выставке «Архитектура 1.0» в первом Доме A–House. Обе версии WebP для страницы справочника сохраняют весь кадр. [Архив A–Index](https://aindexproject.com/about/) · [Исходная фотография](https://s3.regru.cloud/aindex-media/uploads/2026/03/rectangle-26.png)
+- **A–Forum.** Сергей Чобан и Дарья Белякова во время разговора об архитектуре гостиниц. Кадр из текстовой трансляции A–House On Air 12 ноября 2026 года. [Публикация с фотографией](https://t.me/ahouseonair/287)

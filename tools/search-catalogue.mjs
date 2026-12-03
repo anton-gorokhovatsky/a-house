@@ -2,6 +2,7 @@ import { eventDestination, isScheduledEvent } from './calendar.mjs';
 
 export function renderSearchCatalogue(routes, project, base) {
   const [findBureau, submitBureau] = project.entryLinks;
+  const directoryPage = routes.find(page => project.href === '@@ROOT@@' + page.slug + '/');
   const own = (path, title, summary, keywords, suggestion) => ({
     href: base + path, title, summary, keywords, suggestion, section: 'A–House', guide: true
   });
@@ -9,6 +10,7 @@ export function renderSearchCatalogue(routes, project, base) {
     href, title, summary, keywords, suggestion, section: 'Справочник A–Index', guide: true
   });
   const guides = [
+    own(directoryPage.slug + '/', directoryPage.searchTitle, directoryPage.description, directoryPage.searchKeywords),
     directory(findBureau.href, findBureau.title, 'Рубрика «Архитектура» с портфолио, контактами и фильтрами.',
       'архитектор для проекта проектная команда найти архитектурное бюро подобрать архитектора девелопер', 'Найти бюро для проекта'),
     directory(submitBureau.href, submitBureau.title, 'Анкета для включения бюро в справочник.',
@@ -27,7 +29,9 @@ export function renderSearchCatalogue(routes, project, base) {
       'найти консультанта консалтер консалтеры консалтинг девелопмент градостроительный'),
     directory('https://aindexproject.com/vacancies/', 'Вакансии в A–Index', 'Работа у архитектурных бюро и компаний.',
       'найти работу вакансии архитектора архитектурное бюро ищу работу трудоустройство стажировка'),
-    directory(new URL('products/', project.href).href, 'Поставщики в A–Index', 'Материалы, мебель, свет и другие товары для проектов.',
+    directory(new URL('subscription/', project.directoryUrl).href, 'Условия размещения вакансии в A–Index', 'Разовая публикация вакансии и годовая подписка для работодателей.',
+      'разместить вакансию подать объявление работодатель работодателю найти сотрудника опубликовать вакансию'),
+    directory(new URL('products/', project.directoryUrl).href, 'Поставщики в A–Index', 'Материалы, мебель, свет и другие товары для проектов.',
       'найти выбрать поставщик поставщики поставщика поставщиков поставщику мебели мебель осветительных приборов свет света материалов отделочных материал отделка'),
     own('#visit', 'Дома и адреса', 'Адреса и программы двух Домов, часы работы Дома A–House и кафе Finch.',
       'как добраться часы работы когда работает открыто со скольки адрес большой афанасьевский дом предпринимателя кафе кофейня finch финч'),
@@ -40,7 +44,7 @@ export function renderSearchCatalogue(routes, project, base) {
   for (const { studio, href, text } of project.feature.portfolios) {
     catalogue.set(href, { href, title: studio, summary: text, section: 'Справочник A–Index' });
   }
-  const novoe = new URL('organisations/novoe/', project.href).href;
+  const novoe = new URL('organisations/novoe/', project.directoryUrl).href;
   catalogue.set(novoe, { href: novoe, title: 'Бюро «Новое»', summary: 'Портфолио и контакты архитектурного бюро.', section: 'Справочник A–Index' });
   for (const page of routes) {
     if (['home', 'search', '404'].includes(page.slug) || (page.event && !isScheduledEvent(page.event))) continue;

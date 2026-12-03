@@ -685,6 +685,17 @@ async function checkVisitorLinks(page, mobile) {
   await page.waitForURL(url + 'a-fest/');
   await page.getByRole('heading', { level: 1, name: 'A–Fest', exact: true }).waitFor();
   assert.deepEqual(await page.locator('.fest-archive h3').allTextContents(), ['A–Fest 2026', 'A–Fest 2024']);
+  const festivalYears = page.getByRole('navigation', { name: 'Годы фестиваля' });
+  for (const year of ['2026', '2024']) {
+    const headingId = 'a-fest-' + year;
+    await activate(festivalYears.getByRole('link', { name: year, exact: true }));
+    await page.waitForURL(url + 'a-fest/#' + headingId);
+    const edition = page.locator('.fest-edition[aria-labelledby="' + headingId + '"]');
+    assert.equal(await edition.locator('figure:has(figcaption) img[alt]').count(), 2);
+    assert.ok(await edition.locator('h4').count() >= 3);
+    await page.goBack();
+    await page.waitForURL(url + 'a-fest/');
+  }
   assert.ok(await page.getByText('Идея программы', { exact: true }).isVisible());
   assert.equal(await page.getByRole('link', { name: 'Каталог', exact: true }).getAttribute('href'), 'https://aindexproject.com/fest/#catalog');
   assert.equal(await page.getByRole('link', { name: 'Обсудить партнёрство', exact: true }).getAttribute('href'), 'mailto:partners@ahouseproject.com?subject=A%E2%80%93Fest%202027');
@@ -978,20 +989,24 @@ async function checkEnlargedMenu(page) {
       return document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
     }), path + ' must fit at 320px and 200% text');
   }
-  await page.goto(url + 'news/');
-  const journalFits = await page.locator('.journal-page').evaluate(async journal => {
-    await document.fonts.ready;
-    const edge = document.documentElement.clientWidth;
-    const fits = rect => rect.width === 0 || (rect.left >= 0 && rect.right <= edge + 1);
-    const range = document.createRange();
-    const textFits = [...journal.querySelectorAll('h1,h2,h3,figcaption,.journal-summary,time')].every(node => {
-      range.selectNodeContents(node);
-      return [...range.getClientRects()].every(fits);
-    });
-    const photosFit = [...journal.querySelectorAll('img')].every(img => fits(img.getBoundingClientRect()));
-    return textFits && photosFit;
-  });
-  assert.ok(journalFits, 'Journal headings, summaries, photo credits and images must fit at 320px and 200% text');
+  for (const [path, content] of [
+    ['news/', 'h1,h2,h3,figcaption,.journal-summary,time'],
+    ['a-index/', 'h1,h2,h3,figcaption,p,dt,dd,a']
+  ]) {
+    await page.goto(url + path);
+    const fitsViewport = await page.getByRole('main').evaluate(async (main, selector) => {
+      await document.fonts.ready;
+      const edge = document.documentElement.clientWidth;
+      const fits = rect => rect.width === 0 || (rect.left >= 0 && rect.right <= edge + 1);
+      const range = document.createRange();
+      const textFits = [...main.querySelectorAll(selector)].every(node => {
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].every(fits);
+      });
+      return textFits && [...main.querySelectorAll('img')].every(img => fits(img.getBoundingClientRect()));
+    }, content);
+    assert.ok(fitsViewport, path + ' text, image and link boundaries must fit at 320px and 200% text');
+  }
   for (const bookmark of ['about/#principles', 'calendar/#past']) {
     await page.goto(url + bookmark);
     await page.evaluate(() => document.fonts.ready);
@@ -1507,6 +1522,9 @@ async function checkHomeRoutes(page, mobile) {
   }
   const directoryLinks = [['Подобрать бюро', 'services/'], ['Подать заявку от бюро', 'submit-organisation/'],
     ['Поставщики', 'products/'], ['Вакансии', 'vacancies/']];
+  const indexOverview = indexRoutes.getByRole('link', {name: 'О справочнике', exact: true});
+  assert.equal(await indexOverview.count(), 1, 'The map offers one visible internal A–Index introduction');
+  assert.equal(await indexOverview.getAttribute('href'), new URL('a-index/', url).pathname);
   if (!mobile) directoryLinks.push(['Интерьеры', 'services/interiors/'], ['Материалы', 'products/materialy/']);
   for (const [label, path] of directoryLinks) {
     const link = indexRoutes.getByRole('link', { name: label, exact: true });
@@ -1804,6 +1822,9 @@ async function checkJournalAndSearch(page, mobile) {
   for (const [query, destination] of [
     ['Найти бюро для проекта', 'https://aindexproject.com/services/architecture/'],
     ['Подать заявку от бюро', 'https://aindexproject.com/submit-organisation/'],
+    ['Об A–Index', url + 'a-index/'],
+    ['Разместить вакансию', 'https://aindexproject.com/subscription/'],
+    ['Сергей Чобан', url + 'a-forum/'],
     ['Новые статьи A–News', url + 'news/'],
     ['Выставки и встречи', url + 'calendar/'],
     ['Как вступить в клуб', url + 'club/#programs'],

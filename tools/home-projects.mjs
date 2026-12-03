@@ -46,31 +46,55 @@ function gatheringEditions(projectId, events) {
   return events.filter(event => event.projectId && event.projectId === projectId).sort((a, b) => b.start.localeCompare(a.start));
 }
 
+function festivalPhoto(photo, className) {
+  if (!photo) return '';
+  return `<figure class="${className}">
+    <img src="@@ROOT@@${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" loading="lazy" decoding="async">
+    ${photo.caption ? `<figcaption class="home-meta">${escape(photo.caption)}</figcaption>` : ''}
+  </figure>`;
+}
+
 export function renderFestivalEditions(events) {
   const today = moscowDay(new Date());
   const past = gatheringEditions('a-fest', events)
     .filter(edition => isScheduledEvent(edition) && (edition.end || edition.start) < today);
-  return past.map(edition => {
+  const years = past.map(edition => link('#' + edition.id, edition.start.slice(0, 4))).join('\n');
+  const articles = past.map(edition => {
     const year = edition.start.slice(0, 4);
-    const photo = edition.photos?.[0];
-    const image = photo ? `<figure class="fest-edition-photo">
-      <img src="@@ROOT@@${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" loading="lazy" decoding="async">
-      ${photo.caption ? `<figcaption class="home-meta">${escape(photo.caption)}</figcaption>` : ''}
-    </figure>` : '';
+    const archive = edition.festivalArchive;
     const reading = (edition.links || []).map(({ url, label, shortLabel }) => `<li>${link(url, shortLabel || label)}</li>`);
-    return `<article class="fest-edition" aria-labelledby="${edition.id}">
-      <header class="fest-edition-heading">
-        <h3 id="${edition.id}">A–Fest ${year}</h3>
-        <p class="home-meta">${eventDate(edition)} · ${escape(edition.venue)}</p>
-      </header>
-      ${image}
-      <div class="fest-edition-copy">
-        <p>${escape(edition.summary)}</p>
-        ${edition.detail ? `<p>${escape(edition.detail)}</p>` : ''}
-        ${reading.length ? `<ul class="fest-materials" role="list" aria-label="Материалы A–Fest ${year}">${reading.join('')}</ul>` : ''}
+    return `<article class="fest-edition" aria-labelledby="${escape(edition.id)}">
+      <div class="fest-edition-opening">
+        <header class="fest-edition-heading">
+          <h3 id="${escape(edition.id)}" tabindex="-1">A–Fest ${year}</h3>
+          <p class="home-meta">${eventDate(edition)} · ${escape(edition.venue)}</p>
+          <p class="fest-edition-summary">${escape(edition.summary)}</p>
+        </header>
+        ${festivalPhoto(edition.photos?.[0], 'fest-edition-photo')}
+        ${archive ? `<div class="fest-edition-copy">
+          <h4>${escape(archive.exhibition.title)}</h4><p>${escape(archive.exhibition.text)}</p>
+        </div>` : ''}
+      </div>
+      ${archive ? `<div class="fest-edition-feature">
+        <div class="fest-edition-copy">
+          <h4>${escape(archive.work.title)}</h4><p>${escape(archive.work.text)}</p>
+        </div>
+        ${festivalPhoto(archive.work.photo, 'fest-work-photo')}
+        <div class="fest-edition-program">
+          <h4>${escape(archive.program.title)}</h4><p>${escape(archive.program.text)}</p>
+        </div>
+      </div>` : ''}
+      <div class="fest-edition-end">
+        ${archive ? `<h4>Книга и итоги</h4>` : ''}
+        <div class="fest-edition-notes">
+          ${edition.detail ? `<p>${escape(edition.detail)}</p>` : ''}
+          ${archive ? `<p>${escape(archive.publication)}</p>` : ''}
+          ${reading.length ? `<ul class="fest-materials" role="list" aria-label="Материалы A–Fest ${year}">${reading.join('')}</ul>` : ''}
+        </div>
       </div>
     </article>`;
   }).join('\n');
+  return (past.length > 1 ? `<nav class="home-links fest-links fest-years" aria-label="Годы фестиваля">${years}</nav>` : '') + articles;
 }
 
 function photoFigure(photo, caption, sizes) {

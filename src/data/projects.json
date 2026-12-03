@@ -9,14 +9,15 @@
         "name": "A–Index",
         "indexDescription": "Справочник бюро и вакансий",
         "overview": "directory",
-        "overviewLinkLabel": "Открыть справочник A–Index",
+        "overviewLinkLabel": "О справочнике A–Index",
         "bookmark": "project-stories",
         "works": [
           {"title": "Studio 911", "source": "Макетная мастерская", "text": "В мастерской Виктора Крылова делают макеты и инсталляции для бюро и музеев. Детали печатают на 3D-принтере или отливают из бетона и пластика.", "href": "https://aindexproject.com/organisations/studio-911/"},
           {"title": "Главный архитектор в «Сфера групп»", "date": "2026-11-18", "source": "Вакансия в A–Index", "href": "https://aindexproject.com/vacancies/glavnyj-arhitektor/"}
         ],
         "description": "Цифровой справочник архитектурных бюро, дизайнеров и подрядчиков. Здесь можно посмотреть портфолио, связаться с командой или найти вакансию.",
-        "href": "https://aindexproject.com/",
+        "href": "@@ROOT@@a-index/",
+        "directoryUrl": "https://aindexproject.com/",
         "entryLinks": [
           {"id": "find-bureau", "title": "Найти бюро в A–Index", "href": "https://aindexproject.com/services/architecture/"},
           {"id": "submit-bureau", "title": "Подать заявку в A–Index", "href": "https://aindexproject.com/submit-organisation/"}
