@@ -29,6 +29,8 @@ function partnershipFormat(format) {
 }
 
 function sectionContent(section) {
+  const opening = section.opening ? `<p>${escape(section.opening.text)}</p>
+    <div class="institution-photos photo-natural-width">${figure(section.opening.photo)}</div>` : '';
   const paragraphs = (section.paragraphs || []).map(text => '<p>' + escape(text) + '</p>').join('\n');
   const items = section.entries ? '<dl class="institution-entries">' + section.entries.map(entry =>
     '<div><dt' + (entry.id ? ' id="' + escape(entry.id) + '"' : '') + '>' + (entry.href ? link({ href: entry.href, label: entry.title }) : escape(entry.title)) + '</dt><dd>' + escape(entry.text) + links(entry.links) + '</dd></div>'
@@ -43,7 +45,7 @@ function sectionContent(section) {
     <p class="institution-film-status" role="status"></p>
     <a class="institution-film-link" href="https://www.youtube.com/watch?v=${escape(section.video)}">Смотреть фильм на YouTube</a>` : '';
   const program = section.program ? '<!-- VENUE PROGRAM ' + section.program + ' -->' : '';
-  return paragraphs + program + items + formats + people + links(section.links) + photos + video;
+  return opening + paragraphs + program + items + formats + people + links(section.links) + photos + video;
 }
 
 function sectionHeading(section) {

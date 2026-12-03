@@ -59,7 +59,7 @@
 .fest-edition + .fest-edition { margin-block-start: var(--chapter); }
 .fest-edition-heading { grid-area: heading; }
 .fest-page .fest-edition-photo, .fest-page .fest-work-photo { grid-area: photo; max-inline-size: 33rem; }
-.fest-work-photo img { inline-size: auto; max-inline-size: 100%; max-block-size: 34rem; }
+:is(.fest-edition-photo, .fest-work-photo) img { inline-size: auto; max-inline-size: 100%; max-block-size: 34rem; }
 .fest-edition-copy { grid-area: copy; }
 .home-page .fest-page .fest-edition-heading h3 {
   margin: 0 0 .2em;
@@ -68,7 +68,6 @@
 }
 .home-page .fest-edition h4 { margin: 0 0 .35em; font: 400 var(--type-card)/1.15 var(--display); }
 .home-page .fest-edition-heading .fest-edition-summary { margin-block-start: .65em; }
-.fest-edition-photo img { aspect-ratio: 1; object-fit: cover; }
 .fest-edition-feature {
   grid-template-areas: 'copy' 'photo' 'program';
   gap: var(--story-gap) var(--group);

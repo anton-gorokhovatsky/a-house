@@ -70,7 +70,7 @@ export function renderFestivalEditions(events) {
           <p class="home-meta">${eventDate(edition)} · ${escape(edition.venue)}</p>
           <p class="fest-edition-summary">${escape(edition.summary)}</p>
         </header>
-        ${festivalPhoto(edition.photos?.[0], 'fest-edition-photo')}
+        ${festivalPhoto(edition.photos?.[0], 'fest-edition-photo photo-natural-width')}
         ${archive ? `<div class="fest-edition-copy">
           <h4>${escape(archive.exhibition.title)}</h4><p>${escape(archive.exhibition.text)}</p>
         </div>` : ''}

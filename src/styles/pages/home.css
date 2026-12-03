@@ -206,6 +206,8 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 }
 .home-editorial :is(.home-meta,.home-kicker,.home-where,.home-address,figcaption) { color: var(--quiet); }
 .home-editorial :is(.home-meta,.home-kicker,figcaption) { font-size: var(--note-size); font-weight: var(--label-weight); line-height: 1.4; }
+.home-editorial .photo-natural-width { inline-size: fit-content; max-inline-size: 100%; }
+.photo-natural-width figcaption { contain: inline-size; }
 .home-page .home-editorial figcaption a { display: inline-block; padding-top: .5rem; }
 .home-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; }
 .home-section-head { justify-content: space-between; margin-bottom: var(--group); }
