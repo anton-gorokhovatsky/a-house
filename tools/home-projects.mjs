@@ -1,4 +1,5 @@
 import { eventDate, eventDestination, isScheduledEvent } from './calendar.mjs';
+import { festivalEditionLink } from './festival-routes.mjs';
 import { journalStories } from '../src/data/journal.mjs';
 import { moscowDay } from '../src/js/schedule-dates.js';
 
@@ -46,10 +47,10 @@ function gatheringEditions(projectId, events) {
   return events.filter(event => event.projectId && event.projectId === projectId).sort((a, b) => b.start.localeCompare(a.start));
 }
 
-function festivalPhoto(photo, className) {
+export function festivalPhoto(photo, className, priority = false) {
   if (!photo) return '';
-  return `<figure class="${className}">
-    <img src="@@ROOT@@${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" loading="lazy" decoding="async">
+  return `<figure class="${className}" style="--fest-photo-width:${photo.width}px;--fest-photo-ratio:${photo.width / photo.height}">
+    <img src="@@ROOT@@${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" ${priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
     ${photo.caption ? `<figcaption class="home-meta">${escape(photo.caption)}</figcaption>` : ''}
   </figure>`;
 }
@@ -62,13 +63,16 @@ export function renderFestivalEditions(events) {
   const articles = past.map(edition => {
     const year = edition.start.slice(0, 4);
     const archive = edition.festivalArchive;
-    const reading = (edition.links || []).map(({ url, label, shortLabel }) => `<li>${link(url, shortLabel || label)}</li>`);
+    const story = festivalEditionLink(edition);
+    const reading = (edition.links || []).filter(item => item !== story)
+      .map(({ url, label, shortLabel }) => `<li>${link(url, shortLabel || label)}</li>`);
     return `<article class="fest-edition" aria-labelledby="${escape(edition.id)}">
       <div class="fest-edition-opening">
         <header class="fest-edition-heading">
           <h3 id="${escape(edition.id)}" tabindex="-1">A–Fest ${year}</h3>
           <p class="home-meta">${eventDate(edition)} · ${escape(edition.venue)}</p>
           <p class="fest-edition-summary">${escape(edition.summary)}</p>
+          ${story ? `<div class="home-links fest-links">${link(story.url, story.label)}</div>` : ''}
         </header>
         ${festivalPhoto(edition.photos?.[0], 'fest-edition-photo photo-natural-width')}
         ${archive ? `<div class="fest-edition-copy">
@@ -79,7 +83,7 @@ export function renderFestivalEditions(events) {
         <div class="fest-edition-copy">
           <h4>${escape(archive.work.title)}</h4><p>${escape(archive.work.text)}</p>
         </div>
-        ${festivalPhoto(archive.work.photo, 'fest-work-photo')}
+        ${festivalPhoto(archive.work.photo, 'fest-work-photo photo-natural-width')}
         <div class="fest-edition-program">
           <h4>${escape(archive.program.title)}</h4><p>${escape(archive.program.text)}</p>
         </div>
@@ -147,7 +151,9 @@ export function renderHomeProjects(projects, events, group) {
       const editions = gatheringEditions(project.id, events);
       const overview = project.overviewLinkLabel ? `<div class="home-links">${link(project.href, project.overviewLinkLabel)}</div>` : '';
       const items = (overview ? editions.slice(0, 1) : editions).map(event => {
-        const sources = (event.links || []).filter(item => item.role === 'edition-site' || item.role === 'recap');
+        const links = event.links || [];
+        const primary = festivalEditionLink(event) ?? links.find(item => item.role === 'edition-site');
+        const sources = [primary, ...links.filter(item => item.role === 'recap')].filter(Boolean);
         const actions = sources.length ? sources.map(item => link(item.url, item.label)).join('\n')
           : link(eventDestination(event, '@@ROOT@@calendar/'), event.title);
         const text = event.detail || event.summary;

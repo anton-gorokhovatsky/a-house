@@ -23,7 +23,7 @@
 .home-page .membership-intro .membership-price { margin-top: 1.5rem; font-size: var(--story-size); }
 .home-page .membership-intro .membership-benefits { max-width: 48ch; margin-top: .8rem; }
 .home-page .membership-intro .membership-note { max-width: 32ch; margin-top: .8rem; color: var(--quiet); font-size: var(--note-size); }
-.home-page .membership-intro .membership-note a {
+.home-page .membership-intro :is(.membership-note, .membership-lead) a {
   text-decoration: underline; text-underline-offset: var(--link-underline-offset);
 }
 .membership-intro .home-links { margin-top: 1.25rem; }

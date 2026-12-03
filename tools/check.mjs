@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { formatSiteVersion, membershipSettings, projectRoot, readEventCatalog, siteBase } from './build.mjs';
 import { eventDestination, routesWithEvents } from './calendar.mjs';
+import { festivalEditionRoutes } from './festival-routes.mjs';
 import { printArchiveFileNames } from './archive.mjs';
 import { typesetText } from './typography.mjs';
 import { journalRoutes } from '../src/data/journal.mjs';
@@ -68,7 +69,7 @@ const [pages, events] = await Promise.all([
   readFile(path.join(projectRoot, 'src/routes.json'), 'utf8').then(JSON.parse),
   readEventCatalog()
 ]);
-const routes = routesWithEvents([...pages, ...journalRoutes], events);
+const routes = [...routesWithEvents([...pages, ...journalRoutes], events), ...festivalEditionRoutes(pages, events)];
 const membershipPages = new Map([
   ['index.html', { kind: 'friend', settings: membershipSettings('friend') }],
   ['member/index.html', { kind: 'member', settings: membershipSettings('member') }]

@@ -234,45 +234,15 @@ async function checkHomeNavigation(page) {
 }
 
 async function checkExpiredProgram(page) {
-  const viewport = page.viewportSize();
-  await page.setViewportSize({ ...viewport, width: 1180 });
   await page.goto(url);
   const endDates = await page.locator('#program [data-end]').evaluateAll(items => items.map(item => item.dataset.end));
-  if (!endDates.length) {
-    await page.setViewportSize(viewport);
-    return;
-  }
-  const toggle = page.getByRole('button', { name: 'Карта сайта', exact: true });
-  const guide = page.getByRole('region', { name: 'Куда сходить?' });
-  const guideRows = page.locator('#site-navigation [data-guide-event]');
-  const guideCount = await guideRows.count();
-  if (guideCount) {
-    const firstDay = await guideRows.first().getAttribute('data-start');
-    await page.clock.setFixedTime(new Date(Date.parse(firstDay + 'T00:00:00+03:00') - 1));
-    const nearestCount = Math.min(2, guideCount);
-    await toggle.press('Enter');
-    await guideRows.nth(nearestCount - 1).waitFor();
-    assert.deepEqual(await page.locator('[data-guide-event]:visible a').evaluateAll(links => links.map(link => link.href)),
-      await guideRows.evaluateAll(rows => rows.slice(0, 2).map(row => row.querySelector('a').href)),
-      'The site map lists the nearest events in order');
-    if (nearestCount === 2) {
-      const [first, second] = await page.locator('[data-guide-event]:visible').evaluateAll(rows =>
-        rows.map(row => row.getBoundingClientRect().toJSON()));
-      assert.ok(second.top - first.bottom >= 8, 'The map separates each event from the next event’s date');
-    }
-    await page.keyboard.press('Escape');
-  }
+  if (!endDates.length) return;
   const afterProgram = new Date(endDates.sort().at(-1) + 'T12:00:00+03:00');
   afterProgram.setUTCDate(afterProgram.getUTCDate() + 1);
   await page.clock.setFixedTime(afterProgram);
   await page.reload();
   assert.ok(await page.locator('[data-events-empty]').isVisible(), 'An ended program must point visitors to fresh announcements');
   assert.equal(await page.locator('[data-home-now]').isVisible(), false, 'An expired exhibition cannot be featured as current');
-  await toggle.press('Enter');
-  assert.equal(await guide.locator('[data-guide-event]:visible').count(), 0, 'The guide excludes expired events');
-  assert.equal(await guide.getByRole('link', { name: 'Адрес и часы работы' }).getAttribute('href'), base + '#visit');
-  await page.keyboard.press('Escape');
-  await page.setViewportSize(viewport);
   const ids = await page.locator('#program [data-end]').evaluateAll(items => items.map(item => item.id));
   await page.locator('[data-past-calendar]').click();
   await page.waitForURL(url + 'calendar/#past');
@@ -473,6 +443,15 @@ async function checkCalendar(page, mobile) {
     assert.ok(await festival.isVisible());
     assert.equal(await festival.locator('h3 a').getAttribute('href'), base + 'calendar/a-fest-2026/');
   }
+  for (const year of ['2024', '2026']) {
+    await page.goto(url + 'calendar/a-fest-' + year + '/');
+    const archive = page.locator('.event-reading a').first();
+    assert.equal(await archive.getAttribute('href'), base + 'a-fest/' + year + '/');
+    await activate(archive);
+    await page.waitForURL(url + 'a-fest/' + year + '/');
+    await page.goBack();
+    await archive.waitFor();
+  }
   await page.goto(url + 'calendar/');
   assert.equal(await page.locator('h3 a[href="https://dompred.ru/events/marketing-mastermind"]').count(), 1);
   const notice = page.locator('#moscow-food-trade');
@@ -645,7 +624,8 @@ async function checkVisitorLinks(page, mobile) {
   const festival2026 = festival.getByRole('listitem').filter({has: page.locator('time[datetime="2026-05-21"]')});
   assert.equal(await forum2026.getByRole('link', {name:'Программа A–Forum 2026'}).getAttribute('href'), 'https://news.ahouseproject.com/forum/');
   assert.equal(await forum2026.getByRole('link', {name:/Итоги первого форума/}).getAttribute('href'), 'https://t.me/ahouseproject/10590');
-  assert.equal(await festival2026.getByRole('link', {name:'Выставка «Архитектура 2.0»'}).getAttribute('href'), 'https://aindexproject.com/fest/');
+  assert.equal(await festival2026.getByRole('link').first().getAttribute('href'), base + 'a-fest/2026/');
+  assert.equal(await festival2026.getByRole('link', {name:'Выставка и программа A–Fest 2026'}).count(), 1);
   assert.equal(await festival2026.getByRole('link', {name:/Фоторепортаж со второго фестиваля/}).getAttribute('href'), 'https://t.me/ahouseproject/7777');
   assert.equal(await festival.getByRole('link', {name:'Фестиваль по годам'}).getAttribute('href'), base + 'a-fest/');
   for (const feature of await features.all()) {
@@ -693,6 +673,28 @@ async function checkVisitorLinks(page, mobile) {
     const edition = page.locator('.fest-edition[aria-labelledby="' + headingId + '"]');
     assert.equal(await edition.locator('figure:has(figcaption) img[alt]').count(), 2);
     assert.ok(await edition.locator('h4').count() >= 3);
+    await activate(edition.getByRole('link', { name: 'Выставка и программа A–Fest ' + year }));
+    const storyURL = url + 'a-fest/' + year + '/';
+    await page.waitForURL(storyURL);
+    await page.getByRole('heading', { level: 1, name: 'A–Fest ' + year }).waitFor();
+    assert.ok(await page.locator('.fest-story-photo').evaluateAll(figures => figures.every(figure => {
+      const photo = figure.querySelector('img').getBoundingClientRect();
+      const caption = figure.querySelector('figcaption').getBoundingClientRect();
+      return photo.width > 0 && photo.height > 0 && Math.abs(photo.width - caption.width) <= 1;
+    })), 'Each festival photo reserves space for the image and its caption before scrolling');
+    const chapter = year === '2024' ? '#exhibition' : '#gorod';
+    const contents = page.getByRole('navigation', { name: 'Содержание A–Fest ' + year });
+    await activate(contents.locator('a[href="' + chapter + '"]'));
+    await page.waitForURL(storyURL + chapter);
+    await page.waitForFunction(id => {
+      const top = document.querySelector(id + ' h2').getBoundingClientRect().top;
+      return top >= 0 && top < innerHeight / 2;
+    }, chapter);
+    assert.ok(await page.locator(chapter + ' figure:has(figcaption) img[alt]').count() > 0);
+    await page.goBack();
+    await page.waitForURL(storyURL);
+    await page.goBack();
+    await page.waitForURL(url + 'a-fest/#' + headingId);
     await page.goBack();
     await page.waitForURL(url + 'a-fest/');
   }
@@ -1551,7 +1553,11 @@ async function checkHomeRoutes(page, mobile) {
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
   assert.equal(await indexRoutes.locator('[data-site-theme]').count(), 0, 'Theme choices belong in the footer');
   assert.ok(await page.locator('#t-footer [data-site-theme]').isVisible());
-  assert.equal(await indexRoutes.locator('#site-guide-visit').isVisible(), !mobile, 'The event guide belongs to the wide layout');
+  assert.equal(await indexRoutes.getByRole('heading', { name: 'Куда сходить?', includeHidden: true }).count(), 0);
+  assert.equal(await indexRoutes.locator('[data-guide-event], [data-guide-events]').count(), 0,
+    'The map links to the calendar without embedding a second event listing');
+  const mapCalendar = indexRoutes.getByRole('link', { name: 'События', exact: true });
+  assert.equal(await mapCalendar.getAttribute('href'), base + 'calendar/');
   assert.equal(await indexRoutes.locator('.site-index-navigation').isVisible(), !mobile);
   assert.equal(await indexRoutes.locator('.menu-visit a:visible').count(), mobile ? 0 : 2);
   if (mobile) {
@@ -1570,8 +1576,10 @@ async function checkHomeRoutes(page, mobile) {
   const directoryLinks = [['Подобрать бюро', 'services/'], ['Подать заявку от бюро', 'submit-organisation/'],
     ['Поставщики', 'products/'], ['Вакансии', 'vacancies/']];
   const indexOverview = indexRoutes.getByRole('link', {name: 'О справочнике', exact: true});
-  assert.equal(await indexOverview.count(), 1, 'The map offers one visible internal A–Index introduction');
-  assert.equal(await indexOverview.getAttribute('href'), new URL('a-index/', url).pathname);
+  const overviewPath = new URL('a-index/', url).pathname;
+  assert.equal(await indexRoutes.locator('a[href="' + overviewPath + '"]').count(), 1,
+    'Both layouts use the same link to the A–Index introduction');
+  assert.equal(await indexOverview.getAttribute('href'), overviewPath);
   if (!mobile) directoryLinks.push(['Интерьеры', 'services/interiors/'], ['Материалы', 'products/materialy/']);
   for (const [label, path] of directoryLinks) {
     const link = indexRoutes.getByRole('link', { name: label, exact: true });
@@ -1598,13 +1606,15 @@ async function checkHomeRoutes(page, mobile) {
     await page.keyboard.press('Tab');
     assert.ok(await page.locator('#site-content').evaluate(el => el.contains(document.activeElement)),
       'Tab past the last map control must continue into the page');
-    await menu.focus();
-    await page.keyboard.press('Enter');
-    await calendarLink.press('Enter');
-    await page.waitForURL(url + 'calendar/');
-    assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'Choosing a section must close the mobile menu');
-    await page.goBack();
   }
+  if (mobile) await menu.tap();
+  else await menu.press('Enter');
+  if (mobile) await mapCalendar.tap();
+  else await mapCalendar.press('Enter');
+  await page.waitForURL(url + 'calendar/');
+  await page.getByRole('heading', { level: 1, name: 'Календарь событий' }).waitFor();
+  assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'Choosing Events closes the site map');
+  await page.goBack();
   if (mobile && await menu.getAttribute('aria-expanded') !== 'true') await menu.tap();
   if (mobile) await publisherLink.tap();
   else await publisherLink.press('Enter');
@@ -1844,8 +1854,9 @@ async function checkJournalAndSearch(page, mobile) {
   }
   assert.deepEqual(await readingPosition(), beforeSearch, 'Opening search preserves the reading position and header height');
   assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'The same panel shows routes before search');
-  if (!mobile) assert.ok(await disclosure.getByRole('heading', { name: 'Куда сходить?' }).isVisible());
-  const bureauGuide = disclosure.getByRole('region', { name: mobile ? 'A–Index' : 'Как найти бюро?', exact: true });
+  const bureauGuide = disclosure.getByRole('region', { name: 'A–Index', exact: true });
+  assert.ok(await bureauGuide.getByRole('heading', { name: 'A–Index', exact: true, level: 2 }).isVisible());
+  assert.equal(await bureauGuide.getByRole('heading', { name: 'Как найти бюро?', exact: true, level: 3 }).isVisible(), !mobile);
   assert.equal(await bureauGuide.getByRole('link', { name: 'Подобрать бюро', exact: true }).getAttribute('href'),
     'https://aindexproject.com/services/');
   if (mobile) {
@@ -1898,6 +1909,13 @@ async function checkJournalAndSearch(page, mobile) {
     await first.waitFor();
     assert.equal(await first.evaluate(link => link.href), url + destination);
     assert.equal(await index.isVisible(), false);
+  }
+  for (const [query, year] of [['A–Fest 2024', '2024'], ['Архитектура 2.0', '2026']]) {
+    await input.fill(query);
+    await input.press('Enter');
+    await first.waitFor();
+    assert.equal(await first.getAttribute('href'), base + 'a-fest/' + year + '/');
+    assert.equal(await panel.locator('.search-results a[href$="/calendar/a-fest-' + year + '/"]').count(), 0);
   }
   await input.fill('Новое');
   await input.press('Enter');

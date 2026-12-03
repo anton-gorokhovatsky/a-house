@@ -159,28 +159,6 @@ if (header) {
     }
   }
 
-  const guideList = menu.querySelector('[data-guide-events]');
-  const guideEvents = guideList ? [...guideList.children] : [];
-  let refreshGuideEvents;
-  if (guideEvents.length) {
-    const guideDates = guideEvents.map(item => item.dataset);
-    const guideFallback = menu.querySelector('[data-guide-fallback]');
-    import('./schedule-dates.js').then(({ moscowDay, selectGuideEvents, updateScheduleDate }) => {
-      refreshGuideEvents = () => {
-        const now = new Date();
-        const today = moscowDay(now);
-        const selected = new Set(selectGuideEvents(guideDates, now));
-        for (const item of guideEvents) {
-          item.hidden = !selected.has(item.dataset);
-          if (!item.hidden) updateScheduleDate(item, today);
-        }
-        guideList.hidden = selected.size === 0;
-        guideFallback.hidden = !guideList.hidden;
-      };
-      refreshGuideEvents();
-    }, () => { /* Keep the visit information if the schedule script is unavailable. */ });
-  }
-
   function openSubmenu(open) {
     if (!submenu || !trigger) return;
     trigger.setAttribute('aria-expanded', String(open));
@@ -256,7 +234,6 @@ if (header) {
   window.addEventListener('pageshow', event => { if (event.persisted) openMenu(false); });
   toggle.addEventListener('click', event => {
     const opening = menu.hidden;
-    if (opening) refreshGuideEvents?.();
     openMenu(opening);
     if (opening && editorial) {
       menu.scrollTop = 0;

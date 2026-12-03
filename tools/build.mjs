@@ -9,7 +9,9 @@ import { markDeferredBackgrounds } from './deferred-backgrounds.mjs';
 import { markExternalLinks } from './external-links.mjs';
 import { loadImageDelivery } from './images.mjs';
 import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, routesWithEvents } from './calendar.mjs';
-import { renderGuideProgramme, renderProgram, renderVenueProgram } from './program.mjs';
+import { festivalEditionRoutes } from './festival-routes.mjs';
+import { renderFestivalStory } from './festival-story.mjs';
+import { renderProgram, renderVenueProgram } from './program.mjs';
 import { renderAIndexEntryLinks, renderFestivalEditions, renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
@@ -170,6 +172,9 @@ export async function readEventCatalog() {
     links: [...(event.links || []), ...programme.defaults.links]
   }));
   return [...entries, ...museumEvents].map(event => {
+    if (event.festivalArchive?.attendance) {
+      event.detail = [event.detail, event.festivalArchive.attendance].filter(Boolean).join(' ');
+    }
     if (!event.venueId) return event;
     const venue = venues[event.venueId];
     if (!venue) throw new Error('Unknown venue ' + event.venueId + ' for event ' + event.id);
@@ -211,7 +216,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const [mediaKit, focusMediaKit, pressInterview] = await Promise.all([mediaKitPath, focusMediaKitPath, pressInterviewPath].map(name => stat(file(name))));
   const projectGroups = renderProjectDirectory(directions);
   const pages = [...JSON.parse(await source('routes.json')), ...journalRoutes];
-  const routes = routesWithEvents(pages, events);
+  const routes = [...routesWithEvents(pages, events), ...festivalEditionRoutes(pages, events)];
   const searchCatalogue = renderSearchCatalogue(routes, directoryProject, base);
   const aBuild = pages.find(page => page.slug === 'press/a-build');
   const aBuildPeriodical = {
@@ -224,7 +229,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     ? [project, aBuildPeriodical] : [project]);
   const homeEvents = scheduledEvents.filter(event => event.home !== false);
   const program = renderProgram(homeEvents, await source('partials/program-feature.html'), base, delivery.imageSize);
-  const guideProgramme = renderGuideProgramme(homeEvents, base);
   const comfort = events.find(event => event.id === 'designing-comfort');
   const themeControl = await source('partials/theme-control.html');
   const footerTheme = themeControl.replaceAll('{{themeId}}', 'site-theme');
@@ -243,7 +247,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const friendPrice = 12000;
   const digitalEditions = new Intl.ListFormat('ru').format(printEditions.filter(issue => issue.latest).map(issue => issue.edition));
   const friendEditions = `${digitalEditions} доступны в приложении A–House.`;
-  const friendExtras = 'В подписку также входят путеводители, подборки фильмов, ресторанов и спектаклей, дайджесты событий, трансляции с международных площадок и приглашения на выставки A–House.';
+  const friendExtras = 'Там же собраны авторские путеводители, подборки фильмов, ресторанов и спектаклей, дайджесты и трансляции международных событий. Подписчики получают приглашения на выставки A–House.';
   const friendAction = friend ? 'Оформить подписку A–Friend' : 'Условия подписки A–Friend';
   const priceLabel = new Intl.NumberFormat('ru-RU').format(friendPrice) + ' ₽';
   const period = env.A_FRIEND_PERIOD?.trim() || 'за год';
@@ -281,7 +285,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   await writeFile(path.join(output, 'js', catalogueFile), searchCatalogue.data);
   const searchScript = path.join(output, 'js/search.js');
   await writeFile(searchScript, (await readFile(searchScript, 'utf8')).replace(catalogueFile, catalogueFile + '?v=' + catalogueDigest));
-  const scheduleScripts = new Set(['js/site.js', 'js/home.js', 'js/calendar.js', 'js/rental.js']);
+  const scheduleScripts = new Set(['js/home.js', 'js/calendar.js', 'js/rental.js']);
   const scheduleImport = './schedule-dates.js';
   const scheduleBytes = await readFile(path.join(output, 'js', scheduleImport));
   const scheduleDigest = createHash('sha256').update(scheduleBytes).digest('hex').slice(0,12);
@@ -346,9 +350,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       await writeFile(path.join(location, 'index.html'), standaloneDocument(html, base, urls, externalLinksStyle));
       continue;
     }
-    const programPage = ['calendar', 'a-fest', 'a-forum'].includes(page.slug) || Boolean(page.event);
+    const programPage = ['calendar', 'a-fest', 'a-forum'].includes(page.slug) || Boolean(page.event || page.festivalEdition);
     const template = page.event ? 'event' : page.slug;
+    const festivalStory = page.festivalEdition
+      ? (await import('../src/data/fest-' + page.festivalEdition.start.slice(0, 4) + '.mjs')).default : null;
     let pageContent = page.pressIssue ? ''
+      : page.festivalEdition ? renderFestivalStory(page.festivalEdition, festivalStory, events)
       : page.journal ? await renderJournal(page, source)
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
       : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug, firstForum) : await source('pages/' + template + '.html'));
@@ -373,7 +380,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replaceAll('<!-- PRIMARY NAVIGATION -->', () => primary)
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
       .replace('<!-- HEADER SEARCH -->', () => headerSearch)
-      .replace('<!-- GUIDE PROGRAMME -->', () => guideProgramme)
       .replace(/\{\{directory:([a-z/]*?)\}\}/g, (_, section) => escape(new URL(section, directoryProject.directoryUrl).href))
       .replaceAll('{{directoryApplication}}', () => escape(directoryApplication))
       .replaceAll('{{directoryOverview}}', () => `<a href="${escape(directoryProject.href)}"${page.slug === 'a-index' ? ' aria-current="page"' : ''}>О справочнике</a>`)
@@ -436,7 +442,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const typeset = typesetText(documents.has(page.slug) ? formatDocumentTables(pageBody) : pageBody);
     const contentBody = delivery.rewriteHTML(markDeferredBackgrounds(typeset), { base, slug: page.slug });
     const scriptTags = scriptsFor(page).map(name => {
-      const loading = scheduleScripts.has(name) ? 'type="module"' : 'defer';
+      const loading = name === 'js/site.js' || scheduleScripts.has(name) ? 'type="module"' : 'defer';
       return '<script ' + loading + ' src="' + urls.get(name) + '"></script>';
     }).join('\n');
     const pageScripts = contentBody.includes(' data-load-on-approach')

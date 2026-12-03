@@ -1,4 +1,5 @@
 import { eventDestination, isScheduledEvent } from './calendar.mjs';
+import { festivalEditionLink } from './festival-routes.mjs';
 
 export function renderSearchCatalogue(routes, project, base) {
   const [findBureau, submitBureau] = project.entryLinks;
@@ -47,8 +48,9 @@ export function renderSearchCatalogue(routes, project, base) {
   const novoe = new URL('organisations/novoe/', project.directoryUrl).href;
   catalogue.set(novoe, { href: novoe, title: 'Бюро «Новое»', summary: 'Портфолио и контакты архитектурного бюро.', section: 'Справочник A–Index' });
   for (const page of routes) {
-    if (['home', 'search', '404'].includes(page.slug) || (page.event && !isScheduledEvent(page.event))) continue;
+    if (['home', 'search', '404'].includes(page.slug)) continue;
     const event = page.event;
+    if (event && (!isScheduledEvent(event) || festivalEditionLink(event))) continue;
     const href = event ? eventDestination(event, base + 'calendar/') : base + page.slug + '/';
     if (catalogue.has(href)) continue;
     catalogue.set(href, {

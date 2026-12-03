@@ -102,3 +102,92 @@
   .fest-edition-opening { grid-template-areas: 'heading photo' 'copy photo'; grid-template-rows: max-content 1fr; }
   .fest-edition-feature { grid-template-areas: 'copy photo' 'program photo'; grid-template-rows: max-content 1fr; }
 }
+
+.fest-story { padding-block-start: var(--page-entry-with-back-link); container: festival-reading / inline-size; }
+.fest-story-return { margin-block-end: .65rem; }
+.home-page .fest-story :is(.fest-story-return, .fest-story-contents) a {
+  display: inline-block;
+  align-content: center;
+  min-block-size: 44px;
+  font: var(--label-weight) var(--type-ui)/1.35 var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline-color);
+  text-underline-offset: var(--link-underline-offset);
+}
+.home-page .fest-story .fest-story-return a { color: var(--quiet); font-size: var(--note-size); }
+.home-page .fest-story .fest-story-date { margin-block-start: .6rem; }
+.fest-story-contents { margin-block-start: .9rem; }
+.fest-story-contents ul { display: flex; flex-wrap: wrap; column-gap: 1.15rem; }
+.fest-story-contents li { min-inline-size: 0; max-inline-size: 100%; }
+.fest-story :is(h1, h2, h3, p, a, figcaption) { overflow-wrap: anywhere; }
+.fest-story-section .fest-story-photo { --fest-photo-height: 32rem; }
+/* Reserve the photographed area before lazy images load, including its caption width. */
+.fest-page .photo-natural-width {
+  inline-size: min(100%, var(--fest-photo-width), calc(var(--fest-photo-height, 34rem) * var(--fest-photo-ratio)));
+}
+.fest-page .photo-natural-width img {
+  inline-size: 100%;
+  max-block-size: none;
+  aspect-ratio: var(--fest-photo-ratio);
+}
+.fest-story-section, .fest-story-footer { margin-block-start: var(--chapter); }
+.fest-story-section { scroll-margin-block-start: var(--page-entry); }
+.fest-story-heading, .fest-story-entry-copy { max-inline-size: 55ch; }
+.home-page .fest-story-heading h2 { max-inline-size: 23ch; }
+.home-page .fest-story-heading > p { margin-block-start: .75em; text-wrap: pretty; }
+.home-page .fest-story-section > :is(figure, .fest-story-entries) { margin-block-start: var(--story-gap); }
+.fest-story-entries { display: grid; align-items: start; gap: var(--group); }
+.fest-story-entries li { min-inline-size: 0; }
+.home-page .fest-story-entry-copy h3 {
+  font: 400 var(--type-card)/1.16 var(--display);
+  text-wrap: pretty;
+}
+.home-page .fest-story-entry-copy p { margin-block-start: .35em; text-wrap: pretty; }
+.home-page .fest-story-entries li > figure { margin-block-start: .85rem; }
+.home-page .fest-story-footer h2 { font-size: var(--story-size); }
+.home-page .fest-story-footer .fest-links { margin-block-start: var(--group); }
+.fest-story :is(h2, h3) > .wrap-group { display: inline; }
+@container festival-reading (max-width: 13rem) {
+  /* Move the word to a fresh line before hyphenating a word wider than the measure. */
+  .fest-story :is(h2, h3) > .wrap-group {
+    display: inline-block;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 8 3 3;
+  }
+}
+@media (min-width: 52em) {
+  .fest-story-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--group);
+    align-items: start;
+  }
+  .fest-story-heading { grid-column: 1; }
+  .fest-story-section:not(:has(> figure)) > .fest-story-heading {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+    max-inline-size: none;
+  }
+  .fest-story-section:not(:has(> figure)) > .fest-story-heading > :not(h2) {
+    grid-column: 2;
+    max-inline-size: 55ch;
+  }
+  .home-page .fest-story-section:not(:has(> figure)) > .fest-story-heading > h2 + p { margin-block-start: .2em; }
+  .home-page .fest-story-section > figure { grid-column: 2; grid-row: 1; margin: 0; }
+  .home-page .fest-story-section > .fest-story-entries {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+  .fest-story-entries > li:has(figure) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+    gap: var(--group);
+  }
+  .home-page .fest-story-entries li > figure { margin: 0; }
+}
