@@ -1542,6 +1542,17 @@ async function checkHomeRoutes(page, mobile) {
   const secondary = page.locator('#site-navigation .menu-secondary a:visible');
   assert.ok(indexClosed && await indexLink.getAttribute('href') === 'https://aindexproject.com/');
   assert.equal(await indexRoutes.isVisible(), false);
+  if (!mobile) {
+    const underline = control => control.evaluate(el => {
+      const style = getComputedStyle(el);
+      return [style.textDecorationLine, style.textDecorationThickness, style.textUnderlineOffset, style.transitionDuration];
+    });
+    await publisherLink.hover();
+    const linkHover = await underline(publisherLink);
+    assert.equal(linkHover[0], 'underline');
+    await menu.hover();
+    assert.deepEqual(await underline(menu), linkHover, 'The map uses the same hover as its neighbour in the header');
+  }
   if (mobile) await menu.tap();
   else await menu.press('Enter');
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');

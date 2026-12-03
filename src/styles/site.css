@@ -10,7 +10,8 @@ a:focus-visible, a[href]:active:not([aria-disabled="true"]) {
 }
 a[href]:active:not([aria-disabled="true"]) { --link-underline-thickness: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  a[href]:hover:not([aria-disabled="true"]) {
+  a[href]:hover:not([aria-disabled="true"]),
+  .home-masthead .site-menu-toggle:hover {
     --link-underline-color: currentColor;
     --link-underline-thickness: 2px;
   }
@@ -22,7 +23,7 @@ body { margin: 0; }
 html { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-anchor-scroll] { scroll-behavior: smooth; }
-  :where(.home-page) :where(a[href], .home-project-name, .press-file-label) {
+  :where(.home-page) :where(a[href], .home-masthead .site-menu-toggle, .home-project-name, .press-file-label) {
     transition: text-decoration-color var(--link-feedback-duration, 115ms) ease-out;
   }
 }
