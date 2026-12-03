@@ -24,9 +24,9 @@
         ],
         "feature": {
           "specialties": [
-            {"title": "Макетные мастерские", "href": "https://aindexproject.com/services/maketnye-masterskie/"},
-            {"title": "Студии светодизайна", "href": "https://aindexproject.com/services/light/"},
-            {"title": "Архитектурные фотографы", "href": "https://aindexproject.com/services/fotografiya/"}
+            {"title": "Архитектурные бюро", "href": "https://aindexproject.com/services/architecture/"},
+            {"title": "Студии интерьеров", "href": "https://aindexproject.com/services/interiors/"},
+            {"title": "Ландшафтные бюро", "href": "https://aindexproject.com/services/landscape/"}
           ],
           "portfolios": [
             {
