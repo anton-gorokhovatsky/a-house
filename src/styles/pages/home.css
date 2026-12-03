@@ -485,9 +485,12 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page .project-news figcaption h4 { margin-block-start: .55em; }
 .home-page .project-news .project-examples h4 { margin-block: .2em; }
 .project-news .home-project-feature-copy > .home-links { margin-block-start: .7rem; }
-.project-specialties { grid-area: specialties; margin-block: var(--story-gap) .5rem; }
-.project-specialties ul { max-inline-size: 32ch; margin-block-start: .4em; }
-.project-specialties a { display: block; min-block-size: 44px; padding-block: .4em; align-content: center; }
+.project-specialties { grid-area: specialties; display: grid; row-gap: .3em; margin-block: var(--story-gap) .5rem; }
+.project-specialties ul { max-inline-size: 32ch; }
+.project-specialties a { display: block; inline-size: fit-content; padding-block: .12em; line-height: 1.35; align-content: center; }
+@media (any-pointer: coarse) {
+  .project-specialties a { inline-size: auto; min-block-size: 44px; }
+}
 .home-project-feature-copy { grid-area: copy; max-inline-size: 45ch; text-wrap: pretty; }
 .home-page .home-project-feature-copy .project-examples { margin-block-start: .55em; }
 .project-examples li + li { margin-block-start: var(--story-gap); }
