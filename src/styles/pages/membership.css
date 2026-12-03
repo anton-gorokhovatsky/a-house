@@ -27,6 +27,10 @@
   text-decoration: underline; text-underline-offset: var(--link-underline-offset);
 }
 .membership-intro .home-links { margin-top: 1.25rem; }
+[data-page="a-friend"] .project-examples li > a {
+  min-block-size: var(--link-list-target);
+  align-content: center;
+}
 .home-page .membership-request > :is(h2,h3) { margin: 0; font-size: var(--story-size); }
 .membership-request, .membership-field, .membership-form, .friend-fields { min-inline-size: 0; }
 .membership-request { max-inline-size: 32rem; }
