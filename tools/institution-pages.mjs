@@ -17,23 +17,6 @@ function figure(photo, first = false) {
   return `<figure>${image(photo, first)}${photo.caption ? '<figcaption>' + escape(photo.caption) + '</figcaption>' : ''}</figure>`;
 }
 
-function openingMedia(opening, sectionId) {
-  const photo = `<div class="institution-photos photo-natural-width">${figure(opening.photo)}</div>`;
-  const clip = opening.clip;
-  if (!clip) return photo;
-  const videoId = escape(sectionId) + '-video';
-  return `<div class="institution-conversation-media">${photo}
-    <figure class="institution-clip" data-video-note>
-      <div class="institution-clip-player">
-        <video id="${videoId}" width="640" height="640" controls playsinline preload="none" poster="@@ROOT@@media/${escape(clip.poster)}" src="@@ROOT@@media/${escape(clip.file)}" aria-labelledby="${videoId}-caption" aria-describedby="${videoId}-description"></video>
-        <button type="button" aria-controls="${videoId}" aria-describedby="${videoId}-caption ${videoId}-description" hidden><span aria-hidden="true"></span></button>
-      </div>
-      <figcaption id="${videoId}-caption">${escape(clip.title)}</figcaption>
-      <span id="${videoId}-description" hidden>${escape(clip.description)}</span>
-      <p class="institution-clip-status" role="status"></p>
-    </figure></div>`;
-}
-
 function partnershipFormat(format) {
   return `<article class="institution-format${format.photo ? ' institution-format-photo editorial-pair' : ''}">
     <div>
@@ -47,13 +30,15 @@ function partnershipFormat(format) {
 
 function sectionContent(section) {
   const opening = section.opening ? `<p>${escape(section.opening.text)}</p>` : '';
-  const media = section.opening ? openingMedia(section.opening, section.id) : '';
+  const media = section.opening?.photo ? `<div class="institution-photos photo-natural-width">${figure(section.opening.photo)}</div>` : '';
   const paragraphs = (section.paragraphs || []).map(text => '<p>' + escape(text) + '</p>').join('\n');
   const entriesId = escape(section.id) + '-entries';
   const entriesHeading = section.entriesTitle ? `<h3 class="institution-entries-title" id="${entriesId}">${escape(section.entriesTitle)}</h3>` : '';
-  const items = section.entries ? entriesHeading + `<dl class="institution-entries"${entriesHeading ? ` aria-labelledby="${entriesId}"` : ''}>` + section.entries.map(entry =>
-    '<div><dt' + (entry.id ? ' id="' + escape(entry.id) + '"' : '') + '>' + (entry.href ? link({ href: entry.href, label: entry.title }) : escape(entry.title)) + '</dt><dd>' + escape(entry.text) + links(entry.links) + '</dd></div>'
-  ).join('\n') + '</dl>' : '';
+  const entriesIntro = section.entriesIntro ? `<p class="institution-entries-intro">${escape(section.entriesIntro)}</p>` : '';
+  const entriesClosing = section.entriesClosing ? `<p>${escape(section.entriesClosing)}</p>` : '';
+  const items = section.entries ? entriesHeading + entriesIntro + `<dl class="institution-entries"${entriesHeading ? ` aria-labelledby="${entriesId}"` : ''}>` + section.entries.map(entry =>
+    '<div><dt' + (entry.id ? ' id="' + escape(entry.id) + '"' : '') + '>' + (entry.href ? link({ href: entry.href, label: entry.title }) : escape(entry.title)) + '</dt><dd>' + escape(entry.text).replaceAll('\n', '<br>') + links(entry.links) + '</dd></div>'
+  ).join('\n') + '</dl>' + entriesClosing : '';
   const formats = section.formats ? '<div class="institution-formats">' + section.formats.map(partnershipFormat).join('\n') + '</div>' : '';
   const people = section.people ? '<ul class="institution-people" role="list">' + section.people.map(person =>
     `<li class="editorial-pair">${image(person)}<div><h3 class="editorial-pair-title">${escape(person.name)}</h3>${person.role ? '<p>' + escape(person.role).replace(/\(\d{4}–\d{4}\)/g, '<span class="person-years">$&</span>') + '</p>' : ''}</div></li>`
