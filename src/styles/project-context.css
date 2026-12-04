@@ -1,0 +1,63 @@
+.project-context {
+  container: project-path / inline-size;
+  color: var(--quiet, inherit);
+  font: var(--label-weight, 500) var(--type-ui, 1rem)/1.35 var(--text, 'Apercu Condensed Pro', Arial, sans-serif);
+}
+
+.project-context ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .45em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-context li {
+  display: flex;
+  align-items: baseline;
+  gap: .45em;
+  min-inline-size: 0;
+}
+
+.project-context a,
+.home-page .home-editorial .project-context a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-block: .2em;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: var(--link-underline-thickness, 1px);
+  text-underline-offset: var(--link-underline-offset, .15em);
+  overflow-wrap: anywhere;
+  hyphens: none;
+}
+
+@container project-path (max-width: 17em) {
+  .project-context ol { display: grid; }
+  .project-context li > span { display: none; }
+}
+
+.home-page .home-editorial:has(> .project-context):not([aria-labelledby="friend-heading"]) {
+  padding-block-start: var(--page-entry-with-back-link);
+}
+
+.home-editorial > .project-context {
+  margin-block-end: .4rem;
+}
+
+.home-editorial[aria-labelledby="friend-heading"] > .project-context {
+  inline-size: 100%;
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+
+.feature-content > .project-context {
+  box-sizing: border-box;
+  margin-inline: auto;
+  max-inline-size: 75rem;
+  padding: 1.25rem clamp(1rem, 5vw, 3rem);
+}

@@ -15,7 +15,7 @@ export function renderProjectNavigation(directions) {
 }
 
 export function renderProjectDirectory(directions) {
-  return directions.map(({ id, name, indexLabel = name, projects }) => {
+  return directions.map(({ id, name, indexLabel = name, href, projects }) => {
     const sectionId = escape(id);
     const rows = projects.map(project => `<li>
       <a class="home-project-row" href="${escape(project.href)}">
@@ -26,11 +26,32 @@ export function renderProjectDirectory(directions) {
     return `<section class="home-direction" id="${sectionId}" tabindex="-1" aria-labelledby="title-${sectionId}">
       <header class="home-direction-heading">
         <h3 id="title-${sectionId}">${escape(indexLabel)}</h3>
-        <p class="home-direction-brand">${escape(name)}</p>
+        <p class="home-direction-brand">${href ? link(href, name) : escape(name)}</p>
       </header>
       <ul class="home-project-entries" role="list">${rows}</ul>
     </section>`;
   }).join('\n');
+}
+
+export function projectContexts(directions) {
+  const contexts = new Map();
+  for (const { id, name, indexLabel = name, href, projects } of directions) {
+    const parents = [
+      { href: '@@ROOT@@#projects', label: 'Все проекты' },
+      { href: '@@ROOT@@#' + id, label: indexLabel }
+    ];
+    for (const url of [href, ...projects.map(project => project.href)]) {
+      const localPage = url?.match(/^@@ROOT@@([\w/-]+)\/$/);
+      if (localPage && !contexts.has(localPage[1])) contexts.set(localPage[1], parents);
+    }
+  }
+  return contexts;
+}
+
+export function renderProjectContext(links) {
+  return `<nav class="project-context" aria-label="Место на сайте"><ol role="list">
+    ${links.map(({ href, label }, index) => `<li>${index ? '<span aria-hidden="true">/</span>' : ''}${link(href, label)}</li>`).join('\n    ')}
+  </ol></nav>`;
 }
 
 export function renderProjectWorks(project, useHeadings = false) {

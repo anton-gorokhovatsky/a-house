@@ -527,6 +527,10 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   color: var(--quiet); font: var(--label-weight) var(--type-caption)/1.4 var(--text);
   margin-block-start: .25em;
 }
+.home-page .home-editorial .home-direction-brand a {
+  display: inline-flex; align-items: center; min-block-size: 44px;
+  text-decoration: underline; text-underline-offset: var(--link-underline-offset);
+}
 .home-page .home-project-list .home-project-entries {
   display: grid; grid-template-columns: minmax(0, 1fr);
   column-gap: var(--group); margin-block-start: .4rem;

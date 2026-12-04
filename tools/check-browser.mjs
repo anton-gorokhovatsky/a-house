@@ -1261,7 +1261,9 @@ async function checkPublicationReading(page, mobile) {
   assert.equal(await projects.nth(0).evaluate(link => link.href), url + 'mts/');
   assert.equal(await projects.nth(1).evaluate(link => link.href), url + 'longevity/');
   assert.equal(await projects.nth(5).evaluate(link => link.href), url + 'tpost/s1n334xh71-sin-nyan-hao-ili-schastlivogo-novogo-god/');
-  assert.equal(await stories.locator('.partner-other-case a').evaluate(link => link.href), url + 'tpost/r8me79ap71-kvartirnik-pioneer-v-ahouse/');
+  const otherCases = stories.getByRole('navigation', { name: 'Другие совместные проекты' });
+  const pioneer = otherCases.getByRole('link', { name: 'Квартирник Pioneer о проекте OPUS' });
+  assert.equal(await pioneer.evaluate(link => link.href), url + 'tpost/r8me79ap71-kvartirnik-pioneer-v-ahouse/');
   await projects.nth(3).focus();
   await page.keyboard.press('Tab');
   const chosen = projects.nth(4);

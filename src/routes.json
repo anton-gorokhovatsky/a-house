@@ -159,6 +159,7 @@
     "slug": "longevity",
     "title": "Лонжевити и недвижимость — A–House",
     "description": "",
+    "partnerProject": true,
     "layout": "standalone"
   },
   {
@@ -177,6 +178,7 @@
     "slug": "moscow_business",
     "title": "Бизнес Москвы",
     "description": "",
+    "partnerProject": true,
     "layout": "standalone"
   },
   {
@@ -406,6 +408,7 @@
     "slug": "t_bank",
     "title": "Партнёрство с Т-Банком — A–House",
     "description": "",
+    "partnerProject": true,
     "layout": "standalone"
   },
   {

@@ -1058,12 +1058,18 @@
   transform: scale(1);
 }
 @media (max-width: 639px) {
+  .longevity-feature {
+    --mobile-sections-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
   #mobile-sections .feature-canvas {
     position: fixed;
-    inset: auto 0 calc(80px + env(safe-area-inset-bottom)) !important;
+    inset: auto 0 var(--mobile-sections-bottom) !important;
     z-index: 15;
     height: 0 !important;
     overflow: visible;
+  }
+  html:not(.feature-reflow) .longevity-feature:has(> #mobile-sections:not([hidden])) > .project-context {
+    padding-block-end: calc(1.25rem + var(--mobile-sections-bottom));
   }
 }
 

@@ -12,7 +12,7 @@ import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, ro
 import { festivalEditionRoutes } from './festival-routes.mjs';
 import { renderFestivalStory } from './festival-story.mjs';
 import { renderProgram, renderVenueProgram } from './program.mjs';
-import { renderAIndexEntryLinks, renderFestivalEditions, renderHomeProjects, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
+import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
@@ -195,6 +195,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const directions = JSON.parse(await source('data/projects.json'));
   const projectNavigation = renderProjectNavigation(directions);
   const projects = directions.flatMap(group => group.projects);
+  const presenceDirection = directions.find(direction => direction.id === 'a-presence');
   const directoryProject = projects.find(project => project.overview === 'directory');
   const aIndexEntries = directoryProject.entryLinks;
   const directoryApplication = aIndexEntries.find(entry => entry.id === 'submit-bureau').href;
@@ -215,8 +216,15 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const pressInterviewPath = 'media/press/a-news-01-daria-belyakova.pdf';
   const [mediaKit, focusMediaKit, pressInterview] = await Promise.all([mediaKitPath, focusMediaKitPath, pressInterviewPath].map(name => stat(file(name))));
   const projectGroups = renderProjectDirectory(directions);
+  const catalogueContexts = projectContexts(directions);
   const pages = [...JSON.parse(await source('routes.json')), ...journalRoutes];
   const routes = [...routesWithEvents(pages, events), ...festivalEditionRoutes(pages, events)];
+  const partnerContext = [
+    { href: '@@ROOT@@partnership/', label: 'Сотрудничество' },
+    { href: '@@ROOT@@special_projects/#partner-stories', label: 'Совместные проекты' }
+  ];
+  const contextFor = page => page.partnerProject ? partnerContext : catalogueContexts.get(page.slug);
+  const projectContextStyle = 'styles/project-context.css';
   const searchCatalogue = renderSearchCatalogue(routes, directoryProject, base);
   const aBuild = pages.find(page => page.slug === 'press/a-build');
   const aBuildPeriodical = {
@@ -325,7 +333,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const cssFor = page => [...new Set([
     'media/fonts/ahouse-fonts.css',
     ...pageStyles(page), ...(clubPages.has(page.slug) ? ['styles/pages/home.css'] : []), 'styles/pages/search.css',
-    'styles/site.css', 'styles/interactions.css', 'styles/services.css', 'styles/typography.css', externalLinksStyle, 'styles/theme.css'
+    'styles/site.css', 'styles/interactions.css', 'styles/services.css', 'styles/typography.css', externalLinksStyle,
+    ...(contextFor(page) ? [projectContextStyle] : []), 'styles/theme.css'
   ])];
   const nearbyImages = 'js/nearby-images.js';
   const editorialRoutes = routes.filter(page => page.layout !== 'standalone');
@@ -333,7 +342,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     .map(async ({slug}) => [slug, await source('pages/' + slug + '.html')])));
   const standaloneAssets = [...standalonePages.values()].flatMap(html =>
     [...html.matchAll(/(?:src|href)="@@ROOT@@((?:js|styles|media\/fonts)\/[^"?#]+)"/g)].map(match => match[1]));
-  const references = new Set([nearbyImages, 'js/theme.js', externalLinksStyle,
+  const references = new Set([nearbyImages, 'js/theme.js', externalLinksStyle, projectContextStyle,
     ...editorialRoutes.flatMap(scriptsFor), ...editorialRoutes.flatMap(cssFor), ...standaloneAssets]);
   const urls = new Map(await Promise.all([...references].map(async name => {
     const bytes = await readFile(path.join(output, name));
@@ -344,9 +353,13 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const location = page.slug === 'home' || page.slug === '404' ? output : path.join(output,page.slug);
     await mkdir(location,{ recursive:true });
     const home = page.slug === 'home';
+    const projectContext = contextFor(page);
     if (standalonePages.has(page.slug)) {
-      const html = standalonePages.get(page.slug).replace('{{moscowBusinessMeetings}}',
+      let html = standalonePages.get(page.slug).replace('{{moscowBusinessMeetings}}',
         () => escape(JSON.stringify(moscowBusinessMeetings(scheduledEvents))));
+      if (projectContext) html = html
+        .replace('</head>', '<link rel="stylesheet" href="@@ROOT@@' + projectContextStyle + '">\n</head>')
+        .replace('</main>', () => renderProjectContext(projectContext) + '\n</main>');
       await writeFile(path.join(location, 'index.html'), standaloneDocument(html, base, urls, externalLinksStyle));
       continue;
     }
@@ -360,6 +373,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
       : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug, firstForum) : await source('pages/' + template + '.html'));
     if (readerPage(page)) pageContent = renderPublication(page, pageContent);
+    if (projectContext) pageContent = pageContent.replace(/<main\b[^>]*\bid="site-content"[^>]*>/,
+      opening => opening + '\n' + renderProjectContext(projectContext));
     const markup = pageContent.includes('<!-- EDITORIAL HEADER -->') ? pageContent :
       '<div id="allrecords" class="t-records home-page">\n<!-- EDITORIAL HEADER -->\n' + pageContent + '\n<!-- FOOTER -->\n</div>';
     const secondary = secondaryNavigation
@@ -415,6 +430,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- FOCUS MEDIA KIT -->', () => renderPrintFileLink('@@ROOT@@' + focusMediaKitPath, 'Условия и стоимость выпуска A–Focus', pdfMetadata(focusMediaKit.size)))
       .replace('<!-- PRESS INTERVIEW PDF -->', () => renderPrintFileLink('@@ROOT@@' + pressInterviewPath, 'Интервью в A–News № 1 «Дом»', pdfMetadata(pressInterview.size) + ' · с. 24–25'))
       .replace('<!-- PROJECT DIRECTIONS -->', () => projectGroups)
+      .replace('<!-- PRESENCE OVERVIEW -->', () => `<a href="${escape(presenceDirection.href)}">Об ${escape(presenceDirection.name)}</a>`)
       .replace('<!-- PRINT ISSUES -->', () => printArchive)
       .replace('<!-- FRIEND EDITIONS -->', () => renderSubscriptionEntries(printEditions))
       .replace('{{featureHidden}}', program.feature ? '' : ' hidden')
