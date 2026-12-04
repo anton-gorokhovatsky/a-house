@@ -4,6 +4,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { chromium, devices, webkit } from 'playwright-core';
 import { cabinetAssets } from '../assets.mjs';
+import { loginAttemptNonce, loginAttemptTag } from './login-attempt.mjs';
 
 const [site, privateSetup, privateMaterials] = process.argv.slice(2);
 assert.ok(site, 'Pass a built directory or a live URL.');
@@ -12,7 +13,7 @@ const fixtureOrigin = 'https://aaaaaaaaaaaaaaaaaaaa.supabase.co';
 const files = new Map([
   ['index.html', 'text/html'], ...Array.from(cabinetAssets, ([name, asset]) => [name, asset.type]),
   ['views.js', 'text/javascript'], ['config.js', 'text/javascript'], ['cabinet.js', 'text/javascript'], ['voting.js', 'text/javascript'], ['gallery.js', 'text/javascript'], ['sheets.js', 'text/javascript'], ['ranking.js', 'text/javascript'],
-  ['criteria.js', 'text/javascript'], ['typography.js', 'text/javascript']
+  ['criteria.js', 'text/javascript'], ['typography.js', 'text/javascript'], ['login-attempt.js', 'text/javascript']
 ]);
 let server;
 let url = site;
@@ -30,6 +31,7 @@ if (!/^https?:\/\//.test(site)) {
 const readJson = async filename => JSON.parse(await readFile(filename, 'utf8'));
 const juror = live ? (await readJson(path.join(privateSetup, 'jurors.json')))[0]
   : { login: 'jury-01', password: 'synthetic-review-Aa1!' };
+const fixtureBackupPassword = 'synthetic-backup-Aa1!';
 const fixturePdf = await readFile(new URL('./test/sheets.pdf', import.meta.url));
 const works = live ? (await readJson(path.join(privateMaterials, 'catalogue.json'))).works
   : Array.from({ length: 15 }, (_, index) => ({
@@ -79,7 +81,7 @@ async function useFixture(context, fault) {
     const cors = {
       'access-control-allow-origin': '*',
       'access-control-allow-methods': 'GET, POST, OPTIONS',
-      'access-control-allow-headers': 'apikey, authorization, content-type'
+      'access-control-allow-headers': 'apikey, authorization, content-type, x-client-info'
     };
     const reply = options => route.fulfill({ ...options, headers: { ...cors, ...options.headers } });
     if (request.method() === 'OPTIONS') return reply({ status: 204 });
@@ -92,10 +94,12 @@ async function useFixture(context, fault) {
             user: { id: '00000000-0000-4000-8000-000000000001' } } })
           : reply({ status: 400, json: {} });
       }
-      const success = data.email === 'jury-01@jury.example.com' && data.password === juror.password;
+      fault.passwordAttempts.push({ email: data.email, tag: request.headers()['x-client-info'] });
+      const success = (data.email === 'jury-01@jury.example.com' && data.password === juror.password) ||
+        (data.email === 'jury-01+backup@jury.example.com' && data.password === fixtureBackupPassword);
       return success ? reply({ json: { access_token: 'fixture-token', refresh_token: 'fixture-refresh', expires_in: 3600,
         user: { id: '00000000-0000-4000-8000-000000000001' } } })
-        : reply({ status: 400, json: {} });
+        : reply({ status: 400, json: { error_code: 'invalid_credentials' } });
     }
     if (request.headers().authorization !== 'Bearer fixture-token') return reply({ status: 403 });
     if (endpoint.pathname === '/rest/v1/jury_works') {
@@ -119,7 +123,7 @@ try {
     const browser = await profile.engine.launch(profile.options);
     try {
       const context = await browser.newContext(profile.screen);
-      const fault = { refreshes: 0, unavailable: false, revoked: false };
+      const fault = { refreshes: 0, unavailable: false, revoked: false, passwordAttempts: [] };
       if (!live) await useFixture(context, fault);
       const page = await context.newPage();
       const activate = locator => profile.touch ? locator.tap() : locator.press('Enter');
@@ -150,9 +154,22 @@ try {
       await page.getByRole('alert').waitFor();
       assert.equal(await page.getByLabel('Логин', { exact: true }).inputValue(), juror.login);
       assert.equal(await page.getByLabel('Пароль', { exact: true }).inputValue(), 'incorrect');
+      if (!live) {
+        const [primary, backup] = fault.passwordAttempts;
+        assert.equal(fault.passwordAttempts.length, 2);
+        assert.equal(backup.email, 'jury-01+backup@jury.example.com');
+        const nonce = loginAttemptNonce(primary.tag);
+        assert.ok(nonce);
+        assert.equal(primary.tag, await loginAttemptTag(juror.login, nonce));
+        assert.equal(backup.tag, primary.tag);
+      }
       await filling(juror.password);
       const open = button('Открыть PDF');
       await open.waitFor({ timeout: 20000 });
+      if (!live) {
+        assert.equal(fault.passwordAttempts.length, 3);
+        assert.notEqual(fault.passwordAttempts[2].tag, fault.passwordAttempts[0].tag);
+      }
       assert.ok((await heading.textContent()) === profile.work.title);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (process.env.JURY_QA_SCREENSHOTS && !live) {
@@ -184,8 +201,12 @@ try {
         await page.getByRole('alert').waitFor();
         assert.equal(await page.locator('#open-pdf').count(), 0);
         fault.revoked = false;
-        await filling(juror.password);
+        await filling(fixtureBackupPassword);
         await open.waitFor();
+        const [primary, backup] = fault.passwordAttempts.slice(3);
+        assert.equal(fault.passwordAttempts.length, 5);
+        assert.ok(loginAttemptNonce(primary.tag));
+        assert.equal(backup.tag, primary.tag);
       }
       let opened;
       const opening = new Promise(resolve => { opened = resolve; });

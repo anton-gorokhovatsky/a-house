@@ -39,6 +39,7 @@ const modules = {
   'criteria.js': await readFile(new URL('./criteria.mjs', import.meta.url), 'utf8'),
   'views.js': (await readFile(new URL('../views.mjs', import.meta.url), 'utf8')).replace('../../tools/typography.mjs', './typography.js'),
   'cabinet.js': await readFile(new URL('./cabinet.mjs', import.meta.url), 'utf8'),
+  'login-attempt.js': await readFile(new URL('./login-attempt.mjs', import.meta.url), 'utf8'),
   'sheets.js': (await readFile(new URL('./sheets.mjs', import.meta.url), 'utf8')).replace('./pdfjs-dist/', './' + pdfDirectory + '/'),
   'gallery.js': await readFile(new URL('./gallery.mjs', import.meta.url), 'utf8'),
   'ranking.js': await readFile(new URL('./ranking.mjs', import.meta.url), 'utf8'),
@@ -48,7 +49,7 @@ const modules = {
 for (const source of Object.values(modules)) hash.update(source);
 const version = hash.digest('hex').slice(0, 12);
 for (const [name, source] of Object.entries(modules)) {
-  const versioned = source.replace(/(from '\.\/(?:config|views|voting|typography|criteria|gallery|ranking|sheets)\.js)'/g, "$1?v=" + version + "'");
+  const versioned = source.replace(/(from '\.\/(?:config|views|voting|typography|criteria|gallery|ranking|sheets|login-attempt)\.js)'/g, "$1?v=" + version + "'");
   await writeFile(path.join(output, name), versioned);
 }
 if (withJuryPath) {

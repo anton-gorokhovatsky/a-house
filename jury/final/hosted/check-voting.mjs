@@ -358,7 +358,7 @@ if (process.env.JURY_QA_DB_ONLY) {
   process.exit(0);
 }
 
-const files = new Set(['index.html', ...cabinetAssets.keys(), 'config.js', 'cabinet.js', 'gallery.js', 'ranking.js', 'sheets.js', 'voting.js', 'views.js', 'criteria.js', 'typography.js']);
+const files = new Set(['index.html', ...cabinetAssets.keys(), 'config.js', 'cabinet.js', 'login-attempt.js', 'gallery.js', 'ranking.js', 'sheets.js', 'voting.js', 'views.js', 'criteria.js', 'typography.js']);
 const server = http.createServer(async (req, res) => {
   const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
   const zoom = /^text-(200|225|250)\.css$/.exec(name);
@@ -379,7 +379,7 @@ async function intercept(context, fault) {
     const req = route.request();
     const endpoint = new URL(req.url()).pathname;
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods':'GET, POST, OPTIONS',
-      'access-control-allow-headers':'apikey, authorization, content-type' };
+      'access-control-allow-headers':'apikey, authorization, content-type, x-client-info' };
     const reply = (status, json) => route.fulfill({ status, headers: cors, ...(json === undefined ? {} : { json }) });
     if (req.method() === 'OPTIONS') return reply(204);
     const login = req.headers().authorization?.replace('Bearer ', '');
