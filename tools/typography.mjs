@@ -10,6 +10,9 @@ const month = '(?:январ[ья]|феврал[ья]|марта?|апрел[ь�
 const dayMonth = new RegExp('(?<=\\d) (?=' + month + '(?!\\p{L}))', 'giu');
 const monthYear = new RegExp('(?<!\\p{L})(' + month + ') (?=\\d{4}(?!\\d))', 'giu');
 const shortWord = /(?<![\p{L}\p{N}@./_–-])(а|в|и|к|о|с|у|во|до|за|из|ко|на|не|ни|но|об|от|по|со|без|для|над|обо|под|при|про) (?=[«„“(]?[\p{L}\d№])/giu;
+const quotedNumberedTitle = /(«[^«»]*\p{L}) (?=\d+(?:\.\d+)*»)/gu;
+const standaloneVersionedTitle = /^(\s*\p{Lu}[\p{L}\p{M}‑–-]*) (?=\d+(?:\.\d+)+\s*$)/gu;
+const shortQuotedTitle = /«\p{L}[\p{L}\p{M}\d‑–-]*\u00a0\d+(?:\.\d+)*»/gu;
 
 // A number may also be an issue number, an address or a clause reference.
 // Bind counts in editorial prose using the things the site actually counts.
@@ -18,14 +21,17 @@ const countedTerms = [
   'куратор(?:а|ов)?', 'компани[яиюй]', 'галере[яиюй]', 'победител(?:ь|я|ей)',
   'экскурси[яиюй]', 'лекци[яиюй]', 'встреч[ауи]?', 'выстав(?:ка|ки|ок)', 'событи[еяй]',
   'проект(?:а|ов)?', 'работ[ауые]?', 'издани[еяй]', 'выпуск(?:а|ов)?', 'стат(?:ья|ьи|ей)',
+  'ваканси[яиюй]', 'газет(?:а|ы|у)?', 'книг(?:а|и|у)?', 'экземпляр(?:а|ов)?',
   'страниц[ауые]?', 'пункт(?:а|ов)?', 'мест[ао]?', 'объект(?:а|ов)?', 'высказывани[еяй]',
   'д(?:ень|ня|ней)', 'недел[яиюь]', 'месяц(?:а|ев)?', 'век(?:а|ов)?', 'метр(?:а|ов|ах|ам|ами)?',
   'миллион(?:а|ов)?', 'тысяч[аиу]?', 'млн', 'тыс', 'смерт(?:ь|и|ей)'
 ].join('|');
 const adjective = '[а-яё-]+(?:ая|яя|ый|ой|ий|ое|ее|ые|ие|ую|юю|ых|их|ого|его)';
-const count = new RegExp('(?<![\\p{L}\\p{N}.,:/_])' +
-  '(\\d+(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d+)?) (?=(?:' + adjective + ' )?(?:' +
-  countedTerms + ')(?!\\p{L}))', 'giu');
+const countStart = '(?<![\\p{L}\\p{N}.,:/_])';
+const countNumber = '\\d+(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d+)?';
+const countNoun = '(?:' + adjective + ' )?(?:' + countedTerms + ')(?!\\p{L})';
+const count = new RegExp(countStart + '(' + countNumber + ') (?=' + countNoun + ')', 'giu');
+const countedRange = new RegExp(countStart + countNumber + '–' + countNumber + '\\u00a0' + countNoun, 'giu');
 
 function formatCount(match, number, offset, text) {
   if (/(?:№|(?:пп?|подп|абз|ч|ст|стр|д)\.)\s$/iu.test(text.slice(Math.max(0, offset - 12), offset))) return match;
@@ -45,6 +51,8 @@ function russianSpacing(text) {
   // comma, after a punctuation dash, or between quantities stays available.
   return text.replace(shortWord, '$1\u00a0')
     .replace(/(?<![\p{L}\p{N}.,])12 (?=STOREEZ(?![\p{L}\p{N}]))/giu, '12\u00a0')
+    .replace(quotedNumberedTitle, '$1\u00a0')
+    .replace(standaloneVersionedTitle, '$1\u00a0')
     .replace(dayMonth, '\u00a0')
     .replace(monthYear, '$1\u00a0')
     .replace(count, formatCount)
@@ -128,6 +136,8 @@ export function typesetText(html) {
       // The festival description, project directory and About page share this compound.
       // Give narrow measures a word boundary before the browser breaks off its last letter.
       tokens[index] = wrapNames(heading ? headingHyphens(visible) : visible, homeProjectName)
+        .replace(shortQuotedTitle, '<span class="wrap-group">$&</span>')
+        .replace(countedRange, '<span class="wrap-group">$&</span>')
         .replace(/(?<![\p{L}\p{N}@./_-])(строй)(?=площад[ко])/giu, '$1\u00ad');
       offset = end;
     }

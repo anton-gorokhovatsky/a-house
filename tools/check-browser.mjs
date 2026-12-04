@@ -601,7 +601,8 @@ async function checkVisitorLinks(page, mobile) {
   await activate(chooseBooks);
   await page.waitForURL(url + 'press/books/');
   await page.getByRole('heading', {name:'Книги A–Press', level:1}).waitFor();
-  assert.deepEqual(await page.locator('.press-book-title').allInnerTexts(), bookCatalog.map(book => book.title));
+  const bookTitles = await page.locator('.press-book-title').allInnerTexts();
+  assert.deepEqual(bookTitles.map(title => title.replace(/\s+/gu, ' ')), bookCatalog.map(book => book.title));
   assert.deepEqual(await page.locator('.press-book .book-preview a').evaluateAll(links => links.map(link => link.href)), bookCatalog.map(book => book.href));
   await page.goBack();
   await page.waitForURL(url);

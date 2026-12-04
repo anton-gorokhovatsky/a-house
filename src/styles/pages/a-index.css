@@ -31,6 +31,7 @@
 }
 .index-destinations dt { font: 400 var(--type-card)/1.18 var(--display); }
 .index-destinations dd, .home-page .index-destinations dd > p { margin: 0; }
+.index-destinations dd { overflow-wrap: anywhere; }
 .index-photo { grid-area: photo; }
 .index-photo img { inline-size: 100%; block-size: auto; }
 .index-photo figcaption { margin-block-start: .45rem; }

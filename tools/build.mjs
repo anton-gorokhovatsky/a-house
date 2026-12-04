@@ -16,7 +16,7 @@ import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, render
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
-import { partnershipEmail, venues } from '../src/data/institution-pages.mjs';
+import { partnershipEmail, pressHistory, venues } from '../src/data/institution-pages.mjs';
 import { renderRentalPage } from './rental.mjs';
 import { clubPrograms } from '../src/data/club-programs.mjs';
 import { compareEventStarts } from '../src/js/schedule-dates.js';
@@ -417,6 +417,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace(/<!-- PROJECTS (\w+) -->/g, (_, group) => renderHomeProjects(projects, events, group))
       .replace('<!-- FESTIVAL EDITIONS -->', () => renderFestivalEditions(events))
       .replace('{{partnershipEmail}}', partnershipEmail)
+      .replace('{{pressHistory}}', () => escape(pressHistory))
       .replace('<!-- PRESS PRINT RELEASE -->', () => printReleases.map(release => release.press).join('\n'))
       .replace('<!-- CURRENT PRINT ISSUES -->', () => renderCurrentPrintIssues(currentPrintIssues))
       .replace('<!-- PRESS PERIODICALS -->', () => renderHomeProjects(periodicals, events, 'editions'))

@@ -20,10 +20,18 @@ const typesetSample = '<p>В\u00a0' + linkTag + 'Доме</a> до\u00a0<time>29
 if (typesetText(sample) !== typesetSample || typesetText('<p>(п. 2.4.1)</p>') !== '<p>(п.\u00a02.4.1)</p>') {
   errors.push('Typography must preserve inline markup, clause references and form values');
 }
-const countSample = '<p>19 <em>архитектурных</em> бюро и 10 экскурсий. 2 000 участников. Глубина — 101 метр. № 7 о дизайне. См. п. 2 статьи 6.</p>';
-const countExpected = '<p>19\u00a0<em>архитектурных</em> бюро и\u00a010\u00a0экскурсий. 2\u202f000\u00a0участников. Глубина\u00a0— 101\u00a0метр. №\u202f7 о\u00a0дизайне. См. п.\u00a02 статьи 6.</p>';
+const countSample = '<p>19 <em>архитектурных</em> бюро и 10 экскурсий. 2 000 участников. Глубина — 101 метр. № 7 о дизайне. См. п. 2 статьи 6.</p>' +
+  '<p>135 опубликованных вакансий. 27 газет и 3 книги. 3 000–5 000 экземпляров.</p>';
+const countExpected = '<p>19\u00a0<em>архитектурных</em> бюро и\u00a010\u00a0экскурсий. 2\u202f000\u00a0участников. Глубина\u00a0— 101\u00a0метр. №\u202f7 о\u00a0дизайне. См. п.\u00a02 статьи 6.</p>' +
+  '<p>135\u00a0опубликованных вакансий. 27\u00a0газет и\u00a03\u00a0книги. <span class="wrap-group">3 000–5 000\u00a0экземпляров</span>.</p>';
 if (typesetText(countSample) !== countExpected) {
   errors.push('A count must stay with its noun or first adjective, including across markup');
+}
+const numberedTitles = '<p>Книга «Архитектура <em>2.0</em>» и выставка «Архитектура 1.0».</p><h3>Архитектура 1.0</h3><p>Переулок, 20.</p>';
+const formattedNumberedTitles = '<p>Книга «Архитектура\u00a0<em>2.0</em>» и\u00a0выставка <span class="wrap-group">«Архитектура\u00a01.0»</span>.</p>' +
+  '<h3>Архитектура\u00a01.0</h3><p>Переулок, 20.</p>';
+if (typesetText(numberedTitles) !== formattedNumberedTitles) {
+  errors.push('Keep a short title with its number, including across inline markup');
 }
 const role = '<p>Сооснователь и генеральный директор 12 <em>STOREEZ</em>, но под другим названием.</p>';
 const formattedRole = '<p>Сооснователь и\u00a0генеральный директор 12\u00a0<em>STOREEZ</em>, но\u00a0под\u00a0другим названием.</p>';
