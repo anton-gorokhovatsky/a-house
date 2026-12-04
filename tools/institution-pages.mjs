@@ -32,6 +32,9 @@ function sectionContent(section) {
   const opening = section.opening ? `<p>${escape(section.opening.text)}</p>` : '';
   const media = section.opening?.photo ? `<div class="institution-photos photo-natural-width">${figure(section.opening.photo)}</div>` : '';
   const paragraphs = (section.paragraphs || []).map(text => '<p>' + escape(text) + '</p>').join('\n');
+  const figures = section.figures ? '<ul class="institution-figures" role="list">' + section.figures.map(figure =>
+    `<li><strong>${escape(figure.value)}</strong><span>${escape(figure.label)}</span></li>`
+  ).join('') + '</ul>' : '';
   const entriesId = escape(section.id) + '-entries';
   const entriesHeading = section.entriesTitle ? `<h3 class="institution-entries-title" id="${entriesId}">${escape(section.entriesTitle)}</h3>` : '';
   const entriesIntro = section.entriesIntro ? `<p class="institution-entries-intro">${escape(section.entriesIntro)}</p>` : '';
@@ -49,7 +52,7 @@ function sectionContent(section) {
     <p class="institution-film-status" role="status"></p>
     <a class="institution-film-link" href="https://www.youtube.com/watch?v=${escape(section.video)}">Смотреть фильм на YouTube</a>` : '';
   const program = section.program ? '<!-- VENUE PROGRAM ' + section.program + ' -->' : '';
-  return opening + paragraphs + program + items + formats + people + links(section.links) + media + photos + video;
+  return opening + paragraphs + figures + program + items + formats + people + links(section.links) + media + photos + video;
 }
 
 function sectionHeading(section) {

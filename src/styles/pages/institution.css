@@ -110,6 +110,31 @@
   padding: 0;
 }
 
+.institution-page .institution-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--group);
+  list-style: none;
+  margin-block-end: 0;
+  padding: 0;
+}
+
+.institution-figures li {
+  display: grid;
+  gap: .25em;
+  align-content: start;
+  hyphens: manual;
+  overflow-wrap: anywhere;
+}
+
+.institution-figures strong {
+  font: 400 var(--type-subsection)/1 var(--display);
+}
+
+@media (width < 34em) {
+  .institution-figures li:first-child { grid-column: 1 / -1; }
+}
+
 .home-page .institution-page .institution-links {
   display: flex;
   flex-wrap: wrap;
@@ -153,6 +178,16 @@
 
 .institution-entries dd {
   margin-top: .35rem;
+}
+
+#tchoban .institution-entries {
+  row-gap: max(1.75rem, calc(var(--group) * .66));
+}
+
+#tchoban .institution-entries dt {
+  font: 400 var(--type-card)/1.16 var(--display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .home-page .institution-copy > .institution-entries-title {
