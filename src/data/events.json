@@ -119,18 +119,12 @@
   {
     "id": "ai-adoption-in-business",
     "title": "Внедрение ИИ в бизнес: как преодолеть сопротивление команды, повысить эффективность и продолжать расти без роста ФОТ",
-    "start": "2026-12-07", "end": "2026-12-07", "time": "19:00", "endTime": "21:00",
+    "start": "2026-12-07", "end": "2026-12-07", "listing": "unconfirmed",
     "kind": "Встреча", "venueId": "entrepreneur", "address": "Зал Мамонтова, Малый Каретный пер., 11, стр. 10",
-    "summary": "Алексей Бирюков, основатель Idaproject, обсудит с Виталием Климовым из Точка Банка, как команда внедряет ИИ в продукты и оценивает выгоду от этих затрат.",
-    "home": "card",
-    "homePhoto": {
-      "file": "media/home/ai-adoption-in-business-1280.webp", "width": 1280, "height": 590,
-      "alt": "Прозрачные кресла и светлая деревянная стена в лекционном зале",
-      "caption": "Фото из анонса Дома предпринимателя"
-    },
-    "price": "3 000 ₽",
-    "booking": { "url": "https://dompred.ru/events/vnedrenie-ii-v-biznes-kak-preodolet-soprotivlenie-komandy-povysit-effektivnost-i-prodolzhat-rasti-be#vnedrenie-ii-v-biznes-kak-preodolet-soprotivlenie-komandy-povysit-effektivnost-i-prodolzhat-rasti-be", "label": "Записаться" },
-    "links": [{ "url": "https://dompred.ru/events/vnedrenie-ii-v-biznes-kak-preodolet-soprotivlenie-komandy-povysit-effektivnost-i-prodolzhat-rasti-be", "label": "Страница встречи", "role": "event-page" }]
+    "summary": "Дом предпринимателя анонсировал встречу на 7 декабря. Сейчас её нет в программе Дома.",
+    "detail": "Алексей Бирюков, основатель Idaproject, собирался обсудить с Виталием Климовым из Точка Банка, как команда внедряет ИИ в продукты и оценивает результаты.",
+    "home": false,
+    "links": [{ "url": "https://dompred.ru/events", "label": "Программа Дома предпринимателя" }]
   },
   {
     "id": "entrepreneur-growth-capital",
@@ -174,7 +168,7 @@
     "id": "international-talent-moscow",
     "moscowBusiness": { "anchor": "meeting-2", "image": "Rectangle_25-095858c89629.webp", "imageAlt": "Два собеседника в креслах напротив друг друга" },
     "title": "Иностранные таланты в Москве: как привлекать лучших специалистов",
-    "start": "2026-12-11", "end": "2026-12-11", "time": "18:30",
+    "start": "2026-12-11", "end": "2026-12-11", "time": "18:30", "endTime": "20:00",
     "kind": "Деловая сессия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "Участники обсудят, как московские компании нанимают специалистов из других стран, помогают им освоиться и какие меры поддержки предлагает город.",
     "home": "card",
@@ -184,11 +178,33 @@
     "id": "retail-robotics",
     "moscowBusiness": { "anchor": "meeting-3", "image": "Rectangle_24-72c8fb2f637d.png", "imageAlt": "Ювелирные украшения в изгибающейся стеклянной витрине" },
     "title": "Ритейл будущего: как роботы меняют магазины, склады и клиентский опыт",
-    "start": "2026-12-14", "end": "2026-12-14", "time": "18:30",
+    "start": "2026-12-14", "end": "2026-12-14", "time": "18:30", "endTime": "20:00",
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "Участники разберут, какие задачи в магазинах и на складах уже выполняют роботы и как это меняет работу сотрудников и обслуживание покупателей.",
     "home": "card",
     "booking": { "url": "https://a-housefest.timepad.ru/event/4324817/", "label": "Страница встречи на Timepad" }
+  },
+  {
+    "id": "entrepreneur-partnership-skills",
+    "title": "«Партнёроспособность»: компетенция, которой нужно учиться",
+    "start": "2026-12-16", "end": "2026-12-16", "time": "19:30",
+    "kind": "Встреча с амбассадором", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
+    "summary": "Гор Нахапетян, сооснователь Московской школы управления «Сколково», расскажет, как договариваться с партнёрами и сохранять доверие в кризис.",
+    "home": "card",
+    "price": "5 000 ₽",
+    "booking": { "url": "https://dompred.ru/events/partneresposobnost#partneresposobnost", "label": "Записаться" },
+    "links": [{ "url": "https://dompred.ru/events/partneresposobnost", "label": "Страница встречи", "role": "event-page" }]
+  },
+  {
+    "id": "entrepreneur-mastermind-2027",
+    "title": "Мастермайнд «2027 без сахара»",
+    "start": "2026-12-17", "end": "2026-12-17", "time": "19:00",
+    "kind": "Мастермайнд", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
+    "summary": "Анастасия Кучерова проведёт встречу, на которой участники выберут главную ставку для бизнеса на 2027 год и проверят её в группе предпринимателей вместе с экспертом Точка Банка.",
+    "home": "card",
+    "price": "4 000 ₽",
+    "booking": { "url": "https://dompred.ru/events/mastermaynd-2027-bez-sakhara#mastermaynd-2027-bez-sakhara", "label": "Записаться" },
+    "links": [{ "url": "https://dompred.ru/events/mastermaynd-2027-bez-sakhara", "label": "Страница мастермайнда", "role": "event-page" }]
   },
   {
     "id": "retail-shelf-space",
@@ -211,6 +227,16 @@
     "home": "card",
     "booking": { "url": "https://a-housefest.timepad.ru/event/4322478/", "label": "Страница встречи на Timepad" },
     "links": [{ "url": "https://easyon.ist/program", "label": "Расписание вечера" }]
+  },
+  {
+    "id": "entrepreneur-new-year-quiz",
+    "title": "Новогодняя вечеринка и предпринимательский квиз",
+    "start": "2026-12-23", "end": "2026-12-23", "time": "19:30",
+    "kind": "Квиз", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
+    "summary": "Команда «Квиз, плиз!» проведёт игру с вопросами о бизнесе, предпринимателях и брендах. После игры — награждение и вечеринка с диджеем.",
+    "access": "Мест нет",
+    "price": "9 000 ₽",
+    "links": [{ "url": "https://dompred.ru/events/novogodnyaya-vecherinka-i-predprinimatelskiy-kviz", "label": "Страница квиза", "role": "event-page" }]
   },
   {
     "id": "a-forum-2026", "projectId": "a-forum", "title": "Первый A–Forum о гостиничной индустрии",
