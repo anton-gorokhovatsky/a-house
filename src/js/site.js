@@ -107,7 +107,9 @@ window.addEventListener('keydown', event => {
 document.addEventListener('scrollend', () => { followingAnchor = false; });
 window.addEventListener('pagehide', () => { followingAnchor = false; });
 function fitReadingText() {
-  const largeType = parseFloat(getComputedStyle(document.documentElement).fontSize) > 20;
+  const root = document.documentElement;
+  const largeType = parseFloat(getComputedStyle(root).fontSize) > 20;
+  root.toggleAttribute('data-large-reading-text', largeType);
   for (const board of readingBoards) {
     board.classList.toggle('reading-flow', largeType || (reduced.matches && board.hasAttribute('data-cycling-copy')));
   }

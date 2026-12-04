@@ -24,6 +24,12 @@
   .home-page { --link-list-target: 44px; }
 }
 .editorial-pair { align-items: start; align-content: start; }
+@media (width > 61.25em) and (min-height: 42em) {
+  :where(html:not([data-large-reading-text])) .sticky-section-heading {
+    position: sticky;
+    inset-block-start: calc(var(--site-header-height) + 1rem);
+  }
+}
 .home-page #t-header.home-masthead {
   --menu-link-gap: clamp(.85rem, 1.75vw, 1.6rem);
   position: relative;
@@ -552,6 +558,9 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 }
 @container projects (min-width: 56rem) {
   .home-page .home-project-list .home-project-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container projects (width < 46em) {
+  .home-direction-heading { position: static; }
 }
 @container projects (max-width: 26em) {
   .home-project-navigation { gap: 0 1em; }

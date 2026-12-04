@@ -301,6 +301,35 @@ async function checkSharedPageLayout(page) {
   assert.equal(cover, articleTitle, 'A narrow publication cover starts at the reading column edge');
 }
 
+async function checkSectionHeadingScroll(page, mobile) {
+  await page.goto(url + 'about/#principles');
+  const { entry, middle, end, endBottom, boundary, mastheadBottom } = await page.locator('#principles').evaluate(async section => {
+    await document.fonts.ready;
+    const heading = section.querySelector('h2');
+    const pause = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    await pause();
+    const entry = heading.getBoundingClientRect().top;
+    scrollBy({ top: 260, behavior: 'instant' });
+    await pause();
+    const middle = heading.getBoundingClientRect();
+    const mastheadBottom = document.getElementById('t-header').getBoundingClientRect().bottom;
+    const sectionBottom = section.getBoundingClientRect().bottom;
+    scrollBy({ top: sectionBottom - middle.top - middle.height / 2, behavior: 'instant' });
+    await pause();
+    const end = heading.getBoundingClientRect();
+    const boundary = section.getBoundingClientRect().bottom;
+    return { entry, middle: middle.top, end: end.top, endBottom: end.bottom, boundary, mastheadBottom };
+  });
+  assert.ok(entry >= mastheadBottom - 1, 'The first house opens below the masthead');
+  if (mobile) {
+    assert.ok(middle < 0, 'A stacked heading scrolls with the copy');
+  } else {
+    assert.ok(middle >= mastheadBottom && Math.abs(entry - middle) <= 1, 'The side heading stays below the masthead');
+    assert.ok(end < middle - 1 && endBottom <= boundary + 1, 'The heading leaves with the end of its section');
+  }
+}
+
 async function checkReadingReturn(page, mobile) {
   const friendLabel = membershipSettings('friend') ? 'Оформить подписку A–Friend' : 'Условия подписки A–Friend';
   const form = page.locator('#friend-form');
@@ -2015,6 +2044,7 @@ async function checkWebKit() {
   await checkJournalAndSearch(phone, true);
   await checkHomeIllustratedEvent(phone);
   await checkMobileExhibition(phone);
+  await checkSectionHeadingScroll(phone, true);
   await phone.goto(url + '#visit');
   await checkSkipLink(phone, 'visit', nextTab);
   await checkArchiveMonths(phone);
@@ -2029,6 +2059,7 @@ async function checkWebKit() {
 
   const desktop = await browserPage({viewport: {width: 1511, height: 900}, reducedMotion: 'reduce'});
   await checkHomeNavigation(desktop);
+  await checkSectionHeadingScroll(desktop, false);
   await checkFeaturePages(desktop, url, {mobile: false, nextTab});
   await desktop.close();
   console.log('WebKit desktop: enlarged menu, project pages, keyboard controls and dialog focus.');
@@ -2060,6 +2091,7 @@ async function checkChrome(launchOptions) {
     });
     await checkMembershipLayout(page);
     await checkSharedPageLayout(page);
+    await checkSectionHeadingScroll(page, mobile);
     await checkJournalAndSearch(page, mobile);
     await checkHomeRoutes(page, mobile);
     const link = page.getByRole('main').getByRole('heading', { name: /^Дом\s+A[–‑-]House$/i, level: 1 });

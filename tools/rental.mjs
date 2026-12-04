@@ -82,7 +82,7 @@ async function houseDetails(house, fileSize) {
     <div class="rental-room-list">${house.rooms.map((room, i) => roomEntry(house, room, i)).join('\n')}</div>
   </section>
   <section class="rental-terms" id="terms" aria-labelledby="terms-title">
-    <h2 id="terms-title">Условия аренды</h2>
+    <h2 id="terms-title" class="sticky-section-heading">Условия аренды</h2>
     <div><p>${escape(house.seating)}</p><p>${escape(house.services)}</p><p>${escape(house.booking)}</p>
       <div class="home-links rental-rules">${rules.join(' ')}</div>
     </div>

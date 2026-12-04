@@ -57,10 +57,12 @@ function sectionContent(section) {
 
 function sectionHeading(section) {
   const id = escape(section.id) + '-title';
-  const heading = `<h2 id="${id}">${escape(section.title)}</h2>`;
-  if (!section.formats?.length) return heading;
+  const hasFormats = Boolean(section.formats?.length);
+  const sticky = section.people || hasFormats ? '' : ' class="sticky-section-heading"';
+  const heading = `<h2 id="${id}"${sticky}>${escape(section.title)}</h2>`;
+  if (!hasFormats) return heading;
   const bookmarks = links(section.formats.map(format => ({ label: format.title, href: '#' + format.id })));
-  return `<div class="institution-formats-index">${heading}<nav aria-labelledby="${id}">${bookmarks}</nav></div>`;
+  return `<div class="institution-formats-index sticky-section-heading">${heading}<nav aria-labelledby="${id}">${bookmarks}</nav></div>`;
 }
 
 export function isInstitutionPage(slug) {

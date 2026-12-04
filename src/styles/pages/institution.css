@@ -236,10 +236,6 @@
   .institution-format-photo { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
 }
 
-@media (width > 61.25em) and (min-height: 42em) {
-  .institution-formats-index { position: sticky; inset-block-start: calc(var(--site-header-height) + 1rem); }
-}
-
 .partnership-parent-link {
   display: inline-flex;
   align-items: center;

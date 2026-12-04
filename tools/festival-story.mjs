@@ -18,12 +18,16 @@ function storyPhoto(photo, event, priority = false) {
 function storySection(section, event, attendance) {
   const { id, title, paragraphs = [], entries = [], photo, links = [] } = section;
   const titleId = 'heading-' + escape(id);
+  const sticky = photo ? '' : ' class="sticky-section-heading"';
+  const hasCopy = paragraphs.length || attendance || links.length;
   return `<section class="fest-story-section" id="${escape(id)}" tabindex="-1" aria-labelledby="${titleId}">
     <header class="fest-story-heading">
-      <h2 id="${titleId}">${storyHeading(title)}</h2>
-      ${paragraphs.map(text => '<p>' + escape(text) + '</p>').join('\n')}
-      ${attendance ? '<p>' + escape(attendance) + '</p>' : ''}
-      ${links.length ? `<div class="home-links fest-links">${links.map(item => link(item.url, item.label)).join('\n')}</div>` : ''}
+      <h2 id="${titleId}"${sticky}>${storyHeading(title)}</h2>
+      ${hasCopy ? `<div class="fest-story-copy">
+        ${paragraphs.map(text => '<p>' + escape(text) + '</p>').join('\n')}
+        ${attendance ? '<p>' + escape(attendance) + '</p>' : ''}
+        ${links.length ? `<div class="home-links fest-links">${links.map(item => link(item.url, item.label)).join('\n')}</div>` : ''}
+      </div>` : ''}
     </header>
     ${storyPhoto(photo, event)}
     ${entries.length ? `<ul class="fest-story-entries" role="list">${entries.map(entry =>

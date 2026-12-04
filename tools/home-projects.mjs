@@ -24,7 +24,7 @@ export function renderProjectDirectory(directions) {
       </a>
     </li>`).join('\n');
     return `<section class="home-direction" id="${sectionId}" tabindex="-1" aria-labelledby="title-${sectionId}">
-      <header class="home-direction-heading">
+      <header class="home-direction-heading sticky-section-heading">
         <h3 id="title-${sectionId}">${escape(indexLabel)}</h3>
         <p class="home-direction-brand">${href ? link(href, name) : escape(name)}</p>
       </header>

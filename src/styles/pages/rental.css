@@ -51,7 +51,7 @@
 }
 .rental-room .home-links a, .rental-terms a { min-block-size: 44px; align-content: center; }
 .rental-room .home-links { margin-block-start: .35em; gap: 0 1.25rem; }
-.rental-terms { display: grid; gap: 1rem var(--group); }
+.rental-terms { display: grid; align-items: start; gap: 1rem var(--group); }
 .home-page .rental-terms p, .home-page .rental-section-head p { max-inline-size: 56ch; }
 .home-page .rental-terms p + p, .rental-rules { margin-block-start: .8rem; }
 .rental-rules a { max-inline-size: 100%; }
