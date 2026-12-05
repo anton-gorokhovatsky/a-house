@@ -32,6 +32,15 @@
     "links": [{ "url": "https://dompred.ru/events/marketing-mastermind", "label": "Страница встречи", "role": "event-page" }]
   },
   {
+    "id": "technopark-owner-discussion-2026-11-26",
+    "title": "Технопарк глазами собственника: зачем девелоперу этот формат",
+    "start": "2026-11-26", "end": "2026-11-26",
+    "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "Участники обсудили, как выбрать площадку для технопарка, оценить спрос со стороны будущих резидентов и рассчитать экономику проекта с учётом эксплуатации.",
+    "home": false,
+    "links": [{ "url": "https://t.me/ahouseproject/10965", "label": "Отчёт A–House", "role": "report" }]
+  },
+  {
     "id": "business-decisions-galper",
     "title": "Развилки большого бизнеса: решения, которые определяют будущее",
     "start": "2026-11-27", "end": "2026-11-27", "time": "19:30", "endTime": "21:00",
