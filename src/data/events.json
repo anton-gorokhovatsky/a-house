@@ -327,6 +327,14 @@
     ]
   },
   {
+    "id": "rbc-visionaries-second-life", "title": "Вторая жизнь — всему",
+    "start": "2026-10-22", "end": "2026-10-22", "kind": "Паблик-ток",
+    "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "На встрече «РБК Визионеры» и A–House обсудили, как продлить жизнь зданиям, сократить отходы в ресторанах и вернуть ненужную одежду в оборот.",
+    "home": false,
+    "links": [{ "url": "https://style.rbc.ru/visionaries/6adb3be2a52cf094df5dead8", "label": "Репортаж «РБК Стиль»", "role": "report" }]
+  },
+  {
     "id": "dom-predprinimatelya-opening", "title": "Открытие Дома предпринимателя",
     "start": "2026-10-21", "end": "2026-10-21", "kind": "Открытие",
     "venueId": "entrepreneur", "address": "Малый Каретный пер., 11, стр. 10",
