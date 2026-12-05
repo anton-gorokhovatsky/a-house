@@ -1,5 +1,35 @@
 [
   {
+    "id": "longevity-starts-with-place",
+    "title": "Longevity начинается со среды",
+    "start": "2026-11-03", "end": "2026-11-03",
+    "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "На встрече A–House и Ricci архитекторы и девелоперы обсудили, как городская среда влияет на качество жизни и как применять выводы совместного исследования о долголетии в проектировании.",
+    "home": false,
+    "links": [{ "url": "https://t.me/ricci_ru/3961", "label": "Видеоотчёт Ricci", "role": "report" }]
+  },
+  {
+    "id": "becoming-a-habit",
+    "title": "Стать своим. Как бизнес занимает место в жизни людей",
+    "start": "2026-11-11", "end": "2026-11-11",
+    "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "На второй встрече A–House и Т–Бизнеса обсудили, почему люди возвращаются в любимые места и как доверие к сервису превращает разовый визит в привычку.",
+    "home": false,
+    "links": [{ "url": "https://t.me/ahouseproject/10562", "label": "Отчёт A–House", "role": "report" }]
+  },
+  {
+    "id": "light-of-time-vernissage",
+    "title": "Вернисаж выставки «Здесь и сейчас. Свет времени»",
+    "start": "2026-11-16", "end": "2026-11-16",
+    "kind": "Вернисаж", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "На вернисаже A–House и restore: медиаторы познакомили гостей с работами участников конкурса мобильной фотографии. Вечер продолжился фортепианной музыкой в пиано-баре.",
+    "home": false,
+    "links": [
+      { "url": "https://t.me/ahouseproject/10646", "label": "Фоторепортаж A–House", "role": "report" },
+      { "url": "@@ROOT@@calendar/light-of-time/", "label": "О выставке" }
+    ]
+  },
+  {
     "id": "light-of-time",
     "title": "Здесь и сейчас. Свет времени",
     "start": "2026-11-17", "end": "2026-11-29",
@@ -20,6 +50,24 @@
     "links": [{ "url": "https://t.me/ahouseproject/10736?single", "label": "Фоторепортаж A–House в Telegram", "role": "report" }],
     "access": "Экскурсия с медиатором длится 40 минут. Вход по записи.",
     "booking": { "url": "https://ahouse.timepad.ru/event/4293210/", "label": "Записаться на экскурсию" }
+  },
+  {
+    "id": "ground-floor-business",
+    "title": "Первые этажи новостроек: как выбрать арендаторов и сервисы",
+    "start": "2026-11-20", "end": "2026-11-20",
+    "kind": "Бизнес-завтрак", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "На встрече с «Малым бизнесом Москвы» девелоперы обсудили, какие помещения подходят для кафе, клиник и других сервисов и что предусмотреть при проектировании первых этажей.",
+    "home": false,
+    "links": [{ "url": "https://t.me/ahouseproject/10946", "label": "Отчёт A–House", "role": "report" }]
+  },
+  {
+    "id": "anatomy-of-returns",
+    "title": "Анатомия доходности: от пассивных вкладов к умным сделкам",
+    "start": "2026-11-24", "end": "2026-11-24",
+    "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "На встрече Московского венчурного фонда и Friendly VC участники обсудили стратегии семейных офисов и сравнили прямые вложения в бизнес с депозитами, биржевыми инструментами и недвижимостью.",
+    "home": false,
+    "links": [{ "url": "https://t.me/moscowvc/1080", "label": "Отчёт Московского венчурного фонда", "role": "report" }]
   },
   {
     "id": "marketing-mastermind",
@@ -52,6 +100,15 @@
     "links": [{ "url": "https://dompred.ru/events/daniel-galper", "label": "Страница встречи", "role": "event-page" }]
   },
   {
+    "id": "a-sport-equilibrium-presentation",
+    "title": "Презентация A–Sport «Равновесие»",
+    "start": "2026-11-27", "end": "2026-11-27",
+    "kind": "Презентация", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "На презентации пятого выпуска A–Sport, подготовленного с «РБК Качество жизни», Евгений Тихонович поговорил с нейрофизиологом Вячеславом Дубыниным о работе мозга, усталости и восстановлении.",
+    "home": false,
+    "links": [{ "url": "https://style.rbc.ru/invest/6b0d24b57165232b249e5dd3", "label": "Репортаж «РБК Стиль»", "role": "report" }]
+  },
+  {
     "id": "eliseev-gastronomy",
     "title": "Жить со вкусом: империя Елисеевых",
     "start": "2026-11-28", "end": "2026-11-28", "time": "13:00", "endTime": "15:00",
@@ -61,6 +118,15 @@
     "price": "2 500 ₽",
     "booking": { "url": "https://dompred.ru/events/eliseeva-gastronomy-and-trade#eliseeva-gastronomy-and-trade", "label": "Записаться" },
     "links": [{ "url": "https://dompred.ru/events/eliseeva-gastronomy-and-trade", "label": "Страница лекции", "role": "event-page" }]
+  },
+  {
+    "id": "industrial-architecture-technoparks",
+    "title": "Архитектура индустриальных объектов: как спроектировать технопарк, который нужен резидентам",
+    "start": "2026-11-30", "end": "2026-11-30",
+    "kind": "Бизнес-завтрак",
+    "summary": "Архитекторы и девелоперы разобрали на примерах московских технопарков, как совместить выразительный облик, удобные для резидентов планировки и бюджет проекта.",
+    "home": false,
+    "links": [{ "url": "https://t.me/mos_tech/1073", "label": "Отчёт ДТИ Москвы", "role": "report" }]
   },
   {
     "id": "architectural-photography",
