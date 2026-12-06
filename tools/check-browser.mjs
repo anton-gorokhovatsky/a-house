@@ -1499,10 +1499,11 @@ async function checkHomeRoutes(page, mobile) {
   const places = await section('visit').locator('.home-places > article').evaluateAll(async houses => {
     await document.fonts.ready;
     return houses.map(house => {
+      const {top, bottom, left, width} = house.getBoundingClientRect();
       const links = house.querySelector('.home-links').getBoundingClientRect();
       const photo = house.querySelector('.home-place-media').getBoundingClientRect();
       const events = house.querySelector('[data-venue-program]')?.getBoundingClientRect();
-      return { linksEnd: links.bottom, photoStart: photo.top, photoEnd: photo.bottom, eventsStart: events?.top };
+      return { top, bottom, left, width, linksEnd: links.bottom, photoStart: photo.top, photoEnd: photo.bottom, eventsStart: events?.top };
     });
   });
   assert.equal(places.length, 3);
@@ -1512,9 +1513,12 @@ async function checkHomeRoutes(page, mobile) {
     'Current houses show their photos before listing events');
   assert.equal(places[2].eventsStart, undefined, 'The first house has an archive rather than an events programme');
   if (!mobile) {
-    const firstRow = page.viewportSize().width >= 1200 ? places : places.slice(0, 2);
-    assert.ok(firstRow.every(place => Math.abs(place.photoStart - firstRow[0].photoStart) < 1),
-      'The house photos in a row share a top edge');
+    const [house, entrepreneur, firstHouse] = places;
+    assert.ok(house.left < entrepreneur.left && Math.abs(house.photoStart - entrepreneur.photoStart) < 1,
+      'The two current houses sit side by side with their photos aligned');
+    assert.ok(firstHouse.top > Math.max(house.bottom, entrepreneur.bottom) &&
+      Math.abs(firstHouse.left - house.left) < 1 && Math.abs(firstHouse.width - house.width) < 1,
+      'The first house occupies the left column on the next row');
   }
   const visitHeadingStyle = await headingStyle('#visit-heading');
   await checkSkipLink(page, 'visit');
