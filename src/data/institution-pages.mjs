@@ -31,7 +31,7 @@ export const institutionPages = {
     lead: 'A–House — платформа по развитию архитектуры, дизайна и городской среды. В 2023 году её основала архитектор Дарья Белякова.',
     intro: 'В Доме A–House проходят выставки и лекции. Команда издаёт книги и журналы об архитектуре и проводит фестиваль A–Fest.',
     photo: photo('0-Zahod-18-03-23-958-8080790b1f50.webp', 1385, 1209, 'Участница встречи склонилась над архитектурным макетом'),
-    links: [link(firstHouse.title, '#principles'), link('Направления A–House', '#directions'), link('Патроны A–House', '#patrons')],
+    links: [link(firstHouse.title, '#' + firstHouse.aboutSection), link('Направления A–House', '#directions'), link('Патроны A–House', '#patrons')],
     sections: [
       {
         id: 'figures', title: 'A–House в цифрах',
@@ -43,7 +43,7 @@ export const institutionPages = {
         ]
       },
       {
-        id: 'principles', title: firstHouse.title,
+        id: firstHouse.aboutSection, title: firstHouse.title,
         paragraphs: [
           firstHouse.opening.text,
           firstHouse.festival.text,
@@ -122,7 +122,7 @@ export const institutionPages = {
         paragraphs: ['Штаб-квартира A–House занимает бывший доходный дом 1895 года. В Салоне на втором этаже проходят выставки, лекции и клубные ужины. Рядом находится Малый кабинет с архитектурными макетами.',
           'На третьем этаже — Гостиная с библиотекой и Большой кабинет. В мансарде устроен пиано-бар T–Private.'],
         photos: [photo('01_View150000-f2b1799ea399.png', 1789, 1047, 'Светлый зал с длинными рядами столов и стульев')],
-        links: [link('Как устроен Дом в Большом Афанасьевском', houseStory), link(firstHouse.title, '@@ROOT@@about/#principles')]
+        links: [link('Как устроен Дом в Большом Афанасьевском', houseStory), link(firstHouse.title, '@@ROOT@@about/#' + firstHouse.aboutSection)]
       },
       {
         id: 'cafe', title: 'A–House Café × Finch',

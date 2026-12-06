@@ -1,6 +1,7 @@
 // Презентация A–House, слайд «Первый дом A–House», и архив открытия.
 export const firstHouse = {
   title: 'Первый Дом A–House',
+  aboutSection: 'principles',
   photo: {
     file: '230330000250140015-53791ce8a42a.jpg',
     width: 1680,
