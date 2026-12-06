@@ -1503,20 +1503,28 @@ async function checkHomeRoutes(page, mobile) {
       const links = house.querySelector('.home-links').getBoundingClientRect();
       const photo = house.querySelector('.home-place-media').getBoundingClientRect();
       const events = house.querySelector('[data-venue-program]')?.getBoundingClientRect();
-      return { top, bottom, left, width, linksEnd: links.bottom, photoStart: photo.top, photoEnd: photo.bottom, eventsStart: events?.top };
+      const story = house.querySelector('.project-examples')?.getBoundingClientRect();
+      return {
+        top, bottom, left, width, linksEnd: links.bottom, photoStart: photo.top, photoEnd: photo.bottom,
+        eventsStart: events?.top, eventsEnd: events?.bottom, storyStart: story?.top, storyEnd: story?.bottom
+      };
     });
   });
   assert.equal(places.length, 3);
   assert.ok(places.every(({linksEnd, photoStart}) => linksEnd <= photoStart),
     'Every house introduces the place before showing its photo');
-  assert.ok(places.slice(0, 2).every(({photoEnd, eventsStart}) => photoEnd <= eventsStart),
-    'Current houses show their photos before listing events');
-  assert.equal(places[2].eventsStart, undefined, 'The first house has an archive rather than an events programme');
+  const [house, entrepreneurHouse, firstHouse] = places;
+  const gapsWithinCards = [house, entrepreneurHouse].flatMap(({photoEnd, eventsStart, eventsEnd, storyStart}) =>
+    [eventsStart - photoEnd, storyStart - eventsEnd]);
+  assert.ok(Math.min(...gapsWithinCards) >= 0 && Math.max(...gapsWithinCards) - Math.min(...gapsWithinCards) < 1,
+    'Each house keeps its photo, programme and story together independently of the other column');
+  assert.ok(firstHouse.top - Math.max(house.storyEnd, entrepreneurHouse.storyEnd) > Math.max(...gapsWithinCards),
+    'The next card is separated by more space than the materials within a card');
+  assert.equal(firstHouse.eventsStart, undefined, 'The first house has no upcoming programme');
   if (!mobile) {
-    const [house, entrepreneur, firstHouse] = places;
-    assert.ok(house.left < entrepreneur.left && Math.abs(house.photoStart - entrepreneur.photoStart) < 1,
+    assert.ok(house.left < entrepreneurHouse.left && Math.abs(house.photoStart - entrepreneurHouse.photoStart) < 1,
       'The two current houses sit side by side with their photos aligned');
-    assert.ok(firstHouse.top > Math.max(house.bottom, entrepreneur.bottom) &&
+    assert.ok(firstHouse.top > Math.max(house.bottom, entrepreneurHouse.bottom) &&
       Math.abs(firstHouse.left - house.left) < 1 && Math.abs(firstHouse.width - house.width) < 1,
       'The first house occupies the left column on the next row');
   }
@@ -1527,6 +1535,8 @@ async function checkHomeRoutes(page, mobile) {
   await page.goto(url);
   assert.equal(await section('visit').locator('[data-venue-program]:visible').count(), 0,
     'The overview lists events in the programme section');
+  assert.equal(await section('visit').locator('.home-places > article:visible').count(), 2,
+    'The overview shows only the two current houses');
   const chapterStyle = await headingStyle('#home-friend-title');
   const aboutProject = page.locator('.home-introduction').getByRole('link', { name: 'Об A–House', exact: true });
   assert.ok(await aboutProject.isVisible(), 'The homepage introduction links directly to the project');

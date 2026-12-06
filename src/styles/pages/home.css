@@ -339,7 +339,8 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-friend-promo-inner { grid-template-columns: minmax(0, .9fr) minmax(0, 1.12fr); }
 }
 .home-places {
-  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--group);
+  --place-row-gap: calc(var(--group) + var(--story-gap));
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--place-row-gap) var(--group);
 }
 .home-industry-layout { display: grid; gap: var(--group); align-items: start; }
 .home-bureaus { display: grid; gap: .7rem; }
@@ -380,6 +381,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 }
 .home-editorial .home-places article > p:not(.home-kicker) { max-width: 39em; }
 .home-places .home-links { margin-block-start: 1.2rem; }
+.home-place-materials { display: grid; row-gap: var(--story-gap); }
 .home-place-media img { width: 100%; aspect-ratio: 1.65; height: auto; object-fit: cover; }
 .home-place-media figcaption { margin-block-start: .35rem; }
 .home-page .home-places h3 { margin-block-end: .1rem; }
@@ -387,14 +389,12 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page .home-places .home-address { margin-block-end: .35rem; }
 .home-places .home-map-link { display: inline-block; min-block-size: 44px; align-content: center; }
 .home-visit-info { max-inline-size: 39em; }
-.home-page .home-visit .project-examples { margin-block-start: var(--story-gap); }
 .home-places .project-examples p { max-width: 44ch; color: var(--quiet); }
 .home-page .home-editorial :is(.home-places h3, .editorial-pair-title, .home-community h3) a {
   color: inherit; text-decoration: underline; text-decoration-color: var(--link-underline-color); text-underline-offset: var(--link-underline-offset); text-decoration-thickness: 1px;
 }
 .venue-program ul { list-style: none; margin: 0; padding: 0; }
-.home-places > article > .venue-program { margin-block-start: var(--story-gap); }
-#overview:not([data-view="visit"]):not(:has(#visit:target, #visit :target)) .home-places > article > .venue-program {
+#overview:not([data-view="visit"]):not(:has(#visit:target, #visit :target:not(.home-overview-only))) .home-places :is(.venue-program, #first-house) {
   display: none;
 }
 .venue-program li { position: relative; display: grid; justify-items: start; align-content: start; row-gap: .2rem; min-block-size: 44px; }
@@ -633,8 +633,8 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 }
 @media(min-width:48.001em) {
   .home-places { row-gap: 0; }
-  .home-places > article { display: grid; grid-row: span 7; grid-template-rows: subgrid; align-items: start; }
-  .home-places > article:nth-child(n + 3) { margin-block-start: var(--group); }
+  .home-places > article { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-items: start; }
+  .home-places > article:nth-child(n + 3) { margin-block-start: var(--place-row-gap); }
 }
 @media(min-width:61.251em) {
   .site-directory-guide { grid-column: 2; grid-row: 1 / span 2; align-self: start; }

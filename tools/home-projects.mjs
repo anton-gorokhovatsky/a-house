@@ -20,10 +20,12 @@ export function renderFirstHouseCard() {
       ${link('@@ROOT@@about/#' + aboutSection, 'История первого Дома')}
       ${link('@@ROOT@@' + opening.path, 'Репортаж с открытия')}
     </div>
-    <figure class="home-place-media">
-      <img src="@@ROOT@@media/${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" loading="lazy">
-      <figcaption>${escape(photo.caption)}</figcaption>
-    </figure>
+    <div class="home-place-materials">
+      <figure class="home-place-media">
+        <img src="@@ROOT@@media/${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" loading="lazy">
+        <figcaption>${escape(photo.caption)}</figcaption>
+      </figure>
+    </div>
   </article>`;
 }
 
