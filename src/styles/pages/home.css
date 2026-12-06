@@ -214,11 +214,14 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-editorial .photo-natural-width { inline-size: fit-content; max-inline-size: 100%; }
 .photo-natural-width figcaption { contain: inline-size; }
 .home-page .home-editorial figcaption a { display: inline-block; padding-top: .5rem; }
-.home-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; }
-.home-section-head { justify-content: space-between; margin-bottom: var(--group); }
+.home-section-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem var(--story-gap);
+  margin-bottom: var(--group);
+}
 .home-links, .home-section-tail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.45rem; }
 .home-links > a, .home-section-tail > a, .home-section-head > a,
 .home-editorial .home-action { display: inline-block; padding-block: .42rem; }
+.home-section-head > a { min-block-size: 44px; align-content: center; }
 .home-section-head > a, .home-section-head .home-links > a { font-weight: var(--label-weight); }
 .home-page .home-editorial .home-links > a:not(:first-child) { color: var(--quiet); }
 .home-page .home-editorial :is(.home-introduction a,.home-links > a,.home-section-tail > a,.home-section-head > a,.home-program-links a,.venue-program a,.home-venue-link,.home-places .home-address a,.home-feature-heading h3 a,.home-event-link,.calendar-event-copy h3 a) {
@@ -226,8 +229,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   text-decoration-color: var(--link-underline-color);
 }
 
-.home-program-head { justify-content: flex-start; margin-bottom: clamp(1rem, 2.1vw, 2rem); }
-.home-program-head .home-calendar-link { min-height: 44px; align-content: center; }
+.home-program-head { margin-bottom: clamp(1rem, 2.1vw, 2rem); }
 .home-feature {
   display: grid; grid-template-columns: minmax(0,1.85fr) minmax(0,1fr); grid-template-areas: 'heading heading' 'photo visit';
   gap: clamp(1.6rem, 2.5vw, 2.7rem) clamp(2rem, 4.9vw, 5.4rem);
@@ -491,12 +493,15 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   margin: 0; color: var(--ink); font: 400 var(--type-card)/1.18 var(--display); text-wrap: pretty;
 }
 .home-page .home-project-feature .project-figure-summary {
-  margin-block-start: .4em; max-inline-size: 54ch; font: var(--reading-weight) var(--copy-size)/var(--leading-reading) var(--text); color: var(--ink); text-wrap: pretty;
+  margin-block-start: .4em; max-inline-size: 54ch; font: var(--reading-weight) var(--copy-size)/var(--leading-reading) var(--pro-text); color: var(--ink); text-wrap: pretty;
 }
 .home-page .home-project-portfolios .project-photo-subject { margin-block-start: .35em; }
 .home-project-portfolios .home-meta { margin-block-start: .2em; }
-.home-page .project-news figcaption h4 { margin-block-start: .55em; }
-.home-page .project-news .project-examples h4 { margin-block: .2em; }
+.home-page .project-news h3 { hyphens: none; }
+.home-page .project-news figcaption h3 { margin-block-start: .45em; color: var(--ink); }
+.home-page .project-news .project-examples h3 {
+  margin-block: .2em; font-size: var(--type-card); line-height: 1.18; text-wrap: pretty;
+}
 .project-news .home-project-feature-copy > .home-links { margin-block-start: .7rem; }
 .project-specialties { grid-area: specialties; display: grid; row-gap: .3em; margin-block: var(--story-gap) .5rem; }
 .project-specialties ul { max-inline-size: 32ch; }

@@ -93,7 +93,7 @@
   .calendar-page :is(.calendar-event h3,.calendar-venue) .project-name { white-space: normal; overflow-wrap: anywhere; }
 }
 @container event-calendar (min-width: 44em) {
-  .calendar-opening { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem 2rem; }
+  .calendar-opening { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem var(--story-gap); }
   .calendar-layout { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 3.15fr); gap: var(--group); align-items: start; }
   #calendar-filters { display: grid; justify-items: start; gap: .4rem; }
   .calendar-filter-year { display: block; margin-top: .45rem; }

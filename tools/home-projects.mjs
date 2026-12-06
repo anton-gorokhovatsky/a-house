@@ -82,7 +82,7 @@ export function renderProjectWorks(project, useHeadings = false) {
     const meta = [work.date && eventDate({start: work.date}), work.source && escape(work.source)].filter(Boolean);
     const title = link(work.href || project.href, work.title);
     return `<li>${meta.length ? '<p class="home-meta">' + meta.join(' · ') + '</p>' : ''}
-      ${useHeadings ? '<h4>' + title + '</h4>' : title}
+      ${useHeadings ? '<h3>' + title + '</h3>' : title}
       ${work.text ? '<p>' + escape(work.text) + '</p>' : ''}</li>`;
   }).join('') + '</ul>';
 }
@@ -164,7 +164,7 @@ function portfolioFigure({studio, href, text, photo}) {
 
 function newsFigure({photo, story}) {
   const title = link(story.href, story.title, 'project-photo-link');
-  return photoFigure(photo, `<p class="home-meta">${escape(photo.caption)}</p><h4>${title}</h4><p class="project-figure-summary">${escape(story.text)}</p>`,
+  return photoFigure(photo, `<p class="home-meta">${escape(photo.caption)}</p><h3>${title}</h3><p class="project-figure-summary">${escape(story.text)}</p>`,
     '(min-width: 52rem) min(54vw, 47rem), 90vw');
 }
 
