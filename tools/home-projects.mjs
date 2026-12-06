@@ -1,10 +1,31 @@
 import { eventDate, eventDestination, isScheduledEvent } from './calendar.mjs';
 import { festivalEditionLink } from './festival-routes.mjs';
+import { firstHouse } from '../src/data/first-house.mjs';
 import { journalStories } from '../src/data/journal.mjs';
 import { moscowDay } from '../src/js/schedule-dates.js';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const link = (href, title, className = '') => `<a${className ? ' class="' + className + '"' : ''} href="${escape(href)}">${escape(title)}</a>`;
+
+export function renderFirstHouseCard() {
+  const { title, aboutSection, address, map, opening, move, photo } = firstHouse;
+  return `<article id="first-house">
+    <h3>${escape(title)}</h3>
+    <p class="home-address"><a class="home-map-link" href="${escape(map)}">${escape(address)}<span class="screen-reader-only"> на Яндекс Картах</span></a></p>
+    <div class="home-visit-info">
+      <p>${escape(opening.summary)}</p>
+      <p>${escape(move.text)}</p>
+    </div>
+    <div class="home-links">
+      ${link('@@ROOT@@about/#' + aboutSection, 'История первого Дома')}
+      ${link('@@ROOT@@' + opening.path, 'Репортаж с открытия')}
+    </div>
+    <figure class="home-place-media">
+      <img src="@@ROOT@@media/${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" loading="lazy">
+      <figcaption>${escape(photo.caption)}</figcaption>
+    </figure>
+  </article>`;
+}
 
 export function renderAIndexEntryLinks(entries) {
   return entries.map(({ title, href }) => link(href, title)).join('\n');

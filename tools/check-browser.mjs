@@ -1501,15 +1501,20 @@ async function checkHomeRoutes(page, mobile) {
     return houses.map(house => {
       const links = house.querySelector('.home-links').getBoundingClientRect();
       const photo = house.querySelector('.home-place-media').getBoundingClientRect();
-      const events = house.querySelector('[data-venue-program]').getBoundingClientRect();
-      return { linksEnd: links.bottom, photoStart: photo.top, photoEnd: photo.bottom, eventsStart: events.top };
+      const events = house.querySelector('[data-venue-program]')?.getBoundingClientRect();
+      return { linksEnd: links.bottom, photoStart: photo.top, photoEnd: photo.bottom, eventsStart: events?.top };
     });
   });
-  assert.equal(places.length, 2);
-  assert.ok(places.every(({linksEnd, photoStart, photoEnd, eventsStart}) => linksEnd <= photoStart && photoEnd <= eventsStart),
-    'Each house must introduce the place and show its photo before listing events');
+  assert.equal(places.length, 3);
+  assert.ok(places.every(({linksEnd, photoStart}) => linksEnd <= photoStart),
+    'Every house introduces the place before showing its photo');
+  assert.ok(places.slice(0, 2).every(({photoEnd, eventsStart}) => photoEnd <= eventsStart),
+    'Current houses show their photos before listing events');
+  assert.equal(places[2].eventsStart, undefined, 'The first house has an archive rather than an events programme');
   if (!mobile) {
-    assert.ok(Math.abs(places[0].photoStart - places[1].photoStart) < 1, 'The two house photos must share a top edge');
+    const firstRow = page.viewportSize().width >= 1200 ? places : places.slice(0, 2);
+    assert.ok(firstRow.every(place => Math.abs(place.photoStart - firstRow[0].photoStart) < 1),
+      'The house photos in a row share a top edge');
   }
   const visitHeadingStyle = await headingStyle('#visit-heading');
   await checkSkipLink(page, 'visit');
@@ -1714,7 +1719,9 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await page.locator('dialog[open]').count(), 0);
   await page.goto(url + '#visit');
   await section('visit').waitFor({ state: 'visible' });
-  const entrepreneur = section('visit').locator('.home-places > article').last();
+  const entrepreneur = section('visit').locator('.home-places > article').filter({
+    has: page.getByRole('link', { name: 'О Доме предпринимателя', exact: true })
+  });
   for (const external of [entrepreneur.locator('.home-address a'), entrepreneur.getByRole('link', {name: 'Расписание встреч', exact: true})]) {
     assert.equal(await external.locator('.external-link-mark').count(), 1);
   }
@@ -2011,7 +2018,7 @@ async function checkJournalAndSearch(page, mobile) {
   await activate(toggle);
   await activate(disclosure.locator('.menu-sections').getByRole('link', { name: 'Дома и адреса', exact: true }));
   await page.waitForURL(url + '#visit');
-  assert.equal(await page.locator('#visit .home-map-link:visible').count(), 2, 'The houses page provides both addresses and map links');
+  assert.equal(await page.locator('#visit .home-map-link:visible').count(), 3, 'Each house card provides its map link');
   await page.goBack();
   await page.waitForURL(url);
   await page.waitForFunction(() => document.activeElement?.matches('#t-header .site-menu-toggle'));

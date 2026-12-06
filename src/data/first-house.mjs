@@ -1,7 +1,12 @@
 // Презентация A–House, слайд «Первый дом A–House», и архив открытия.
+const houseNumber = 20;
+const opening = 'В марте 2023 года A–House открылся в палатах князя Андрея Друцкого';
+
 export const firstHouse = {
   title: 'Первый Дом A–House',
   aboutSection: 'principles',
+  address: `Москва, Большой Афанасьевский пер., ${houseNumber}`,
+  map: 'https://yandex.ru/maps/213/moscow/house/bolshoy_afanasyevskiy_pereulok_20/Z04Ycw5nTEQEQFtvfXt1eXhlbA==/',
   photo: {
     file: '230330000250140015-53791ce8a42a.jpg',
     width: 1680,
@@ -11,7 +16,8 @@ export const firstHouse = {
   },
   opening: {
     path: 'tpost/hf4zfkc051-otkritie-ahouse/',
-    text: 'В марте 2023 года A–House открылся в палатах князя Андрея Друцкого в Большом Афанасьевском переулке, 20. Это памятник архитектуры XVIII века. Первую выставку посвятили истории здания. В Доме были галерея, лекторий, библиотека, макетная мастерская, гостиная, кафе и бар.'
+    summary: `${opening}.`,
+    text: `${opening} в Большом Афанасьевском переулке, ${houseNumber}. Это памятник архитектуры XVIII века. Первую выставку посвятили истории здания. В Доме были галерея, лекторий, библиотека, макетная мастерская, гостиная, кафе и бар.`
   },
   festival: {
     path: 'a-fest/2024/',

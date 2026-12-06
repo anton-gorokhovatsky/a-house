@@ -12,12 +12,11 @@ import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, ro
 import { festivalEditionRoutes } from './festival-routes.mjs';
 import { renderFestivalStory } from './festival-story.mjs';
 import { renderProgram, renderVenueProgram } from './program.mjs';
-import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
+import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderFirstHouseCard, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
 import { partnershipEmail, pressHistory, venues } from '../src/data/institution-pages.mjs';
-import { firstHouse } from '../src/data/first-house.mjs';
 import { renderRentalPage } from './rental.mjs';
 import { clubPrograms } from '../src/data/club-programs.mjs';
 import { compareEventStarts } from '../src/js/schedule-dates.js';
@@ -435,7 +434,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PRESS INTERVIEW PDF -->', () => renderPrintFileLink('@@ROOT@@' + pressInterviewPath, 'Интервью в A–News № 1 «Дом»', pdfMetadata(pressInterview.size) + ' · с. 24–25'))
       .replace('<!-- PROJECT DIRECTIONS -->', () => projectGroups)
       .replace('<!-- PRESENCE OVERVIEW -->', () => `<a href="${escape(presenceDirection.href)}">Об ${escape(presenceDirection.name)}</a>`)
-      .replace('<!-- FIRST HOUSE HISTORY -->', () => `<a href="@@ROOT@@about/#${firstHouse.aboutSection}">История первого Дома</a>`)
+      .replace('<!-- FIRST HOUSE CARD -->', () => renderFirstHouseCard())
       .replace('<!-- PRINT ISSUES -->', () => printArchive)
       .replace('<!-- FRIEND EDITIONS -->', () => renderSubscriptionEntries(printEditions))
       .replace('{{featureHidden}}', program.feature ? '' : ' hidden')

@@ -341,6 +341,12 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-places {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--group);
 }
+@media (min-width: 75em) {
+  .home-places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (48em < width < 75em) {
+  .home-places > article:nth-child(n + 3) { margin-block-start: var(--group); }
+}
 .home-industry-layout { display: grid; gap: var(--group); align-items: start; }
 .home-bureaus { display: grid; gap: .7rem; }
 .home-bureaus > p { max-width: 34em; }
