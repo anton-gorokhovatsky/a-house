@@ -1566,8 +1566,8 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await publisherLink.isVisible(), !mobile, 'The main sections are visible on wide screens');
   const indexLink = page.locator('.home-index-link');
   const indexClosed = await indexLink.boundingBox();
-  const mapLabel = menu.getByText('Карта сайта', {exact: true});
-  const mapLabelClosed = await mapLabel.boundingBox();
+  const menuLabel = menu.getByText('Всё меню', {exact: true});
+  const menuLabelClosed = await menuLabel.boundingBox();
   const indicator = menu.locator('.site-map-indicator');
   const indicatorClosed = await indicator.boundingBox();
   const indexRoutes = page.locator('#site-navigation');
@@ -1588,10 +1588,10 @@ async function checkHomeRoutes(page, mobile) {
   if (mobile) await menu.tap();
   else await menu.press('Enter');
   assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-  assert.ok(await mapLabel.isVisible() && await indicator.isVisible());
-  assert.deepEqual(await mapLabel.boundingBox(), mapLabelClosed, 'Opening the map keeps its visible name in place');
+  assert.ok(await menuLabel.isVisible() && await indicator.isVisible());
+  assert.deepEqual(await menuLabel.boundingBox(), menuLabelClosed, 'Opening the menu keeps its visible name in place');
   assert.deepEqual(await indicator.boundingBox(), indicatorClosed, 'The close mark occupies the original disclosure indicator');
-  assert.equal(await page.getByRole('button', {name:'Карта сайта', exact:true, expanded:true}).count(), 1);
+  assert.equal(await page.getByRole('button', {name:'Всё меню', exact:true, expanded:true}).count(), 1);
   assert.equal(await secondary.count(), 5);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
   assert.equal(await indexRoutes.locator('[data-site-theme]').count(), 0, 'Theme choices belong in the footer');
@@ -1608,12 +1608,13 @@ async function checkHomeRoutes(page, mobile) {
       const field = map.querySelector('input[type="search"]');
       const searchEnd = field.getBoundingClientRect().bottom;
       const mapEnd = map.getBoundingClientRect().bottom;
-      return [...map.querySelectorAll('.site-menu-details .menu-sections a, .site-guide-index-links a')].map(link => {
+      return [...map.querySelectorAll('.site-menu-details .menu-sections a, .menu-secondary a[href$="/club/"], ' +
+        '.menu-secondary a[href$="/partnership/"], .site-guide-index-links a')].map(link => {
         const { top, bottom, height } = link.getBoundingClientRect();
         return height >= 44 && top >= searchEnd && bottom <= mapEnd;
       });
     });
-    assert.deepEqual(firstRoutes, Array(8).fill(true), 'The map starts with eight touch targets below search in the first phone viewport');
+    assert.deepEqual(firstRoutes, Array(10).fill(true), 'Main sections, club, partnership and directory links fit in the first phone viewport');
     assert.equal(await indexRoutes.locator('summary:visible').count(), 0, 'The mobile map uses direct links');
   }
   const directoryLinks = [['Подобрать бюро', 'services/'], ['Подать заявку от бюро', 'submit-organisation/'],
@@ -1629,10 +1630,11 @@ async function checkHomeRoutes(page, mobile) {
     assert.ok(await link.isVisible(), 'The menu explains the A–Index destinations');
     assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
   }
-  const primaryLabels = ['События', 'Журнал', 'Дома и адреса', 'Издательство'];
+  const primaryLabels = ['События', 'A–News', 'Дома и адреса', 'Издательство'];
   const sectionsInOrder = await page.locator('#t-header .menu-sections').evaluateAll(lists =>
     lists.map(list => [...list.querySelectorAll('a')].map(link => link.textContent.trim().replaceAll('­', '').replace(/\s+/gu, ' '))));
-  assert.deepEqual(sectionsInOrder, [primaryLabels, mobile ? primaryLabels : [...primaryLabels, 'Все проекты']]);
+  assert.deepEqual(sectionsInOrder, [[...primaryLabels, 'Клуб', 'Сотрудничество'],
+    mobile ? primaryLabels : [...primaryLabels, 'Все проекты']]);
   await page.keyboard.press('Escape');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
@@ -1742,8 +1744,8 @@ async function checkJournalAndSearch(page, mobile) {
     await page.setViewportSize(viewport);
     await primary.waitFor();
   }
-  const journal = header.getByRole('link', { name: 'Журнал', exact: true });
-  if (mobile) await header.getByRole('button', { name: 'Карта сайта', exact: true }).tap();
+  const journal = header.getByRole('link', { name: 'A–News', exact: true });
+  if (mobile) await header.getByRole('button', { name: 'Всё меню', exact: true }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();

@@ -378,15 +378,15 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const markup = pageContent.includes('<!-- EDITORIAL HEADER -->') ? pageContent :
       '<div id="allrecords" class="t-records home-page">\n<!-- EDITORIAL HEADER -->\n' + pageContent + '\n<!-- FOOTER -->\n</div>';
     const secondary = secondaryNavigation
-      .replace('{{clubCurrent}}', clubPages.has(page.slug) ? ' aria-current="location"' : '')
-      .replace('{{friendCurrent}}', page.slug === 'a-friend' ? ' aria-current="page"' : '')
-      .replace('{{partnershipCurrent}}', page.slug === 'partnership' ? ' aria-current="page"'
-        : page.slug === 'special_projects' || page.rental ? ' aria-current="location"' : '');
+      .replace('{{friendCurrent}}', page.slug === 'a-friend' ? ' aria-current="page"' : '');
     const primary = primaryNavigation
       .replace('{{programCurrent}}', programPage ? ' aria-current="location"' : '')
       .replace('{{housesCurrent}}', housePages.has(page.slug) ? ' aria-current="location"' : '')
       .replace('{{pressCurrent}}', pressPages.has(page.slug) ? ' aria-current="' + (page.slug === 'press' ? 'page' : 'location') + '"' : '')
       .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : '');
+    const clubCurrent = clubPages.has(page.slug) ? ' aria-current="location"' : '';
+    const partnershipCurrent = page.slug === 'partnership' ? ' aria-current="page"'
+      : page.slug === 'special_projects' || page.rental ? ' aria-current="location"' : '';
     const body = markup
       .replace('<!-- EDITORIAL HEADER -->', () => editorialHeader
         .replaceAll('{{wordmarkTag}}', home ? 'h1' : 'div')
@@ -394,6 +394,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- FOOTER -->', () => homeFooterTemplate)
       .replaceAll('<!-- PRIMARY NAVIGATION -->', () => primary)
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
+      .replaceAll('{{clubNavigation}}', () => `<li><a href="@@ROOT@@club/"${clubCurrent}>Клуб</a></li>`)
+      .replaceAll('{{partnershipNavigation}}', () => `<li><a href="@@ROOT@@partnership/"${partnershipCurrent}>Сотрудничество</a></li>`)
       .replace('<!-- HEADER SEARCH -->', () => headerSearch)
       .replace(/\{\{directory:([a-z/]*?)\}\}/g, (_, section) => escape(new URL(section, directoryProject.directoryUrl).href))
       .replaceAll('{{directoryApplication}}', () => escape(directoryApplication))

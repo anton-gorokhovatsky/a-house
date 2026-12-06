@@ -152,7 +152,7 @@ if (header) {
     if (!siteMap) return;
     // Keep reading and keyboard order aligned with the visible groups at either width.
     if (compact.matches) {
-      siteMap.prepend(house, directory, participation);
+      siteMap.prepend(house, participation, directory);
       utilities.querySelector('.home-menu-about').prepend(projects);
     } else {
       house.querySelector('.site-menu-columns').append(participation);
