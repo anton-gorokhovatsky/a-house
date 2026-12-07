@@ -44,33 +44,35 @@
   display: grid; gap: .75rem; margin-block-start: 1.75rem;
 }
 .private-about-you > .private-form-note { max-inline-size: 48ch; text-wrap: pretty; }
-.private-extra { --private-disclosure-blue: light-dark(#39739e, #8ec8ee); min-inline-size: 0; }
+.private-extra {
+  --private-disclosure-blue: light-dark(#39739e, #8ec8ee);
+  --private-disclosure-highlight: color-mix(in srgb, var(--private-disclosure-blue) 65%, var(--ink));
+  min-inline-size: 0;
+}
 .private-extra > summary {
   display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .65em;
   max-inline-size: 100%; vertical-align: top; overflow-wrap: anywhere;
   min-block-size: 44px; padding: .45em .75em; line-height: 1.25;
-  color: var(--ink); border: 1px solid var(--private-disclosure-blue);
+  color: var(--ink); border: 1px solid var(--private-disclosure-blue); background: transparent;
   list-style: none; cursor: pointer;
 }
+.home-page .private-form .private-extra > summary { -webkit-tap-highlight-color: transparent; }
 .private-extra > summary::after {
   content: ""; grid-area: 1 / 2; inline-size: .55em; block-size: .55em;
   border: solid currentColor; border-width: 0 1px 1px 0; rotate: 45deg;
   translate: 0 -.13em;
 }
 .private-extra[open] > summary::after { rotate: 225deg; translate: 0 .13em; }
-.private-extra[open] > summary {
-  background-color: color-mix(in srgb, var(--private-disclosure-blue) 8%, var(--ah-paper));
-}
+.private-extra[open] > summary,
+.private-extra > summary:active { border-color: var(--private-disclosure-highlight); }
 .home-page .private-extra > summary:focus-visible {
-  outline: 2px solid var(--ink); outline-offset: -2px; border-color: transparent;
+  outline: 2px solid var(--private-disclosure-highlight); outline-offset: -2px; border-color: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
-  .private-extra > summary:hover {
-    background-color: color-mix(in srgb, var(--private-disclosure-blue) 13%, var(--ah-paper));
-  }
+  .private-extra > summary:hover { border-color: var(--private-disclosure-highlight); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .private-extra > summary::after { transition: rotate 160ms cubic-bezier(.77, 0, .175, 1); }
+  .private-extra > summary { transition: border-color 150ms ease; }
 }
 .private-extra > summary::-webkit-details-marker { display: none; }
 .private-extra > summary > span { grid-area: 1 / 1; }

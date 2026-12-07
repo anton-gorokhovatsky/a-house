@@ -235,6 +235,10 @@ export async function checkPrivateActivation(page, url, activate) {
   const submit = form.getByRole('button', { name: 'Отправить анкету' });
   assert.ok(await submit.isDisabled());
   const disclosure = form.locator('summary');
+  const disclosureFill = () => disclosure.evaluate(element => getComputedStyle(element).backgroundColor);
+  assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The branded accent belongs on the border');
+  assert.equal(await disclosure.evaluate(element => getComputedStyle(element).webkitTapHighlightColor),
+    'rgba(0, 0, 0, 0)', 'A touch must highlight the border alone');
   const invitations = form.locator('[name="invitations"]');
   const channel = form.locator('[name="channel"]');
   const telegram = form.locator('[name="telegram"]');
@@ -244,6 +248,11 @@ export async function checkPrivateActivation(page, url, activate) {
   assert.ok(await telegram.isHidden());
   assert.equal(await channel.getAttribute('required'), null);
   await activate(disclosure);
+  assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The expanded disclosure must keep a transparent fill');
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    await disclosure.hover();
+    assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'Hover keeps the accent on the border');
+  }
   assert.match(await form.locator('.private-question-group > legend').first().innerText(), /Интерес к\s+A–House/u);
   await topics.fill('Архитектурные выставки');
   await activate(disclosure);
