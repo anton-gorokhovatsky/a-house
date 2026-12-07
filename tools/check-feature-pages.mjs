@@ -267,8 +267,14 @@ export async function checkPrivateActivation(page, url, activate) {
   const telegram = form.locator('[name="telegram"]');
   const email = form.locator('[name="email"]');
   const topics = form.locator('[name="topics"]');
+  const firstFields = form.locator('.private-contacts input[name]');
+  const firstFieldState = await firstFields.evaluateAll(fields => fields.map(field => [field.name, field.required]));
+  assert.deepEqual(firstFieldState, [['name', true], ['phone', true], ['company', false],
+    ['position', false], ['city', false], ['telegram', false]]);
+  for (const field of await firstFields.all()) assert.ok(await field.isVisible());
   assert.ok(await channel.isVisible() && await invitations.isVisible());
-  assert.ok(await telegram.isHidden());
+  assert.equal(await telegram.count(), 1);
+  assert.ok(await email.isHidden());
   assert.equal(await channel.getAttribute('required'), null);
   await activate(disclosure);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The expanded disclosure must keep a transparent fill');
@@ -339,7 +345,10 @@ export async function checkPrivateActivation(page, url, activate) {
     await form.getByText('Укажите имя пользователя или ссылку на аккаунт в Telegram.', { exact: true }).waitFor();
     await verifyFocus(page, telegram);
     assert.equal(submissions.length, 0);
-    await telegram.fill('@ahouse_form_check');
+    const additionalContacts = {
+      company: 'Бюро проверки', position: 'Архитектор', city: 'Москва', telegram: '@ahouse_form_check'
+    };
+    for (const [field, value] of Object.entries(additionalContacts)) await form.locator(`[name="${field}"]`).fill(value);
     await channel.selectOption('Электронная почта');
     await email.fill('неполный адрес');
     await activate(submit);
@@ -349,7 +358,7 @@ export async function checkPrivateActivation(page, url, activate) {
     await email.fill('form-check@example.org');
     await channel.selectOption('Телефон');
     await channel.selectOption('Telegram');
-    assert.equal(await telegram.inputValue(), '@ahouse_form_check');
+    assert.equal(await telegram.inputValue(), additionalContacts.telegram);
     const unconfirmed = form.locator('[data-private-result]').filter({ hasText: 'Отправку не удалось подтвердить.' });
     await activate(submit);
     await unconfirmed.waitFor();
@@ -362,7 +371,9 @@ export async function checkPrivateActivation(page, url, activate) {
     assert.ok(await form.locator('[name="rules"]').isChecked());
     assert.ok(await invitations.isChecked());
     assert.equal(await channel.inputValue(), 'Telegram');
-    assert.equal(await telegram.inputValue(), '@ahouse_form_check');
+    for (const [field, value] of Object.entries(additionalContacts)) {
+      assert.equal(await form.locator(`[name="${field}"]`).inputValue(), value);
+    }
     await activate(submit);
 
     const heading = confirmation.getByRole('heading', { name: 'Анкета получена', exact: true });
@@ -377,7 +388,7 @@ export async function checkPrivateActivation(page, url, activate) {
       assert.equal(submitted.get('rules'), 'yes');
       assert.equal(submitted.get('invitations'), 'yes');
       assert.equal(submitted.get('channel'), 'Telegram');
-      assert.equal(submitted.get('telegram'), '@ahouse_form_check');
+      for (const [field, value] of Object.entries(additionalContacts)) assert.equal(submitted.get(field), value);
       assert.equal(submitted.get('email'), 'form-check@example.org');
       assert.equal(submitted.get('topics'), 'Архитектурные выставки');
     }

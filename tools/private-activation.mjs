@@ -10,18 +10,23 @@ const channelQuestion = {
   }
 };
 const telegramQuestion = { name: 'telegram', label: 'Аккаунт в Telegram', autocomplete: 'off', forChannel: 'Telegram' };
-const emailQuestion = { name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email', forChannel: 'Электронная почта' };
-const communicationQuestions = [channelQuestion, telegramQuestion, emailQuestion];
+const emailQuestion = {
+  name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email',
+  forChannel: 'Электронная почта', conditionalContact: true
+};
+const communicationQuestions = [channelQuestion, emailQuestion];
+const additionalContactQuestions = [
+  { name: 'company', label: 'Компания или проект', autocomplete: 'organization' },
+  { name: 'position', label: 'Профессиональная роль', autocomplete: 'organization-title' },
+  { name: 'city', label: 'Город', autocomplete: 'address-level2' },
+  telegramQuestion
+];
 
 const questionnaire = [
   {
     id: 'about',
     title: 'О вас',
     fields: [
-      { name: 'company', label: 'Компания или проект', autocomplete: 'organization' },
-      { name: 'position', label: 'Должность или профессиональная роль', autocomplete: 'organization-title' },
-      { name: 'city', label: 'Город', autocomplete: 'address-level2' },
-      telegramQuestion,
       { name: 'referral', label: 'Кто из действующих резидентов или какая компания может за вас поручиться?' },
       { name: 'membership', label: 'Какой формат участия вы рассматриваете?', options: ['A–Patron', 'A–Private', 'Корпоративное участие'] }
     ]
@@ -132,10 +137,10 @@ export const privateActivationExample = [
   ['phone', 'Телефон', '+7 000 000-00-00'],
   ['consent', 'Согласие на обработку данных', 'Да'],
   ['rules', 'Правила сообщества прочитаны', 'Да'],
-  ...questionnaire.flatMap(group => group.fields.flatMap(field => [
+  ...[...additionalContactQuestions, ...questionnaire.flatMap(group => group.fields)].flatMap(field => [
     [field.name, field.label, field.options?.[0] ?? 'Пример ответа'],
     ...(field.other ? [[field.name + '_other', field.label + ' Свой вариант', 'Пример ответа']] : [])
-  ])),
+  ]),
   ['invitations', 'Приглашения и новости', 'Да']
 ];
 
@@ -164,7 +169,7 @@ export function privateActivationSettings(env = process.env) {
   return { action, consent, rules };
 }
 
-function renderQuestion({ name, label, options, optionLabels, multiple, other, long, hint, autocomplete, inputmode, follows, forChannel }) {
+function renderQuestion({ name, label, options, optionLabels, multiple, other, long, hint, autocomplete, inputmode, follows, forChannel, conditionalContact }) {
   const id = 'private-' + name;
   const error = (name === 'channel' || forChannel)
     ? `<p class="membership-error" id="${id}-error" aria-live="polite"></p>` : '';
@@ -186,7 +191,7 @@ function renderQuestion({ name, label, options, optionLabels, multiple, other, l
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
   const visibility = follows ? ` data-private-other="${follows}" hidden`
-    : forChannel ? ` data-private-contact="${escape(forChannel)}" hidden` : '';
+    : forChannel ? ` data-private-contact="${escape(forChannel)}"${conditionalContact ? ' data-conditional-contact hidden' : ''}` : '';
   return `<div class="membership-field"${visibility}><label for="${id}">${escape(label)}</label>${note}${control}${error}</div>${otherField}`;
 }
 
@@ -206,6 +211,12 @@ export function renderPrivateActivationForm(settings) {
           <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required aria-describedby="private-phone-error">
           <p class="membership-error" id="private-phone-error" aria-live="polite"></p>
         </div>
+        <fieldset class="private-contact-options">
+          <legend>По желанию</legend>
+          <div class="private-contact-fields">
+            ${additionalContactQuestions.map(renderQuestion).join('\n')}
+          </div>
+        </fieldset>
       </div>
       <div class="private-about-you">
         <p class="private-form-note" id="private-extra-intro">Камерный ужин, экскурсия или дискуссия? Расскажите, что вам интересно, и консьерж подскажет, с какой встречи начать. Вопросы по желанию.</p>

@@ -18,7 +18,13 @@
 .private-contacts, .private-question-fields, .private-communication-fields {
   display: grid; grid-template-columns: minmax(0, 1fr);
 }
-.private-contacts { gap: 1.35rem; }
+.private-contacts, .private-contact-fields { gap: 1.35rem; }
+.private-contact-fields {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.private-form .private-contact-options > legend {
+  margin-block-end: .65rem; color: var(--quiet); font-size: var(--note-size);
+}
 .private-form .membership-field { display: grid; gap: .3rem; }
 .private-form .membership-field > label,
 .home-page .private-request .membership-field > .membership-hint { margin: 0; }

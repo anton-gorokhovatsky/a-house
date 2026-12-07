@@ -55,7 +55,7 @@ function syncConditionalFields() {
   channel.required = invitations.checked;
   for (const [group, field] of contacts) {
     const selected = channel.value === group.dataset.privateContact;
-    group.hidden = !selected && !field.value && field !== document.activeElement;
+    group.hidden = group.hasAttribute('data-conditional-contact') && !selected && !field.value && field !== document.activeElement;
     field.required = selected && invitations.checked;
   }
   for (const field of contactFields) {
