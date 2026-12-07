@@ -175,6 +175,20 @@
     ]
   },
   {
+    "slug": "a-private/activate",
+    "title": "Активация карты A–Private — A–House",
+    "description": "Анкета для активации карты клуба A–Private.",
+    "unlisted": true,
+    "icon": "media/favicon-2-8b77dfa15dce.ico",
+    "styles": [
+      "styles/source/grid-3.0.css",
+      "styles/chrome.css",
+      "styles/pages/home.css",
+      "styles/pages/membership.css",
+      "styles/pages/private-activation.css"
+    ]
+  },
+  {
     "slug": "moscow_business",
     "title": "Бизнес Москвы",
     "description": "",

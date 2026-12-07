@@ -23,6 +23,7 @@ import { compareEventStarts } from '../src/js/schedule-dates.js';
 import { journalRoutes } from '../src/data/journal.mjs';
 import { linkJournalArticles, renderJournal } from './journal.mjs';
 import { renderSearchCatalogue } from './search-catalogue.mjs';
+import { privateActivationSettings, renderPrivateActivationForm } from './private-activation.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const file = (...parts) => path.join(projectRoot, ...parts);
@@ -186,6 +187,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const versionLabel = siteVersion();
   const friend = membershipSettings('friend', env);
   const member = membershipSettings('member', env);
+  const privateActivation = privateActivationSettings(env);
   const output = outputDirectory ?? file('dist');
   const delivery = await loadImageDelivery(projectRoot);
   const events = await readEventCatalog();
@@ -306,6 +308,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (page.layout === 'project') return ['js/site.js', ...(page.slug === 'a_pass' ? ['js/services.js'] : ['js/project-stories.js'])];
     if (page.slug === 'home') return [...scripts, 'js/home.js', 'js/press.js'];
     if (page.slug === 'member' || page.slug === 'a-friend') return [...scripts, 'js/membership.js'];
+    if (page.slug === 'a-private/activate') return [...scripts, 'js/private-activation.js'];
     if (page.slug === 'press') return [...scripts, 'js/press.js'];
     if (page.slug === 'calendar') return [...scripts, 'js/calendar.js'];
     if (page.rental === 'overview') return [...scripts, 'js/rental.js'];
@@ -435,6 +438,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PROJECT DIRECTIONS -->', () => projectGroups)
       .replace('<!-- PRESENCE OVERVIEW -->', () => `<a href="${escape(presenceDirection.href)}">Об ${escape(presenceDirection.name)}</a>`)
       .replace('<!-- FIRST HOUSE CARD -->', () => renderFirstHouseCard())
+      .replace('<!-- A-PRIVATE FORM -->', () => renderPrivateActivationForm(privateActivation))
       .replace('<!-- PRINT ISSUES -->', () => printArchive)
       .replace('<!-- FRIEND EDITIONS -->', () => renderSubscriptionEntries(printEditions))
       .replace('{{featureHidden}}', program.feature ? '' : ' hidden')
@@ -480,7 +484,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const values = {
       SHARE:share, TITLE:escape(page.title), DESCRIPTION:escape(page.description), SLUG:escape(page.slug), THEME_SCRIPT:urls.get('js/theme.js'),
       REFERRER_POLICY:page.slug === 'member' && member ? 'strict-origin' : 'no-referrer',
-      CONNECT_SOURCE:escape((page.slug === 'member' ? member : null)?.action.origin ?? "'none'"),
+      CONNECT_SOURCE:escape((page.slug === 'member' ? member : page.slug === 'a-private/activate' ? privateActivation : null)?.action.origin ?? "'none'"),
       FORM_ACTION:escape(page.slug === 'search' ? "'self'" : (page.slug === 'a-friend' ? friend : page.slug === 'member' ? member : null)?.action.origin ?? "'none'"),
       STYLE:cssFor(page).map(name=>'<link rel="stylesheet" href="'+urls.get(name)+'">').join('\n'), SCRIPTS:pageScripts,
       FAVICON:page.icon?'<link rel="icon" href="'+base+escape(page.icon)+'">':'', BODY:contentBody

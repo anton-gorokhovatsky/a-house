@@ -1,0 +1,69 @@
+.private-activation {
+  --private-rule: color-mix(in srgb, var(--ink) 24%, transparent);
+  --private-small-gap: .65rem;
+}
+.private-activation .membership-layout { align-items: start; }
+.private-activation .membership-intro h1 { hyphens: none; }
+.private-activation .membership-intro .membership-benefits { max-inline-size: 41ch; text-wrap: pretty; }
+.private-request { max-inline-size: 34rem; }
+.private-request .private-form { gap: var(--story-gap); margin: 0; }
+.private-form fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.private-form legend { max-inline-size: 100%; padding: 0; }
+.private-basic legend, .private-question-group > legend {
+  font: 400 var(--story-size)/1.14 var(--display);
+}
+.home-page .private-form .private-form-note { margin-block-start: .45rem; color: var(--quiet); font-size: var(--note-size); }
+.private-basic-fields, .private-question-fields { display: grid; gap: .95rem; margin-block-start: 1.05rem; }
+.private-form .private-extra {
+  border-block: 1px solid var(--private-rule);
+}
+.private-extra summary {
+  display: flex; align-items: center; justify-content: space-between;
+  min-block-size: 56px; padding-block: .6rem; gap: .75rem; cursor: pointer;
+  font: 400 var(--type-card)/1.15 var(--display);
+}
+.private-extra summary::-webkit-details-marker { display: none; }
+.private-extra summary::after {
+  content: '+' / ''; flex: none; width: 1em; text-align: center;
+  font: 400 1.3rem/1 var(--text);
+}
+.private-extra[open] summary::after { content: '−' / ''; }
+.private-extra summary small { display: block; margin-block-start: .2rem; color: var(--quiet); font: 400 var(--note-size)/1.4 var(--text); }
+.private-form .private-question-group {
+  margin-block: 1.35rem; padding-block-end: 1.35rem; border-block-end: 1px solid var(--private-rule);
+}
+.private-question-group > legend { font-size: var(--type-card); }
+.private-form .private-options legend { margin-block-end: .3rem; }
+.private-choices { display: grid; gap: .1rem; }
+.private-choice {
+  display: flex; align-items: start; gap: .65rem; min-block-size: 44px;
+  padding-block: .5rem; cursor: pointer;
+}
+.private-choice input { flex: none; width: 1rem; height: 1rem; margin: .25em 0 0; accent-color: var(--ink); }
+.private-choice input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.private-extra > .private-choice { margin-block-end: .8rem; }
+.private-options .membership-field { margin-block-start: .55rem; }
+.private-agreements { display: grid; gap: var(--private-small-gap); }
+.private-check .private-choice { padding-block-end: .15rem; }
+.private-form .private-document, .private-form .private-help a {
+  display: inline-block; justify-self: start; min-block-size: 44px; align-content: center;
+  font: 400 var(--note-size)/1.4 var(--text);
+}
+.private-check .private-document { margin-inline-start: 1.65rem; }
+.private-consent-text { margin-inline-start: 1.65rem; scroll-margin-block-start: 1rem; }
+.private-consent-text summary { min-block-size: 44px; align-content: center; cursor: pointer; font-size: var(--note-size); }
+.private-consent-text:not([open]) { display: none; }
+.private-review { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .85rem; }
+.private-review .private-example {
+  padding: .4rem 0; color: var(--ink); background: transparent;
+  font: 400 var(--note-size)/1.4 var(--text);
+  text-decoration: underline; text-underline-offset: var(--link-underline-offset);
+}
+.home-page .private-confirmation { max-inline-size: 64rem; scroll-margin-block-start: var(--page-entry); }
+.private-confirmation .home-links a { min-block-size: 44px; align-content: center; }
+.home-page .home-editorial .private-confirmation a {
+  text-decoration: underline; text-underline-offset: var(--link-underline-offset);
+}
+@media (max-width: 48em) {
+  .private-activation .membership-layout { gap: var(--story-gap); }
+}
