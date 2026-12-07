@@ -239,7 +239,9 @@ export async function checkPrivateActivation(page, url, activate) {
   const disclosureFill = () => disclosure.evaluate(element => getComputedStyle(element).backgroundColor);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The disclosure has no fill at rest');
   const menuLine = await page.locator('#site-navigation').evaluate(element => getComputedStyle(element).borderBlockEndColor);
-  assert.ok((await disclosure.evaluate(element => getComputedStyle(element).boxShadow)).includes(menuLine),
+  const disclosureLine = () => disclosure.evaluate(element => getComputedStyle(element).boxShadow);
+  const restingLine = await disclosureLine();
+  assert.ok(restingLine.includes(menuLine),
     'The disclosure uses the same line color as the site menu');
   assert.equal(await disclosure.evaluate(element => getComputedStyle(element).webkitTapHighlightColor),
     'rgba(0, 0, 0, 0)', 'A touch must highlight the border alone');
@@ -255,6 +257,7 @@ export async function checkPrivateActivation(page, url, activate) {
     });
     await disclosure.hover();
     assert.equal(await disclosureFill(), neutralSurface, 'Hover uses the site’s neutral surface');
+    assert.notEqual(await disclosureLine(), restingLine, 'Hover strengthens the line');
     await page.mouse.move(0, 0);
   }
   const invitations = form.locator('[name="invitations"]');

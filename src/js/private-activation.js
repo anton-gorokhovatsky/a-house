@@ -395,3 +395,12 @@ syncConditionalFields();
 showView();
 if (receiver && awaitingReceipt) showSubmissionStatus(messages.sendingFailed, true);
 updateSubmit();
+
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .9) return;
+    if (!extra.open) extra.setAttribute('data-disclosure-entered', '');
+    observer.disconnect();
+  }, { rootMargin: '0px 0px -8% 0px', threshold: .9 });
+  observer.observe(extra.querySelector('summary'));
+}

@@ -65,28 +65,42 @@
   outline: 2px solid currentColor; outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .private-extra > summary:hover { background-color: var(--ah-surface); }
+  .private-extra > summary:hover {
+    background-color: var(--ah-surface);
+    box-shadow: inset 0 0 0 3px var(--ah-accent-line);
+  }
+  .private-extra > summary:hover::before { visibility: hidden; }
 }
-.private-extra > summary:active { box-shadow: inset 0 0 0 3px var(--ah-accent-line); }
+.private-extra > summary:active { box-shadow: inset 0 0 0 4px var(--ah-accent-line); }
 
-@property --private-disclosure-angle {
+@property --private-disclosure-yellow-start {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0turn;
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .private-extra > summary:hover::before {
+@property --private-disclosure-yellow-end {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0turn;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .private-extra[data-disclosure-entered] > summary::before {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    border: 4px solid transparent;
-    border-image: conic-gradient(from var(--private-disclosure-angle),
-      transparent, var(--ah-accent-line) 10%, transparent 16%) 1;
-    animation: private-disclosure-sweep 760ms linear both;
+    border: 2px solid transparent;
+    border-image: conic-gradient(from -90deg,
+      transparent 0turn var(--private-disclosure-yellow-start),
+      var(--ah-accent-line-yellow) var(--private-disclosure-yellow-start) var(--private-disclosure-yellow-end),
+      transparent var(--private-disclosure-yellow-end) 1turn) 1;
+    animation: private-disclosure-sweep 1800ms linear 180ms both;
   }
+  .private-extra[open] > summary::before,
+  .private-extra > summary:is(:active, :focus-visible)::before { visibility: hidden; }
 }
 @keyframes private-disclosure-sweep {
   0% { opacity: 0; }
-  12%, 88% { opacity: 1; }
-  100% { --private-disclosure-angle: 1turn; opacity: 0; }
+  4%, 96% { opacity: 1; }
+  46%, 54% { --private-disclosure-yellow-start: 0turn; --private-disclosure-yellow-end: 1turn; }
+  100% { --private-disclosure-yellow-start: 1turn; --private-disclosure-yellow-end: 1turn; opacity: 0; }
 }
 .private-extra > summary::-webkit-details-marker { display: none; }
 .private-extra > summary > span { grid-area: 1 / 1; }
