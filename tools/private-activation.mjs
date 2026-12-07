@@ -78,9 +78,29 @@ const questionnaire = [
 
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
+export const privateActivationExample = [
+  ['name', 'Имя и фамилия', 'Мария Примерова'],
+  ['phone', 'Телефон', '+7 000 000-00-00'],
+  ['consent', 'Согласие на обработку данных', 'Да'],
+  ['rules', 'Правила сообщества прочитаны', 'Да'],
+  ...questionnaire.flatMap(group => group.fields.flatMap(field => [
+    [field.name, field.label, field.options?.[0] ?? 'Пример ответа'],
+    ...(field.other ? [[field.name + '_other', field.label + ' Свой вариант', 'Пример ответа']] : [])
+  ])),
+  ['invitations', 'Приглашения и новости', 'Да']
+];
+
 export function privateActivationSettings(env = process.env) {
   const keys = ['A_PRIVATE_FORM_URL', 'A_PRIVATE_CONSENT_URL', 'A_PRIVATE_RULES_URL'];
-  if (!keys.every(key => env[key]?.trim())) return null;
+  if (!keys.every(key => env[key]?.trim())) {
+    if (!env.A_PRIVATE_TEST_FORM_URL?.trim()) return null;
+    const action = new URL(env.A_PRIVATE_TEST_FORM_URL);
+    if (action.origin !== 'https://script.google.com' || !/^\/macros\/s\/[\w-]+\/exec$/.test(action.pathname) ||
+        action.username || action.password || action.search || action.hash) {
+      throw new Error('A_PRIVATE_TEST_FORM_URL must be a deployed Google Apps Script web app');
+    }
+    return { action, test: true };
+  }
   const [action, consent, rules] = keys.map(key => {
     const url = new URL(env[key]);
     if (url.protocol !== 'https:' || url.username || url.password) {
@@ -92,12 +112,12 @@ export function privateActivationSettings(env = process.env) {
   return { action, consent, rules };
 }
 
-function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode }) {
+function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode, follows }) {
   const id = 'private-' + name;
   const describedBy = hint ? ' aria-describedby="' + id + '-hint"' : '';
   const note = hint ? `<p class="membership-hint" id="${id}-hint">${escape(hint)}</p>` : '';
   const choices = other ? [...options, 'Другое'] : options;
-  const otherField = other ? renderQuestion({ name: name + '_other', label: 'Уточните вариант «Другое»' }) : '';
+  const otherField = other ? renderQuestion({ name: name + '_other', label: 'Ваш вариант', follows: name }) : '';
   if (multiple) {
     return `<fieldset class="private-options"><legend>${escape(label)}</legend>
       <div class="private-choices">${choices.map(option => `<label class="private-choice">
@@ -110,59 +130,60 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
     </select>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
-  return `<div class="membership-field"><label for="${id}">${escape(label)}</label>${note}${control}</div>${otherField}`;
+  return `<div class="membership-field"${follows ? ` data-private-other="${follows}" hidden` : ''}><label for="${id}">${escape(label)}</label>${note}${control}</div>${otherField}`;
 }
 
 export function renderPrivateActivationForm(settings) {
-  const consentURL = settings ? escape(settings.consent) : '#private-consent-text';
+  const live = Boolean(settings && !settings.test);
   const rulesURL = escape(settings?.rules ?? communityRules);
-  const consentTarget = settings ? ' target="_blank" rel="noopener"' : '';
-  return `<form class="membership-form private-form" method="dialog" autocomplete="${settings ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" aria-labelledby="private-basic-title">
-    <fieldset class="private-basic"><legend id="private-basic-title">Основные данные</legend>
-      ${settings ? '<p class="private-form-note">Заполните эти поля, чтобы активировать карту.</p>' : `<div class="private-review">
-        <p class="private-form-note">Для просмотра используйте вымышленные данные.</p>
-        <button type="button" class="private-example" data-private-example disabled>Подставить пример</button>
-      </div>`}
-      <div class="private-basic-fields">
+  const [[,, exampleName], [,, examplePhone]] = privateActivationExample;
+  return `<form class="membership-form private-form" method="dialog" autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" aria-labelledby="activation-title">
+    <fieldset class="private-answers" data-private-answers>
+      <legend class="screen-reader-only">Анкета A–Private</legend>
+      <div class="private-contacts">
         <div class="membership-field">
           <label for="private-name">Имя и фамилия</label>
-          <input id="private-name" name="name" maxlength="200"${settings ? ' autocomplete="name"' : ''} required>
+          <input id="private-name" name="name" maxlength="200"${live ? ' autocomplete="name"' : ''} required>
         </div>
         <div class="membership-field">
           <label for="private-phone">Телефон</label>
-          <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${settings ? ' autocomplete="tel"' : ''} required>
+          <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required>
         </div>
       </div>
-    </fieldset>
-    <details class="private-extra">
-      <summary><span>О вас и ваших интересах<small>Можно пропустить</small></span></summary>
-      <p class="private-form-note">Ответы помогут команде учитывать ваши интересы.</p>
-      ${questionnaire.map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
-        <div class="private-question-fields">${group.fields.map(renderQuestion).join('\n')}</div>
-      </fieldset>`).join('\n')}
-      <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
-    </details>
-    <fieldset class="private-agreements">
-      <legend class="screen-reader-only">Подтверждения для активации</legend>
-      <div class="private-check">
-        <label class="private-choice"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на обработку персональных данных</span></label>
-        <a class="private-document" href="${consentURL}"${consentTarget}>Текст согласия</a>
-        ${settings ? '' : `<details class="private-consent-text" id="private-consent-text">
-          <summary>О согласии на обработку данных</summary>
-          <p class="private-form-note">Для активации карты потребуется утверждённый текст согласия.</p>
-        </details>`}
-      </div>
-      <div class="private-check">
-        <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Подтверждаю, что прочитал(а) Правила сообщества</span></label>
-        <a class="private-document" href="${rulesURL}" target="_blank" rel="noopener">Правила сообщества</a>
-      </div>
-      <a class="private-document" href="@@ROOT@@politic_a-com/" target="_blank" rel="noopener">Политика конфиденциальности</a>
+      ${live ? '' : `<button type="button" class="private-example" data-private-example data-example-name="${escape(exampleName)}" data-example-phone="${escape(examplePhone)}" disabled>Подставить пример</button>`}
+      <details class="private-extra" data-private-extra>
+        <summary><span>Дополнить анкету</span> <small>По желанию</small></summary>
+        <p class="private-form-note">Ответы помогут команде учитывать ваши интересы.</p>
+        ${questionnaire.map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
+          <div class="private-question-fields">${group.fields.map(renderQuestion).join('\n')}</div>
+        </fieldset>`).join('\n')}
+        <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
+      </details>
+      <fieldset class="private-agreements">
+        <legend class="screen-reader-only">Подтверждения для активации</legend>
+        <div class="private-check">
+          <label class="private-choice"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на обработку персональных данных</span></label>
+          ${live ? `<a class="private-document" href="${escape(settings.consent)}" target="_blank" rel="noopener">Текст согласия</a>` : `<details class="private-consent-text">
+            <summary><span>Текст согласия</span></summary>
+            <p class="private-form-note">При активации карты здесь будет текст согласия.</p>
+          </details>`}
+        </div>
+        <div class="private-check">
+          <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Подтверждаю, что прочитал(а) правила сообщества</span></label>
+          <a class="private-document" href="${rulesURL}" target="_blank" rel="noopener">Правила сообщества</a>
+        </div>
+      </fieldset>
     </fieldset>
     <div class="membership-send">
-      <button class="membership-action" type="submit" disabled>Активировать карту</button>
+      ${live ? '' : `<p class="private-form-note">${settings?.test ? 'В таблицу попадёт только вымышленная анкета.' : 'Для проверки формы используйте вымышленные данные.'}</p>`}
+      <button class="membership-action" type="submit" disabled>${live ? 'Активировать карту' : settings?.test ? 'Отправить тестовую анкету' : 'Посмотреть подтверждение'}</button>
       <p class="membership-result" data-private-result role="status"></p>
+      <p class="private-form-note" data-private-draft-note hidden>Черновик сохраняется в этом браузере.</p>
       <noscript><p>Для работы формы включите JavaScript.</p></noscript>
     </div>
-    <p class="private-help"><a href="mailto:hello@ahouseproject.com">Нужна помощь с картой?</a></p>
+    <div class="private-help">
+      <a class="private-document" href="@@ROOT@@politic_a-com/" target="_blank" rel="noopener">Политика конфиденциальности</a>
+      <a class="private-document" href="mailto:hello@ahouseproject.com">Нужна помощь с картой?</a>
+    </div>
   </form>`;
 }

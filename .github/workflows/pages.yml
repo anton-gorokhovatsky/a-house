@@ -32,6 +32,7 @@ jobs:
       A_PRIVATE_FORM_URL: ${{ vars.A_PRIVATE_FORM_URL }}
       A_PRIVATE_CONSENT_URL: ${{ vars.A_PRIVATE_CONSENT_URL }}
       A_PRIVATE_RULES_URL: ${{ vars.A_PRIVATE_RULES_URL }}
+      A_PRIVATE_TEST_FORM_URL: ${{ vars.A_PRIVATE_TEST_FORM_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

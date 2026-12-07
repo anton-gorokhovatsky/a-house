@@ -481,10 +481,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       share = '<link rel="canonical" href="' + escape(pageURL) + '">\n  ' +
         Object.entries(metadata).map(([key, value]) => '<meta property="og:' + key + '" content="' + escape(value) + '">').join('\n  ');
     }
+    const formReceiver = page.slug === 'member' ? member : page.slug === 'a-private/activate' ? privateActivation : null;
+    const connectSource = formReceiver?.test ? `${formReceiver.action.origin} https://script.googleusercontent.com` : formReceiver?.action.origin;
     const values = {
       SHARE:share, TITLE:escape(page.title), DESCRIPTION:escape(page.description), SLUG:escape(page.slug), THEME_SCRIPT:urls.get('js/theme.js'),
       REFERRER_POLICY:page.slug === 'member' && member ? 'strict-origin' : 'no-referrer',
-      CONNECT_SOURCE:escape((page.slug === 'member' ? member : page.slug === 'a-private/activate' ? privateActivation : null)?.action.origin ?? "'none'"),
+      CONNECT_SOURCE:escape(connectSource ?? "'none'"),
       FORM_ACTION:escape(page.slug === 'search' ? "'self'" : (page.slug === 'a-friend' ? friend : page.slug === 'member' ? member : null)?.action.origin ?? "'none'"),
       STYLE:cssFor(page).map(name=>'<link rel="stylesheet" href="'+urls.get(name)+'">').join('\n'), SCRIPTS:pageScripts,
       FAVICON:page.icon?'<link rel="icon" href="'+base+escape(page.icon)+'">':'', BODY:contentBody
