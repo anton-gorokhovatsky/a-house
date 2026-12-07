@@ -2,6 +2,24 @@ import { journalAdditions } from './journal-additions.mjs';
 
 export const journalArchive = 'https://news.ahouseproject.com/';
 
+export const recentJournalLinks = [
+  {
+    title: '8192 полосы: павильон Герхарда Рихтера в Дохе',
+    date: '2026-12-06', time: '18:25',
+    source: journalArchive + '8192-polosy-pavilon-gerharda-rihtera-v-dohe/'
+  },
+  {
+    title: 'Ferrari × Rubelli: от печатной графики к текстильному искусству',
+    date: '2026-12-04', time: '16:41',
+    source: journalArchive + 'ferrari-h-rubelli-ot-pechatnoj-grafiki-k-tekstilnomu-iskusstvu/'
+  },
+  {
+    title: 'Город как холст: от Булатова до уличного искусства Выксы',
+    date: '2026-12-02', time: '18:47',
+    source: journalArchive + 'gorod-kak-holst-ot-bulatova-do-ulichnogo-iskusstva-vyksy/'
+  }
+];
+
 const picture = (file, width, height, alt, credit) => ({
   file: 'media/news/articles/' + file, width, height, alt, credit
 });

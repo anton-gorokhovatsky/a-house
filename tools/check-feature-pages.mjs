@@ -235,12 +235,15 @@ export async function checkPrivateActivation(page, url, activate) {
   const submit = form.getByRole('button', { name: 'Отправить анкету' });
   assert.ok(await submit.isDisabled());
   const disclosure = form.locator('summary');
+  assert.ok(await disclosure.getByText('Дополнить анкету', { exact: true }).isVisible());
   const disclosureFill = () => disclosure.evaluate(element => getComputedStyle(element).backgroundColor);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The branded accent belongs on the border');
   assert.equal(await disclosure.evaluate(element => getComputedStyle(element).webkitTapHighlightColor),
     'rgba(0, 0, 0, 0)', 'A touch must highlight the border alone');
   const invitations = form.locator('[name="invitations"]');
   const channel = form.locator('[name="channel"]');
+  assert.deepEqual((await channel.locator('option').allTextContents()).map(text => text.replace(/\s+/gu, ' ')),
+    ['Не выбрано', 'В Telegram', 'По электронной почте', 'По телефону']);
   const telegram = form.locator('[name="telegram"]');
   const email = form.locator('[name="email"]');
   const topics = form.locator('[name="topics"]');

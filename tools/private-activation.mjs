@@ -1,8 +1,13 @@
 import { typesetPlainText } from './typography.mjs';
 
 const channelQuestion = {
-  name: 'channel', label: 'Как удобнее связываться с вами?',
-  options: ['Telegram', 'Электронная почта', 'Телефон']
+  name: 'channel', label: 'Как с вами связаться?',
+  options: ['Telegram', 'Электронная почта', 'Телефон'],
+  optionLabels: {
+    Telegram: 'В Telegram',
+    'Электронная почта': 'По электронной почте',
+    Телефон: 'По телефону'
+  }
 };
 const telegramQuestion = { name: 'telegram', label: 'Аккаунт в Telegram', autocomplete: 'off', forChannel: 'Telegram' };
 const emailQuestion = { name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email', forChannel: 'Электронная почта' };
@@ -156,7 +161,7 @@ export function privateActivationSettings(env = process.env) {
   return { action, consent, rules };
 }
 
-function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode, follows, forChannel }) {
+function renderQuestion({ name, label, options, optionLabels, multiple, other, long, hint, autocomplete, inputmode, follows, forChannel }) {
   const id = 'private-' + name;
   const error = (name === 'channel' || forChannel)
     ? `<p class="membership-error" id="${id}-error" aria-live="polite"></p>` : '';
@@ -173,7 +178,7 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
     </fieldset>`;
   }
   const control = choices ? `<div class="form-select"><select id="${id}" name="${name}"${describedBy}>
-      <option value="">${typesetPlainText('Не выбрано')}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(option))}</option>`).join('')}
+      <option value="">${typesetPlainText('Не выбрано')}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(optionLabels?.[option] ?? option))}</option>`).join('')}
     </select></div>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
@@ -202,7 +207,7 @@ export function renderPrivateActivationForm(settings) {
       <div class="private-about-you">
         <p class="private-form-note" id="private-extra-intro">Камерный ужин, экскурсия или дискуссия? Расскажите, что вам интересно, и консьерж подскажет, с какой встречи начать. Вопросы по желанию.</p>
         <details class="private-extra" data-private-extra>
-          <summary aria-describedby="private-extra-intro"><span class="private-expand">Посмотреть вопросы</span><span class="private-collapse">Свернуть вопросы</span></summary>
+          <summary aria-describedby="private-extra-intro"><span class="private-expand">Дополнить анкету</span><span class="private-collapse">Свернуть вопросы</span></summary>
           <div class="private-extra-body">
             <a class="private-skip-questions private-document" href="#private-agreements">К отправке анкеты</a>
             <div class="private-question-groups">

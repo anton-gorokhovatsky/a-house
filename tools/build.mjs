@@ -317,7 +317,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   }
   const clubPages = new Set(['club', 'member']);
   const housePages = new Set(['residents', 'dompredprinimatelya']);
-  const documents = new Set(['agreement', 'agreement2', 'rules', 'politic_a-com', 'mts_docs']);
+  const documents = new Set(['agreement', 'agreement2', 'rules', 'politic_a-com', 'mts_docs', 'a-private/rules']);
   const pressPages = new Set(['press', 'press/archive', 'press/books', ...pages.filter(page => page.pressIssue).map(page => page.slug)]);
   const features = new Set(['special_projects', '404']);
   const readerPage = page => page.pressIssue || page.slug.startsWith('tpost/');

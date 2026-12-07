@@ -114,6 +114,10 @@ function validateURL(source, value, asset) {
 for (const file of htmlFiles) {
   if (!files.has(file)) { errors.push('Missing page '+file);continue; }
   const source=await readFile(path.join(dist,file),'utf8');
+  if (/<main\b[^>]*\bclass="[^"]*\beditorial-document\b/.test(source) &&
+      !source.includes('styles/pages/publications.css?')) {
+    errors.push(file + ' must use the shared document styles');
+  }
   if (file === 'a-private/activate/index.html') {
     const option = '<option value="Несколько раз в месяц">Несколько раз в\u00a0месяц</option>';
     if (!source.includes('с\u00a0какой встречи начать.') || !source.includes(option) ||

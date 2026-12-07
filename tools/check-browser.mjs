@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, devices, webkit } from 'playwright-core';
-import { journalStories } from '../src/data/journal.mjs';
+import { journalStories, recentJournalLinks } from '../src/data/journal.mjs';
 import { membershipSettings, projectRoot, readEventCatalog, siteBase } from './build.mjs';
 import { eventDestination } from './calendar.mjs';
 import { previewServer } from './preview.mjs';
@@ -1772,20 +1772,22 @@ async function checkJournalAndSearch(page, mobile) {
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
   const latest = page.getByRole('region', { name: 'Последние публикации', exact: true });
   await latest.waitFor();
-  const expectedLatest = journalStories.slice(1).sort((left, right) =>
-    (right.date + (right.time ?? '')).localeCompare(left.date + (left.time ?? ''))).slice(0, 2);
+  const orderedStories = [...journalStories.slice(1), ...recentJournalLinks].sort((left, right) =>
+    (right.date + (right.time ?? '')).localeCompare(left.date + (left.time ?? '')));
+  const expectedLatest = orderedStories.slice(0, 3);
   assert.deepEqual(await latest.locator('li').evaluateAll(items => items.map(item =>
     [item.querySelector('a').href, item.querySelector('time').dateTime])),
-  expectedLatest.map(story => [url + 'news/' + story.slug + '/', story.date]));
+  expectedLatest.map(story => [story.slug ? url + 'news/' + story.slug + '/' : story.source, story.date]));
   const publicationLinks = await page.locator('.journal-page :is(.journal-lead, .journal-latest, .journal-stories) a')
     .evaluateAll(links => links.map(link => link.href));
-  assert.equal(new Set(publicationLinks).size, journalStories.length, 'Every publication appears once on the journal homepage');
-  assert.equal(publicationLinks.length, journalStories.length);
+  const publicationCount = journalStories.length + expectedLatest.filter(story => !story.slug).length;
+  assert.equal(new Set(publicationLinks).size, publicationCount, 'Every listed publication appears once on the journal homepage');
+  assert.equal(publicationLinks.length, publicationCount);
   const featureBox = await page.locator('.journal-lead').boundingBox();
   const latestBox = await latest.boundingBox();
   assert.ok(mobile ? latestBox.y > featureBox.y + featureBox.height && Math.abs(latestBox.x - featureBox.x) < 1
     : latestBox.x > featureBox.x + featureBox.width && Math.abs(latestBox.y - featureBox.y) < 1,
-  'The two latest items appear below the feature on a phone and alongside it on a wide screen');
+  'The latest items appear below the feature on a phone and alongside it on a wide screen');
   const spacing = await page.locator('.journal-stories').evaluate(list => {
     const [opening, following, nextRow] = list.querySelectorAll('.journal-card');
     const next = opening.offsetTop === following.offsetTop ? nextRow : following;
@@ -1800,8 +1802,9 @@ async function checkJournalAndSearch(page, mobile) {
   });
   assert.ok(spacing[0] < spacing[1] && spacing[2] > 0 && spacing[3] > spacing[4] && spacing[5],
     'The photo and its credit, the editorial copy and the next story retain distinct spacing');
-  await activate(latest.getByRole('link').first());
-  await page.waitForURL(url + 'news/' + expectedLatest[0].slug + '/');
+  const earlierStory = orderedStories.slice(expectedLatest.length).find(story => story.slug);
+  await activate(page.locator('.journal-stories').getByRole('link', {name: earlierStory.title, exact: true}));
+  await page.waitForURL(url + 'news/' + earlierStory.slug + '/');
   await page.goBack();
   await latest.getByRole('link').first().waitFor();
   await activate(page.locator('.journal-lead').getByRole('link'));

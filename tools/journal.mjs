@@ -1,8 +1,8 @@
-import { journalArchive, journalStories } from '../src/data/journal.mjs';
+import { journalArchive, journalStories, recentJournalLinks } from '../src/data/journal.mjs';
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const storyURL = story => '@@ROOT@@news/' + story.slug + '/';
+const storyURL = story => story.slug ? '@@ROOT@@news/' + story.slug + '/' : story.source;
 const articleDestinations = new Map(journalStories.map(story => [story.source, storyURL(story)]));
 
 export function linkJournalArticles(html) {
@@ -78,11 +78,11 @@ function continuation(story, next, body) {
 
 export async function renderJournal(page, readSource) {
   if (page.journal === true) {
-    const [feature, ...more] = journalStories;
-    more.sort((left, right) => right.date.localeCompare(left.date) ||
+    const [feature, ...stories] = journalStories;
+    const more = [...stories, ...recentJournalLinks].sort((left, right) => right.date.localeCompare(left.date) ||
       (right.time ?? '').localeCompare(left.time ?? ''));
-    const latest = more.slice(0, 2);
-    const earlier = more.slice(latest.length);
+    const latest = more.slice(0, 3);
+    const earlier = more.slice(latest.length).filter(story => story.slug);
     return `<main id="site-content" class="home-editorial journal-page" tabindex="-1" data-restore-fragment>
       <header class="journal-masthead">
         <div><h1>A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>
@@ -92,7 +92,7 @@ export async function renderJournal(page, readSource) {
         ${latest.length ? `<section class="journal-latest" aria-labelledby="journal-latest-heading">
           <h2 id="journal-latest-heading">Последние публикации</h2>
           <ul role="list">${latest.map(story => `<li>
-            <h3><a href="${storyURL(story)}">${escape(story.title)}</a></h3>
+            <h3><a href="${escape(storyURL(story))}">${escape(story.title)}</a></h3>
             <p class="home-meta">${publicationDay(story.date)}</p>
           </li>`).join('\n')}</ul>
         </section>` : ''}
