@@ -963,7 +963,10 @@ async function checkSiteMapMarkAlignment(toggle) {
       let first = canvas.height, last = -1;
       for (let y = 0; y < canvas.height; y++) {
         for (let x = left; x < right; x++) {
-          if (Math.abs(pixels[4 * (y * canvas.width + x)] - pixels[0]) < 96) continue;
+          const index = 4 * (y * canvas.width + x);
+          const red = pixels[index], green = pixels[index + 1], blue = pixels[index + 2];
+          // Measure the neutral letter and mark independently of the blue underline.
+          if (Math.max(red, green, blue) - Math.min(red, green, blue) > 24 || Math.abs(red - pixels[0]) < 96) continue;
           first = Math.min(first, y);
           last = y;
           break;
@@ -1610,6 +1613,11 @@ async function checkHomeRoutes(page, mobile) {
   assert.ok(await menuLabel.isVisible() && await indicator.isVisible());
   assert.deepEqual(await menuLabel.boundingBox(), menuLabelClosed, 'Opening the menu keeps its visible name in place');
   assert.deepEqual(await indicator.boundingBox(), indicatorClosed, 'The close mark occupies the original disclosure indicator');
+  const menuEdge = await indexRoutes.evaluate(element => getComputedStyle(element).borderBlockEndColor);
+  assert.deepEqual(await menuLabel.evaluate(label => {
+    const style = getComputedStyle(label);
+    return [style.textDecorationLine, style.textDecorationColor];
+  }), ['underline', menuEdge], 'The expanded menu label uses the panel’s line color');
   assert.equal(await page.getByRole('button', {name:'Всё меню', exact:true, expanded:true}).count(), 1);
   assert.equal(await secondary.count(), 5);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
@@ -1638,6 +1646,14 @@ async function checkHomeRoutes(page, mobile) {
   }
   const directoryLinks = [['Подобрать бюро', 'services/'], ['Подать заявку от бюро', 'submit-organisation/'],
     ['Поставщики', 'products/'], ['Вакансии', 'vacancies/']];
+  const [findBureau, apply, suppliers, vacancies] = await indexRoutes.locator('.site-guide-index-links > li')
+    .evaluateAll(links => links.map(link => {
+      const {x, y} = link.getBoundingClientRect();
+      return {x, y};
+    }));
+  assert.ok(findBureau.x === suppliers.x && apply.x === vacancies.x && findBureau.x < apply.x &&
+    findBureau.y === apply.y && suppliers.y === vacancies.y && findBureau.y < suppliers.y,
+    'The four A–Index actions use the same two-column order on the phone and desktop');
   const indexOverview = indexRoutes.getByRole('link', {name: 'О справочнике', exact: true});
   const overviewPath = new URL('a-index/', url).pathname;
   assert.equal(await indexRoutes.locator('a[href="' + overviewPath + '"]').count(), 1,
@@ -1902,7 +1918,7 @@ async function checkJournalAndSearch(page, mobile) {
   }
 
   const from = page.url();
-  const input = header.getByRole('search', { name: 'Поиск по сайту A–House' }).getByRole('searchbox', { name: 'Введите запрос' });
+  const input = header.getByRole('search', { name: 'Поиск по сайту A–House' }).getByRole('searchbox', { name: 'Поиск по A–House' });
   const toggle = header.locator('.site-menu-toggle');
   const disclosure = header.locator('#site-navigation');
   const panel = disclosure.locator('.header-search-panel');
@@ -1925,7 +1941,7 @@ async function checkJournalAndSearch(page, mobile) {
   assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'The same panel shows routes before search');
   const bureauGuide = disclosure.getByRole('region', { name: 'A–Index', exact: true });
   assert.ok(await bureauGuide.getByRole('heading', { name: 'A–Index', exact: true, level: 2 }).isVisible());
-  assert.equal(await bureauGuide.getByRole('heading', { name: 'Как найти бюро?', exact: true, level: 3 }).isVisible(), !mobile);
+  assert.equal(await bureauGuide.getByText('Справочник архитектурных бюро и поставщиков.', { exact: true }).isVisible(), !mobile);
   assert.equal(await bureauGuide.getByRole('link', { name: 'Подобрать бюро', exact: true }).getAttribute('href'),
     'https://aindexproject.com/services/');
   if (mobile) {
@@ -1942,7 +1958,7 @@ async function checkJournalAndSearch(page, mobile) {
       inputStyle.borderBlockStartWidth, inputStyle.borderBlockEndWidth,
       inputStyle.boxShadow !== 'none', inputStyle.caretColor === inputStyle.color,
       field.getBoundingClientRect().right < submit.getBoundingClientRect().left, panel.borderBlockEndColor];
-  }), ['Введите запрос', '', '0px', '1px', true, true, true, 'rgb(152, 217, 255)'],
+  }), ['Поиск по\u00a0A–House', '', '0px', '1px', true, true, true, 'rgb(152, 217, 255)'],
   'The focused input has its own underline next to the button and the blue line marks the panel edge');
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });

@@ -281,7 +281,11 @@ export async function checkPrivateActivation(page, url, activate) {
   assert.equal(await topics.inputValue(), 'Архитектурные выставки');
   await activate(disclosure);
   const receiver = await form.getAttribute('data-receiver');
-  if (!receiver) return;
+  const agreementNote = form.locator('#private-agreement-note');
+  if (!receiver) {
+    assert.equal(await agreementNote.count(), 0);
+    return;
+  }
 
   const test = await form.getAttribute('data-mode') === 'test';
   const submissions = [];
@@ -300,10 +304,21 @@ export async function checkPrivateActivation(page, url, activate) {
     const phone = form.getByLabel('Телефон', { exact: true });
     const consent = form.locator('[name="consent"]');
     const rules = form.locator('[name="rules"]');
+    const agreementHint = () => agreementNote.evaluate(element => element.textContent.replace(/\s+/gu, ' ').trim());
+    assert.equal(await form.locator('#private-agreements').getAttribute('aria-describedby'), 'private-agreement-note');
+    assert.equal(await agreementNote.getAttribute('role'), 'status');
+    assert.ok(await agreementNote.evaluate(note => note.nextElementSibling?.matches('button[type="submit"]')));
+    assert.equal(await agreementHint(), 'Дайте согласие на обработку персональных данных и примите правила участия.');
+    await rules.check();
+    assert.ok(await submit.isDisabled());
+    assert.equal(await agreementHint(), 'Дайте согласие на обработку персональных данных.');
+    await rules.uncheck();
     await consent.check();
     assert.ok(await submit.isDisabled());
+    assert.equal(await agreementHint(), 'Примите правила участия в A–Private.');
     await rules.check();
     assert.ok(await submit.isEnabled());
+    assert.equal(await agreementHint(), '');
     await activate(submit);
     await form.getByText('Введите имя и фамилию.', { exact: true }).waitFor();
     await form.getByText('Введите номер телефона.', { exact: true }).waitFor();

@@ -19,7 +19,7 @@ const invitations = form.elements.invitations;
 const contacts = [...form.querySelectorAll('[data-private-contact]')].map(group => [group, group.querySelector('input')]);
 const contactFields = [name, phone, channel, ...contacts.map(([, field]) => field)];
 const agreements = [form.elements.consent, form.elements.rules];
-const agreementNote = form.querySelector('[data-private-agreement-note]');
+const agreementNote = form.querySelector('#private-agreement-note');
 const { mode, receiver } = form.dataset;
 const messages = JSON.parse(form.dataset.messages);
 const draftNamespace = 'a-house:private-activation:v1:';
@@ -200,9 +200,16 @@ function restoreDraft() {
 }
 
 function updateSubmit() {
-  const missingAgreement = agreements.some(field => !field.checked);
-  button.disabled = !receiver || sending || missingAgreement;
-  if (agreementNote) agreementNote.hidden = !missingAgreement || sending;
+  const missingAgreements = agreements.filter(field => !field.checked);
+  button.disabled = !receiver || sending || missingAgreements.length > 0;
+  if (!agreementNote) return;
+
+  let message = '';
+  if (!sending && missingAgreements.length) {
+    message = missingAgreements.length === agreements.length
+      ? messages.agreementsRequired : messages[`${missingAgreements[0].name}Required`];
+  }
+  if (agreementNote.textContent !== message) agreementNote.textContent = message;
 }
 
 function contactError(field) {

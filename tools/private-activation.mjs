@@ -115,6 +115,9 @@ const messages = {
   telegramRequired: 'Укажите имя пользователя или ссылку на аккаунт в Telegram.',
   emailRequired: 'Укажите адрес электронной почты.',
   emailInvalid: 'Проверьте адрес электронной почты.',
+  agreementsRequired: 'Дайте согласие на обработку персональных данных и примите правила\u00a0участия.',
+  consentRequired: 'Дайте согласие на обработку персональных данных.',
+  rulesRequired: 'Примите правила\u00a0участия в A–Private.',
   sending: 'Отправляем анкету…',
   conflictingDraft: 'Анкета изменилась в другой вкладке. Ваши ответы остались в форме. Чтобы записать их, отправьте анкету ещё раз.',
   sendingFailed: 'Отправку не удалось подтвердить. Ответы остались в форме. Попробуйте ещё раз.',
@@ -225,7 +228,7 @@ export function renderPrivateActivationForm(settings) {
           <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House</span></label>
         </div>
       </fieldset>
-      <fieldset class="private-agreements" id="private-agreements" tabindex="-1">
+      <fieldset class="private-agreements" id="private-agreements" tabindex="-1"${settings ? ' aria-describedby="private-agreement-note"' : ''}>
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">
           <label class="private-choice"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на обработку персональных данных</span></label>
@@ -243,8 +246,8 @@ export function renderPrivateActivationForm(settings) {
       </fieldset>
     </fieldset>
     <div class="membership-send">
+      ${settings ? `<p class="private-form-note" id="private-agreement-note" role="status">${escape(typesetPlainText(messages.agreementsRequired))}</p>` : ''}
       <button class="membership-action" type="submit" aria-describedby="private-next-step" disabled>Отправить анкету</button>
-      ${settings ? '<p class="private-form-note private-next-step" data-private-agreement-note>Для отправки отметьте оба пункта.</p>' : ''}
       <p class="private-form-note private-next-step" id="private-next-step">После отправки анкеты с вами свяжется консьерж A–Private и познакомит вас с программой клуба.</p>
       ${settings ? '' : '<p class="private-form-note private-availability">Отправка анкеты пока недоступна.</p>'}
       <p class="membership-result" data-private-result role="status"></p>
