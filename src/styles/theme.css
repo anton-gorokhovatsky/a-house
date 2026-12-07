@@ -5,6 +5,7 @@
   --ah-quiet: light-dark(#555, #bbb9b4);
   --ah-rule: light-dark(#888, #858581);
   --ah-surface: light-dark(#eee, #292a2b);
+  --ah-accent-line: #98d9ff;
   --ah-error: light-dark(#86241c, #ffafa4);
   --ah-action-hover: light-dark(#373737, #d4d1ca);
   --ah-footer: light-dark(#141414, #101112);

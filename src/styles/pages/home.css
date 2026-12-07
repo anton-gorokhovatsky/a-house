@@ -88,7 +88,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page #t-header[data-nav-ready] .site-navigation {
   position: absolute; inset: 100% 0 auto; z-index: 1;
   max-block-size: calc(100dvh - var(--site-header-height));
-  box-sizing: border-box; border-block-end: 2px solid #98d9ff;
+  box-sizing: border-box; border-block-end: 2px solid var(--ah-accent-line);
   overflow: auto; overscroll-behavior: contain;
 }
 @media (forced-colors: active) {

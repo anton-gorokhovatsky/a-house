@@ -44,16 +44,14 @@
   display: grid; gap: .75rem; margin-block-start: 1.75rem;
 }
 .private-about-you > .private-form-note { max-inline-size: 48ch; text-wrap: pretty; }
-.private-extra {
-  --private-disclosure-blue: light-dark(#39739e, #8ec8ee);
-  --private-disclosure-highlight: color-mix(in srgb, var(--private-disclosure-blue) 65%, var(--ink));
-  min-inline-size: 0;
-}
+.private-extra { min-inline-size: 0; }
 .private-extra > summary {
+  position: relative;
   display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .65em;
   max-inline-size: 100%; vertical-align: top; overflow-wrap: anywhere;
   min-block-size: 44px; padding: .45em .75em; line-height: 1.25;
-  color: var(--ink); border: 1px solid var(--private-disclosure-blue); background: transparent;
+  color: var(--ink); border: 1px solid var(--ah-rule); background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ah-accent-line);
   list-style: none; cursor: pointer;
 }
 .home-page .private-form .private-extra > summary { -webkit-tap-highlight-color: transparent; }
@@ -63,16 +61,32 @@
   translate: 0 -.13em;
 }
 .private-extra[open] > summary::after { rotate: 225deg; translate: 0 .13em; }
-.private-extra[open] > summary,
-.private-extra > summary:active { border-color: var(--private-disclosure-highlight); }
 .home-page .private-extra > summary:focus-visible {
-  outline: 2px solid var(--private-disclosure-highlight); outline-offset: -2px; border-color: transparent;
+  outline: 2px solid currentColor; outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .private-extra > summary:hover { border-color: var(--private-disclosure-highlight); }
+  .private-extra > summary:hover { background-color: var(--ah-surface); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .private-extra > summary { transition: border-color 150ms ease; }
+.private-extra > summary:active { box-shadow: inset 0 0 0 3px var(--ah-accent-line); }
+
+@property --private-disclosure-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0turn;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .private-extra > summary:hover::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border: 4px solid transparent;
+    border-image: conic-gradient(from var(--private-disclosure-angle),
+      transparent, var(--ah-accent-line) 10%, transparent 16%) 1;
+    animation: private-disclosure-sweep 760ms linear both;
+  }
+}
+@keyframes private-disclosure-sweep {
+  0% { opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { --private-disclosure-angle: 1turn; opacity: 0; }
 }
 .private-extra > summary::-webkit-details-marker { display: none; }
 .private-extra > summary > span { grid-area: 1 / 1; }

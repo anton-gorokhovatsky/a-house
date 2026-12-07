@@ -237,9 +237,26 @@ export async function checkPrivateActivation(page, url, activate) {
   const disclosure = form.locator('summary');
   assert.ok(await disclosure.getByText('Дополнить анкету', { exact: true }).isVisible());
   const disclosureFill = () => disclosure.evaluate(element => getComputedStyle(element).backgroundColor);
-  assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The branded accent belongs on the border');
+  assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The disclosure has no fill at rest');
+  const menuLine = await page.locator('#site-navigation').evaluate(element => getComputedStyle(element).borderBlockEndColor);
+  assert.ok((await disclosure.evaluate(element => getComputedStyle(element).boxShadow)).includes(menuLine),
+    'The disclosure uses the same line color as the site menu');
   assert.equal(await disclosure.evaluate(element => getComputedStyle(element).webkitTapHighlightColor),
     'rgba(0, 0, 0, 0)', 'A touch must highlight the border alone');
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    const neutralSurface = await disclosure.evaluate(element => {
+      const sample = document.createElement('span');
+      sample.hidden = true;
+      sample.style.backgroundColor = 'var(--ah-surface)';
+      element.append(sample);
+      const color = getComputedStyle(sample).backgroundColor;
+      sample.remove();
+      return color;
+    });
+    await disclosure.hover();
+    assert.equal(await disclosureFill(), neutralSurface, 'Hover uses the site’s neutral surface');
+    await page.mouse.move(0, 0);
+  }
   const invitations = form.locator('[name="invitations"]');
   const channel = form.locator('[name="channel"]');
   assert.deepEqual((await channel.locator('option').allTextContents()).map(text => text.replace(/\s+/gu, ' ')),
@@ -252,10 +269,6 @@ export async function checkPrivateActivation(page, url, activate) {
   assert.equal(await channel.getAttribute('required'), null);
   await activate(disclosure);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The expanded disclosure must keep a transparent fill');
-  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
-    await disclosure.hover();
-    assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'Hover keeps the accent on the border');
-  }
   assert.match(await form.locator('.private-question-group > legend').first().innerText(), /Интерес к\s+A–House/u);
   await topics.fill('Архитектурные выставки');
   await activate(disclosure);
