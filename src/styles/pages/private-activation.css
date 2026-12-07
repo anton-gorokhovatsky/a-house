@@ -11,20 +11,18 @@
 .home-page .private-activation .private-about {
   grid-area: about; max-inline-size: 41ch; margin: 0; text-wrap: pretty;
 }
-.private-request .private-form { gap: 1.4rem; margin: 0; }
+.private-request .private-form { gap: 1.1rem; margin: 0; }
 .private-form fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .private-form legend { max-inline-size: 100%; padding: 0; }
 .private-contacts, .private-question-fields { display: grid; gap: .95rem; }
-.private-form .private-extra { margin-block: 1.3rem 1rem; }
-.private-form .private-example + .private-extra { margin-block-start: .45rem; }
-.private-form :is(.private-extra, .private-consent-text) > summary {
-  min-block-size: 44px; padding-block: .52rem;
-  align-content: center; cursor: pointer;
+.private-form .private-extra { margin-block-start: .55rem; }
+.private-extra > summary {
+  display: grid; align-content: center; inline-size: fit-content; max-inline-size: 100%;
+  min-block-size: 44px; list-style: none; cursor: pointer;
+  text-decoration: underline; text-underline-offset: var(--link-underline-offset);
 }
-.private-extra summary { font: 400 var(--type-card)/1.15 var(--display); }
-.private-extra summary small {
-  margin-inline-start: .35em; color: var(--quiet); font: 400 var(--note-size)/1.4 var(--text);
-}
+.private-extra > summary::-webkit-details-marker { display: none; }
+.private-extra:not([open]) .private-collapse, .private-extra[open] .private-expand { display: none; }
 .private-form .private-question-group { margin-block: 1.6rem; }
 .private-question-group > legend { font: 400 var(--type-card)/1.15 var(--display); }
 .private-question-fields { margin-block-start: .6rem; gap: 1.05rem; }
@@ -33,7 +31,7 @@
 }
 .private-form .private-options legend { margin-block-end: .2rem; font-weight: var(--label-weight); }
 .private-choices, .private-form .private-agreements { display: grid; }
-.private-form .private-agreements { gap: .48rem; }
+.private-form .private-agreements { gap: .48rem; margin-block-start: .75rem; }
 .private-choice {
   display: flex; align-items: start; gap: .65rem; min-block-size: 44px;
   padding-block: .45rem; cursor: pointer;
@@ -41,27 +39,18 @@
 .private-choice input { flex: none; width: 1rem; height: 1rem; margin: .25em 0 0; accent-color: var(--ink); }
 .private-choice input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .private-options .membership-field { margin-block-start: .35rem; }
-.private-check > .private-choice { padding-block-end: 0; }
-.private-document, .private-consent-text { font: 400 var(--note-size)/1.4 var(--text); }
+.private-check > .private-choice { padding-block: .6rem 0; }
+.private-document { font: 400 var(--note-size)/1.4 var(--text); }
 .private-form .private-document {
   display: inline-block; min-block-size: 44px; align-content: center;
 }
-.private-check :is(.private-document, .private-consent-text) { margin-inline-start: 1.65rem; }
-.private-consent-text summary span { text-decoration: underline; text-underline-offset: var(--link-underline-offset); }
-.private-form .private-example, .private-restart {
-  padding-inline: 0; color: var(--ink); background: transparent;
-  border: 0; min-block-size: 44px; cursor: pointer;
-  font: 400 var(--note-size)/1.4 var(--text);
-  text-decoration: underline; text-underline-offset: var(--link-underline-offset);
-}
-.private-form .private-example { margin-block-start: .15rem; }
+.private-check .private-document { align-content: start; margin-inline-start: 1.65rem; }
 .private-form .membership-action { margin-block-start: .4rem; }
 .home-page .private-form [data-private-draft-note] { margin-block-start: .45rem; }
 .home-page .private-form .membership-result:empty { margin: 0; }
-.private-help { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.2rem; }
 .home-page .private-form .private-help a { color: var(--quiet); }
 .home-page .private-confirmation { max-inline-size: 64rem; scroll-margin-block-start: var(--page-entry); }
-.private-confirmation .home-links :is(a, button) { min-block-size: 44px; align-content: center; font-size: inherit; }
+.private-confirmation .home-links a { min-block-size: 44px; align-content: center; }
 .home-page .home-editorial .private-confirmation a {
   text-decoration: underline; text-underline-offset: var(--link-underline-offset);
 }

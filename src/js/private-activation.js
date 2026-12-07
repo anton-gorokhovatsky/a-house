@@ -12,9 +12,9 @@ const status = form.querySelector('[data-private-result]');
 const draftNote = form.querySelector('[data-private-draft-note]');
 const phone = form.elements.phone;
 const name = form.elements.name;
-const example = form.querySelector('[data-private-example]');
-const restart = confirmation.querySelector('[data-private-restart]');
+const followUp = confirmation.querySelector('[data-activation-follow-up]');
 const { mode, receiver } = form.dataset;
+const localReceipt = mode !== 'live';
 const storageKey = 'a-house:private-activation:v1:' + (mode === 'live' ? 'live' : 'preview');
 const draftFields = new Map(fields.map(field => {
   const choice = field.type === 'checkbox' ? ':' + field.value : '';
@@ -22,6 +22,7 @@ const draftFields = new Map(fields.map(field => {
 }));
 const extraKey = storageKey + ':extra';
 const submissionKey = storageKey + ':submission';
+const savedInTab = new Set();
 const storageMessages = [
   'Черновик сохранён в этом браузере.',
   'Черновик сохранён до закрытия вкладки.',
@@ -34,12 +35,10 @@ let requestId;
 let revision = 0;
 let lastDraft;
 
-confirmation.querySelector('[data-activation-preview]').hidden = mode !== 'preview';
-restart.hidden = mode === 'live';
-if (mode === 'test') {
-  confirmationTitle.textContent = 'Тестовая анкета записана';
-  confirmation.querySelector('[data-activation-follow-up]').textContent = 'Анкета появилась в таблице.';
+if (localReceipt) {
+  confirmationTitle.textContent = 'Анкета сохранена';
   confirmation.querySelector('[data-activation-farewell]').hidden = true;
+  confirmation.querySelector('[data-activation-draft-link]').hidden = false;
 }
 
 function syncOtherFields() {
@@ -91,12 +90,23 @@ function writeDraftValue(key, value) {
 
 function saveDraft() {
   const current = captureDraft();
-  let level = -1;
+  let changed = false;
+  let failed = false;
   for (const [key, value] of current) {
-    if (lastDraft.get(key) !== value) level = Math.max(level, writeDraftValue(key, value));
+    if (lastDraft.get(key) === value) continue;
+    changed = true;
+    const level = writeDraftValue(key, value);
+    if (level === 2) {
+      failed = true;
+      continue;
+    }
+    lastDraft.set(key, value);
+    if (level === 1) savedInTab.add(key);
+    else savedInTab.delete(key);
   }
-  lastDraft = current;
-  showDraftNote(level);
+  const level = failed ? 2 : savedInTab.size > 0 ? 1 : 0;
+  if (changed) showDraftNote(level);
+  return level;
 }
 
 function restoreDraft() {
@@ -105,6 +115,7 @@ function restoreDraft() {
     try {
       const current = sessionStorage.getItem(key);
       if (current !== null) {
+        savedInTab.add(key);
         level = Math.max(level, 1);
         return current;
       }
@@ -141,6 +152,9 @@ function showView(focus = false) {
   const completed = accepted && location.hash === receiptHash;
   entry.hidden = completed;
   confirmation.hidden = !completed;
+  if (completed && localReceipt) {
+    followUp.textContent = savedInTab.size > 0 ? 'К ответам можно вернуться, пока эта вкладка открыта.' : 'К ответам можно вернуться в этом браузере.';
+  }
   if (completed && focus) {
     confirmationTitle.focus({ preventScroll: true });
     confirmation.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -148,8 +162,12 @@ function showView(focus = false) {
 }
 
 function accept() {
+  if (localReceipt && saveDraft() === 2) return;
   accepted = true;
-  saveDraft();
+  if (saveDraft() === 2 && localReceipt) {
+    accepted = false;
+    return;
+  }
   if (location.hash !== receiptHash) history.pushState(null, '', receiptHash);
   showView(true);
 }
@@ -232,38 +250,11 @@ form.addEventListener('change', updateDraft);
 extra.addEventListener('toggle', saveDraft);
 window.addEventListener('pagehide', saveDraft);
 
-if (example) {
-  example.addEventListener('click', () => {
-    const fillName = !name.value.trim();
-    const fillPhone = !phone.value.trim();
-    if (fillName) name.value = example.dataset.exampleName;
-    if (fillPhone) phone.value = example.dataset.examplePhone;
-    if (fillName || fillPhone) updateDraft();
-    for (const field of [name, phone]) field.setCustomValidity('');
-    (fillName ? name : phone).focus();
-  });
-  example.disabled = false;
-}
-
-restart.addEventListener('click', () => {
-  form.reset();
-  requestId = undefined;
-  revision = 0;
-  extra.open = false;
-  const consent = form.querySelector('.private-consent-text');
-  if (consent) consent.open = false;
-  lastDraft.clear();
-  updateDraft();
-  history.replaceState(null, '', location.pathname + location.search);
-  showView();
-  name.focus();
-});
-
 window.addEventListener('hashchange', () => showView());
 window.addEventListener('popstate', () => showView());
 window.addEventListener('storage', event => {
   const field = draftFields.get(event.key);
-  if (!field || sending || field === document.activeElement || event.newValue === null) return;
+  if (!field || sending || field === document.activeElement || event.newValue === null || savedInTab.has(event.key)) return;
   setValue(field, event.newValue);
   lastDraft.set(event.key, valueOf(field));
   accepted = false;

@@ -1,5 +1,3 @@
-const communityRules = 'https://docs.google.com/document/d/15C1DbOGSc1eqIZH8DskXB4NeqCSpZS-do6JacekIGnQ/edit?tab=t.0';
-
 const questionnaire = [
   {
     title: 'О вас',
@@ -135,8 +133,6 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
 
 export function renderPrivateActivationForm(settings) {
   const live = Boolean(settings && !settings.test);
-  const rulesURL = escape(settings?.rules ?? communityRules);
-  const [[,, exampleName], [,, examplePhone]] = privateActivationExample;
   return `<form class="membership-form private-form" method="dialog" autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" aria-labelledby="activation-title">
     <fieldset class="private-answers" data-private-answers>
       <legend class="screen-reader-only">Анкета A–Private</legend>
@@ -150,40 +146,32 @@ export function renderPrivateActivationForm(settings) {
           <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required>
         </div>
       </div>
-      ${live ? '' : `<button type="button" class="private-example" data-private-example data-example-name="${escape(exampleName)}" data-example-phone="${escape(examplePhone)}" disabled>Подставить пример</button>`}
       <details class="private-extra" data-private-extra>
-        <summary><span>Дополнить анкету</span> <small>По желанию</small></summary>
+        <summary><span class="private-expand">Дополнительные вопросы</span><span class="private-collapse">Свернуть вопросы</span></summary>
         <p class="private-form-note">Ответы помогут команде учитывать ваши интересы.</p>
         ${questionnaire.map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
           <div class="private-question-fields">${group.fields.map(renderQuestion).join('\n')}</div>
         </fieldset>`).join('\n')}
         <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
       </details>
-      <fieldset class="private-agreements">
+      ${live ? `<fieldset class="private-agreements">
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">
           <label class="private-choice"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на обработку персональных данных</span></label>
-          ${live ? `<a class="private-document" href="${escape(settings.consent)}" target="_blank" rel="noopener">Текст согласия</a>` : `<details class="private-consent-text">
-            <summary><span>Текст согласия</span></summary>
-            <p class="private-form-note">При активации карты здесь будет текст согласия.</p>
-          </details>`}
+          <a class="private-document" href="${escape(settings.consent)}" target="_blank" rel="noopener">Текст согласия</a>
         </div>
         <div class="private-check">
           <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Подтверждаю, что прочитал(а) правила сообщества</span></label>
-          <a class="private-document" href="${rulesURL}" target="_blank" rel="noopener">Правила сообщества</a>
+          <a class="private-document" href="${escape(settings.rules)}" target="_blank" rel="noopener">Правила сообщества</a>
         </div>
-      </fieldset>
+      </fieldset>` : ''}
     </fieldset>
     <div class="membership-send">
-      ${live ? '' : `<p class="private-form-note">${settings?.test ? 'В таблицу попадёт только вымышленная анкета.' : 'Для проверки формы используйте вымышленные данные.'}</p>`}
-      <button class="membership-action" type="submit" disabled>${live ? 'Активировать карту' : settings?.test ? 'Отправить тестовую анкету' : 'Посмотреть подтверждение'}</button>
+      <button class="membership-action" type="submit" disabled>${live ? 'Активировать карту' : 'Сохранить анкету'}</button>
       <p class="membership-result" data-private-result role="status"></p>
       <p class="private-form-note" data-private-draft-note hidden>Черновик сохраняется в этом браузере.</p>
       <noscript><p>Для работы формы включите JavaScript.</p></noscript>
     </div>
-    <div class="private-help">
-      <a class="private-document" href="@@ROOT@@politic_a-com/" target="_blank" rel="noopener">Политика конфиденциальности</a>
-      <a class="private-document" href="mailto:hello@ahouseproject.com">Нужна помощь с картой?</a>
-    </div>
+    <div class="private-help"><a class="private-document" href="mailto:hello@ahouseproject.com">Нужна помощь с картой?</a></div>
   </form>`;
 }

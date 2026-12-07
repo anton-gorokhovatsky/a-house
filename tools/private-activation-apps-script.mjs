@@ -20,7 +20,7 @@ function doPost(event) {
     return reply({ status: 'invalid' });
   }
   const selectedFields = new Set(answered.split(','));
-  if (!['name', 'phone', 'consent', 'rules'].every(field => selectedFields.has(field))) {
+  if (!['name', 'phone'].every(field => selectedFields.has(field))) {
     return reply({ status: 'invalid' });
   }
 
