@@ -1,7 +1,16 @@
-.private-activation .membership-layout { align-items: start; }
+.private-activation .membership-layout {
+  grid-template-areas: "welcome request" "about request";
+  grid-template-rows: auto 1fr;
+  row-gap: .8rem;
+  align-items: start;
+}
+.private-activation .membership-layout > .membership-intro { grid-area: welcome; }
 .private-activation .membership-intro h1 { hyphens: none; }
 .private-activation .membership-intro .membership-benefits { max-inline-size: 41ch; text-wrap: pretty; }
-.private-request { max-inline-size: 34rem; }
+.private-request { grid-area: request; max-inline-size: 34rem; }
+.home-page .private-activation .private-about {
+  grid-area: about; max-inline-size: 41ch; margin: 0; text-wrap: pretty;
+}
 .private-request .private-form { gap: 1.4rem; margin: 0; }
 .private-form fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .private-form legend { max-inline-size: 100%; padding: 0; }
@@ -57,5 +66,13 @@
   text-decoration: underline; text-underline-offset: var(--link-underline-offset);
 }
 @media (max-width: 48em) {
-  .private-activation .membership-layout { gap: var(--story-gap); }
+  .private-activation { padding-block-start: clamp(1.25rem, 5vw, 2rem); }
+  .private-activation .membership-layout {
+    grid-template-areas: "welcome" "request" "about";
+    grid-template-rows: auto;
+    gap: 1.45rem;
+  }
+  .private-request .membership-action {
+    inline-size: 100%; min-block-size: 3.125rem; text-align: center;
+  }
 }

@@ -143,7 +143,7 @@ export function renderPrivateActivationForm(settings) {
       <div class="private-contacts">
         <div class="membership-field">
           <label for="private-name">Имя и фамилия</label>
-          <input id="private-name" name="name" maxlength="200"${live ? ' autocomplete="name"' : ''} required>
+          <input id="private-name" name="name" maxlength="200" autocapitalize="words" enterkeyhint="next"${live ? ' autocomplete="name"' : ''} required>
         </div>
         <div class="membership-field">
           <label for="private-phone">Телефон</label>
