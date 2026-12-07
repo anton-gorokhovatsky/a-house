@@ -14,6 +14,10 @@ const help = form.querySelector('[data-private-help]');
 const helpURL = help.getAttribute('href');
 const phone = form.elements.phone;
 const name = form.elements.name;
+const channel = form.elements.channel;
+const invitations = form.elements.invitations;
+const contacts = [...form.querySelectorAll('[data-private-contact]')].map(group => [group, group.querySelector('input')]);
+const contactFields = [name, phone, channel, ...contacts.map(([, field]) => field)];
 const agreements = [form.elements.consent, form.elements.rules];
 const agreementNote = form.querySelector('[data-private-agreement-note]');
 const { mode, receiver } = form.dataset;
@@ -41,12 +45,21 @@ let lastDraft;
 let awaitingReceipt = false;
 let legacyRetry = false;
 
-function syncOtherFields() {
+function syncConditionalFields() {
   for (const group of otherFields) {
     const choices = [...form.querySelectorAll(`[name="${group.dataset.privateOther}"]`)];
     const visible = choices.some(field => field.value === 'Другое' && (field.type !== 'checkbox' || field.checked));
     group.hidden = !visible;
     group.querySelector('input').disabled = !visible;
+  }
+  channel.required = invitations.checked;
+  for (const [group, field] of contacts) {
+    const selected = channel.value === group.dataset.privateContact;
+    group.hidden = !selected && !field.value && field !== document.activeElement;
+    field.required = selected && invitations.checked;
+  }
+  for (const field of contactFields) {
+    if (field.hasAttribute('aria-invalid')) validateContact(field);
   }
 }
 
@@ -193,29 +206,31 @@ function updateSubmit() {
 }
 
 function contactError(field) {
-  if (!field.value.trim()) return field === name ? messages.nameRequired : messages.phoneRequired;
+  if (!field.required) return '';
+  if (!field.value.trim()) return messages[field.name + 'Required'];
   if (field === phone) {
     const digits = phone.value.replace(/\D/g, '');
     if (!/^[+\d\s().-]+$/.test(phone.value) || digits.length < 7 || digits.length > 15) return messages.phoneInvalid;
+  }
+  if (field === form.elements.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(field.value.trim())) {
+    return messages.emailInvalid;
   }
   return '';
 }
 
 function validateContact(field) {
   const error = contactError(field);
-  const hint = document.getElementById(field.getAttribute('aria-describedby'));
+  const hint = document.getElementById(field.id + '-error');
   if (hint.textContent !== error) hint.textContent = error;
   if (error) field.setAttribute('aria-invalid', 'true');
   else field.removeAttribute('aria-invalid');
   return !error;
 }
 
-function updateDraft(event) {
+function updateDraft() {
   awaitingReceipt = false;
   legacyRetry = false;
-  const field = event.target;
-  if ((field === name || field === phone) && field.hasAttribute('aria-invalid')) validateContact(field);
-  syncOtherFields();
+  syncConditionalFields();
   saveDraft();
   updateSubmit();
 }
@@ -249,7 +264,7 @@ function accept(sentDraft, reference) {
     extra.open = readDraftValue(extraKey)[0] === 'true';
     lastDraft = captureDraft();
   }
-  syncOtherFields();
+  syncConditionalFields();
   if (location.hash !== receiptHash) history.pushState(null, '', receiptHash);
   showView(true);
 }
@@ -306,7 +321,8 @@ async function submit(data) {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (sending || !receiver || agreements.some(field => !field.checked)) return;
-  const invalid = [name, phone].filter(field => !validateContact(field));
+  syncConditionalFields();
+  const invalid = contactFields.filter(field => !validateContact(field));
   if (invalid.length) {
     const first = invalid[0];
     first.focus({ preventScroll: true });
@@ -371,11 +387,11 @@ window.addEventListener('storage', event => {
   if (!field || sending || field === document.activeElement || event.newValue === null || savedInTab.has(event.key)) return;
   setValue(field, event.newValue);
   lastDraft.set(event.key, valueOf(field));
-  syncOtherFields();
+  syncConditionalFields();
   updateSubmit();
 });
 restoreDraft();
-syncOtherFields();
+syncConditionalFields();
 showView();
 if (receiver && awaitingReceipt) showSubmissionStatus(messages.sendingFailed, true);
 updateSubmit();

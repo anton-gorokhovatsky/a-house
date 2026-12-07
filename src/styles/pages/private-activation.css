@@ -15,17 +15,23 @@
 .private-request .private-form { gap: 1.1rem; margin: 0; }
 .private-form fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .private-form legend { max-inline-size: 100%; padding: 0; }
-.private-contacts, .private-question-fields { display: grid; gap: 1.35rem; }
-.private-form .membership-field { display: grid; gap: .2rem; }
+.private-contacts, .private-question-fields, .private-communication-fields {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+}
+.private-contacts { gap: 1.35rem; }
+.private-form .membership-field { display: grid; gap: .3rem; }
 .private-form .membership-field > label,
 .home-page .private-request .membership-field > .membership-hint { margin: 0; }
-.private-form .membership-field > :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+.home-page .private-form .membership-hint { max-inline-size: 54ch; text-wrap: pretty; }
+.private-form .membership-field > :is(input:not([type="checkbox"], [type="radio"]), textarea),
+.private-form .membership-field .form-select > select {
   --private-field-edge: color-mix(in srgb, var(--ah-rule) 38%, transparent);
   border-block-start: 1px solid var(--private-field-edge);
   border-inline: 1px solid var(--private-field-edge);
   background-color: transparent; padding-inline-start: .65rem;
 }
-.private-form .membership-field > input[aria-invalid="true"] { border-color: var(--ah-error); }
+.private-form .form-select > select { min-block-size: 44px; }
+.private-form .membership-field :is(input, select)[aria-invalid="true"] { border-color: var(--ah-error); }
 .home-page .private-form .membership-field > .membership-error {
   margin: 0; font-size: var(--note-size);
 }
@@ -34,30 +40,59 @@
 }
 .private-form select:has(option[value=""]:checked) { color: var(--quiet); }
 .private-form select option { color: var(--ink); }
-.private-about-you { margin-block-start: 1.25rem; }
-.private-about-you > .private-form-note { max-inline-size: 52ch; text-wrap: pretty; }
+.private-about-you {
+  display: grid; gap: .75rem; margin-block-start: 1.75rem;
+}
+.private-about-you > .private-form-note { max-inline-size: 48ch; text-wrap: pretty; }
+.private-extra { --private-disclosure-blue: light-dark(#39739e, #8ec8ee); min-inline-size: 0; }
 .private-extra > summary {
-  display: flex; align-items: center; gap: .65em; inline-size: fit-content; max-inline-size: 100%;
-  min-block-size: 44px; margin-block-start: .55rem; padding: .35em .7em;
-  border: 1px solid var(--ah-rule); list-style: none; cursor: pointer;
+  display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .65em;
+  max-inline-size: 100%; vertical-align: top; overflow-wrap: anywhere;
+  min-block-size: 44px; padding: .45em .75em; line-height: 1.25;
+  color: var(--ink); border: 1px solid var(--private-disclosure-blue);
+  list-style: none; cursor: pointer;
 }
-.private-extra > summary::before {
-  content: ""; flex: none; inline-size: .55em; block-size: .55em;
+.private-extra > summary::after {
+  content: ""; grid-area: 1 / 2; inline-size: .55em; block-size: .55em;
   border: solid currentColor; border-width: 0 1px 1px 0; rotate: 45deg;
-  margin-block-start: -.25em;
+  translate: 0 -.13em;
 }
-.private-extra[open] > summary::before { rotate: 225deg; margin-block-start: .25em; }
+.private-extra[open] > summary::after { rotate: 225deg; translate: 0 .13em; }
+.private-extra[open] > summary {
+  background-color: color-mix(in srgb, var(--private-disclosure-blue) 8%, var(--ah-paper));
+}
+.home-page .private-extra > summary:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: -2px; border-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .private-extra > summary:hover {
+    background-color: color-mix(in srgb, var(--private-disclosure-blue) 13%, var(--ah-paper));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .private-extra > summary::after { transition: rotate 160ms cubic-bezier(.77, 0, .175, 1); }
+}
 .private-extra > summary::-webkit-details-marker { display: none; }
-.private-extra:not([open]) .private-collapse, .private-extra[open] .private-expand { display: none; }
-.home-page .private-form .private-questions-note { margin-block-start: .55rem; }
-.private-skip-questions + .private-question-group { margin-block-start: .5rem; }
-.private-form .private-question-group { margin-block: 1.6rem; }
-.private-question-group > legend { font: 400 var(--type-card)/1.15 var(--display); }
-.private-question-fields { margin-block-start: .6rem; }
+.private-extra > summary > span { grid-area: 1 / 1; }
+.private-extra:not([open]) .private-collapse, .private-extra[open] .private-expand { visibility: hidden; }
+.private-extra-body { padding-block-start: .75rem; }
+.home-page .private-form .private-skip-questions { color: var(--quiet); }
+.private-question-groups {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 2.15rem; margin-block-start: 1rem;
+}
+.private-form :is(.private-question-group, .private-communication) > legend {
+  font: 400 var(--type-card)/1.15 var(--display); text-wrap: balance;
+}
+.private-question-fields { margin-block-start: .7rem; gap: 1.6rem; }
+.private-question-fields > .membership-field > label,
+.private-form .private-options > legend { line-height: 1.35; }
+.private-form .private-communication { margin-block-start: 1.75rem; }
+.private-communication-fields { margin-block-start: .65rem; gap: .8rem; }
 .home-page .private-form .private-form-note {
   margin: 0; color: var(--quiet); font-size: var(--note-size);
 }
-.private-form .private-options legend { margin-block-end: .2rem; font-weight: var(--label-weight); }
+.private-form .private-options legend { margin-block-end: .35rem; font-weight: var(--label-weight); }
 .private-choices, .private-form .private-agreements { display: grid; }
 .private-form .private-agreements { gap: .48rem; margin-block-start: .75rem; }
 .private-agreements, .private-form :is(#private-name, #private-phone) {

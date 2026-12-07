@@ -1,5 +1,13 @@
 import { typesetPlainText } from './typography.mjs';
 
+const channelQuestion = {
+  name: 'channel', label: 'Как удобнее связываться с вами?',
+  options: ['Telegram', 'Электронная почта', 'Телефон']
+};
+const telegramQuestion = { name: 'telegram', label: 'Аккаунт в Telegram', autocomplete: 'off', forChannel: 'Telegram' };
+const emailQuestion = { name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email', forChannel: 'Электронная почта' };
+const communicationQuestions = [channelQuestion, telegramQuestion, emailQuestion];
+
 const questionnaire = [
   {
     id: 'about',
@@ -8,7 +16,7 @@ const questionnaire = [
       { name: 'company', label: 'Компания или проект', autocomplete: 'organization' },
       { name: 'position', label: 'Должность или профессиональная роль', autocomplete: 'organization-title' },
       { name: 'city', label: 'Город', autocomplete: 'address-level2' },
-      { name: 'telegram', label: 'Аккаунт в Telegram', autocomplete: 'off' },
+      telegramQuestion,
       { name: 'referral', label: 'Кто из действующих резидентов или какая компания может за вас поручиться?' },
       { name: 'membership', label: 'Какой формат участия вы рассматриваете?', options: ['A–Patron', 'A–Private', 'Корпоративное участие'] }
     ]
@@ -69,8 +77,8 @@ const questionnaire = [
     id: 'contact',
     title: 'Связь',
     fields: [
-      { name: 'channel', label: 'Как удобнее связываться с вами?', options: ['Telegram', 'Электронная почта', 'Телефон'] },
-      { name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email' },
+      channelQuestion,
+      emailQuestion,
       { name: 'message_time', label: 'Когда вам удобнее получать сообщения?', options: ['Утро', 'День', 'Вечер', 'Без предпочтений'] },
       { name: 'assistant_contact', label: 'Дополнительный контакт помощника' }
     ]
@@ -98,6 +106,10 @@ const messages = {
   nameRequired: 'Введите имя и фамилию.',
   phoneRequired: 'Введите номер телефона.',
   phoneInvalid: 'В номере телефона должно быть от 7 до 15 цифр.',
+  channelRequired: 'Выберите, куда присылать приглашения и новости.',
+  telegramRequired: 'Укажите имя пользователя или ссылку на аккаунт в Telegram.',
+  emailRequired: 'Укажите адрес электронной почты.',
+  emailInvalid: 'Проверьте адрес электронной почты.',
   sending: 'Отправляем анкету…',
   conflictingDraft: 'Анкета изменилась в другой вкладке. Ваши ответы остались в форме. Чтобы записать их, отправьте анкету ещё раз.',
   sendingFailed: 'Отправку не удалось подтвердить. Ответы остались в форме. Попробуйте ещё раз.',
@@ -144,9 +156,12 @@ export function privateActivationSettings(env = process.env) {
   return { action, consent, rules };
 }
 
-function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode, follows }) {
+function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode, follows, forChannel }) {
   const id = 'private-' + name;
-  const describedBy = hint ? ' aria-describedby="' + id + '-hint"' : '';
+  const error = (name === 'channel' || forChannel)
+    ? `<p class="membership-error" id="${id}-error" aria-live="polite"></p>` : '';
+  const descriptionIds = [hint && id + '-hint', error && id + '-error'].filter(Boolean).join(' ');
+  const describedBy = descriptionIds ? ` aria-describedby="${descriptionIds}"` : '';
   const note = hint ? `<p class="membership-hint" id="${id}-hint">${escape(hint)}</p>` : '';
   const choices = other ? [...options, 'Другое'] : options;
   const otherField = other ? renderQuestion({ name: name + '_other', label: 'Ваш вариант', follows: name }) : '';
@@ -157,12 +172,14 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
       </label>`).join('')}</div>${otherField}
     </fieldset>`;
   }
-  const control = choices ? `<select id="${id}" name="${name}">
+  const control = choices ? `<div class="form-select"><select id="${id}" name="${name}"${describedBy}>
       <option value="">${typesetPlainText('Не выбрано')}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(option))}</option>`).join('')}
-    </select>`
+    </select></div>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
-  return `<div class="membership-field"${follows ? ` data-private-other="${follows}" hidden` : ''}><label for="${id}">${escape(label)}</label>${control}${note}</div>${otherField}`;
+  const visibility = follows ? ` data-private-other="${follows}" hidden`
+    : forChannel ? ` data-private-contact="${escape(forChannel)}" hidden` : '';
+  return `<div class="membership-field"${visibility}><label for="${id}">${escape(label)}</label>${note}${control}${error}</div>${otherField}`;
 }
 
 export function renderPrivateActivationForm(settings) {
@@ -183,17 +200,26 @@ export function renderPrivateActivationForm(settings) {
         </div>
       </div>
       <div class="private-about-you">
-        <p class="private-form-note" id="private-extra-intro">Камерный ужин, экскурсия или разговор о вашем проекте? Расскажите, какие темы и форматы вам интересны. По вашим ответам консьерж предложит, с какой встречи начать.</p>
+        <p class="private-form-note" id="private-extra-intro">Камерный ужин, экскурсия или дискуссия? Расскажите, что вам интересно, и консьерж подскажет, с какой встречи начать. Вопросы по желанию.</p>
         <details class="private-extra" data-private-extra>
-          <summary aria-describedby="private-extra-intro"><span class="private-expand">Открыть дополнительные вопросы</span><span class="private-collapse">Свернуть дополнительные вопросы</span></summary>
-          <p class="private-form-note private-questions-note">Отвечайте на любые вопросы по желанию.</p>
-          <a class="private-skip-questions private-document" href="#private-agreements">Перейти к отправке</a>
-          ${questionOrder.map(id => questionGroups.get(id)).map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
-            <div class="private-question-fields">${group.fields.map(renderQuestion).join('\n')}</div>
-          </fieldset>`).join('\n')}
-          <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
+          <summary aria-describedby="private-extra-intro"><span class="private-expand">Посмотреть вопросы</span><span class="private-collapse">Свернуть вопросы</span></summary>
+          <div class="private-extra-body">
+            <a class="private-skip-questions private-document" href="#private-agreements">К отправке анкеты</a>
+            <div class="private-question-groups">
+              ${questionOrder.map(id => questionGroups.get(id)).map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
+                <div class="private-question-fields">${group.fields.filter(field => !communicationQuestions.includes(field)).map(renderQuestion).join('\n')}</div>
+              </fieldset>`).join('\n')}
+            </div>
+          </div>
         </details>
       </div>
+      <fieldset class="private-communication">
+        <legend>Связь с клубом</legend>
+        <div class="private-communication-fields">
+          ${communicationQuestions.map(renderQuestion).join('\n')}
+          <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House</span></label>
+        </div>
+      </fieldset>
       <fieldset class="private-agreements" id="private-agreements" tabindex="-1">
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">
