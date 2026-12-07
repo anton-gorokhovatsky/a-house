@@ -2,6 +2,7 @@ import { typesetPlainText } from './typography.mjs';
 
 const questionnaire = [
   {
+    id: 'about',
     title: 'О вас',
     fields: [
       { name: 'company', label: 'Компания или проект', autocomplete: 'organization' },
@@ -13,6 +14,7 @@ const questionnaire = [
     ]
   },
   {
+    id: 'profile',
     title: 'Профессиональный профиль',
     fields: [
       { name: 'sectors', label: 'В какой сфере вы работаете?', multiple: true, other: true, options: [
@@ -31,6 +33,7 @@ const questionnaire = [
     ]
   },
   {
+    id: 'interests',
     title: 'Интерес к A–House и программе',
     fields: [
       { name: 'interests', label: 'Что привлекло вас в A–House?', multiple: true, other: true, options: [
@@ -51,6 +54,7 @@ const questionnaire = [
     ]
   },
   {
+    id: 'participation',
     title: 'Участие в сообществе',
     fields: [
       { name: 'participation', label: 'В каком качестве вам было бы интересно участвовать?', multiple: true, other: true, options: [
@@ -62,6 +66,7 @@ const questionnaire = [
     ]
   },
   {
+    id: 'contact',
     title: 'Связь',
     fields: [
       { name: 'channel', label: 'Как удобнее связываться с вами?', options: ['Telegram', 'Электронная почта', 'Телефон'] },
@@ -71,6 +76,7 @@ const questionnaire = [
     ]
   },
   {
+    id: 'introductions',
     title: 'Знакомство с участниками',
     fields: [
       { name: 'profile', label: 'Можно ли представить ваш краткий профессиональный профиль другим участникам A–House?', options: [
@@ -81,13 +87,17 @@ const questionnaire = [
   }
 ];
 
+const questionGroups = new Map(questionnaire.map(group => [group.id, group]));
+const questionOrder = ['interests', 'participation', 'about', 'profile', 'contact', 'introductions'];
+
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 const messages = {
   tabOnly: 'Ответы доступны, пока эта вкладка открыта.',
   draftUnavailable: 'Браузер не смог сохранить черновик. Оставьте страницу открытой.',
   nameRequired: 'Введите имя и фамилию.',
-  phoneInvalid: 'Проверьте номер телефона и попробуйте ещё раз.',
+  phoneRequired: 'Введите номер телефона.',
+  phoneInvalid: 'В номере телефона должно быть от 7 до 15 цифр.',
   sending: 'Отправляем анкету…',
   conflictingDraft: 'Анкета изменилась в другой вкладке. Ваши ответы остались в форме. Чтобы записать их, отправьте анкету ещё раз.',
   sendingFailed: 'Отправку не удалось подтвердить. Ответы остались в форме. Попробуйте ещё раз.',
@@ -110,8 +120,7 @@ export const privateActivationExample = [
 ];
 
 export function privateActivationSettings(env = process.env) {
-  const keys = ['A_PRIVATE_FORM_URL', 'A_PRIVATE_CONSENT_URL', 'A_PRIVATE_RULES_URL'];
-  if (!keys.every(key => env[key]?.trim())) {
+  if (!env.A_PRIVATE_FORM_URL?.trim()) {
     if (!env.A_PRIVATE_TEST_FORM_URL?.trim()) return null;
     const action = new URL(env.A_PRIVATE_TEST_FORM_URL);
     if (action.origin !== 'https://script.google.com' || !/^\/macros\/s\/[\w-]+\/exec$/.test(action.pathname) ||
@@ -120,13 +129,17 @@ export function privateActivationSettings(env = process.env) {
     }
     return { action, test: true };
   }
-  const [action, consent, rules] = keys.map(key => {
+  function httpsURL(key) {
+    if (!env[key]?.trim()) return undefined;
     const url = new URL(env[key]);
     if (url.protocol !== 'https:' || url.username || url.password) {
       throw new Error(key + ' must be a public HTTPS URL without credentials');
     }
     return url;
-  });
+  }
+  const action = httpsURL('A_PRIVATE_FORM_URL');
+  const consent = httpsURL('A_PRIVATE_CONSENT_URL');
+  const rules = httpsURL('A_PRIVATE_RULES_URL');
   if (action.search || action.hash) throw new Error('A_PRIVATE_FORM_URL must identify a POST handler');
   return { action, consent, rules };
 }
@@ -154,30 +167,34 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
 
 export function renderPrivateActivationForm(settings) {
   const live = Boolean(settings && !settings.test);
-  return `<form class="membership-form private-form" method="dialog" autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" data-messages="${messageData}" aria-labelledby="activation-title">
+  return `<form class="membership-form private-form" method="dialog" novalidate autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" data-messages="${messageData}" aria-labelledby="activation-title">
     <fieldset class="private-answers" data-private-answers>
       <legend class="screen-reader-only">Анкета A–Private</legend>
       <div class="private-contacts">
         <div class="membership-field">
           <label for="private-name">Имя и фамилия</label>
-          <input id="private-name" name="name" maxlength="200" autocapitalize="words" enterkeyhint="next"${live ? ' autocomplete="name"' : ''} required>
+          <input id="private-name" name="name" maxlength="200" autocapitalize="words" enterkeyhint="next"${live ? ' autocomplete="name"' : ''} required aria-describedby="private-name-error">
+          <p class="membership-error" id="private-name-error" aria-live="polite"></p>
         </div>
         <div class="membership-field">
           <label for="private-phone">Телефон</label>
-          <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required>
+          <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required aria-describedby="private-phone-error">
+          <p class="membership-error" id="private-phone-error" aria-live="polite"></p>
         </div>
       </div>
       <div class="private-about-you">
-        <p class="private-form-note">Камерный ужин, экскурсия или разговор о вашем проекте? Расскажите, чем занимаетесь и как хотели бы участвовать в клубе. По ответам консьержу будет проще подсказать, с какой встречи начать.</p>
+        <p class="private-form-note" id="private-extra-intro">Камерный ужин, экскурсия или разговор о вашем проекте? Расскажите, какие темы и форматы вам интересны. По вашим ответам консьерж предложит, с какой встречи начать.</p>
         <details class="private-extra" data-private-extra>
-          <summary><span class="private-expand"><span class="private-disclosure-label">Дополнить анкету</span> <span class="membership-optional">По желанию</span></span><span class="private-collapse private-disclosure-label">Свернуть вопросы</span></summary>
-          ${questionnaire.map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
+          <summary aria-describedby="private-extra-intro"><span class="private-expand">Открыть дополнительные вопросы</span><span class="private-collapse">Свернуть дополнительные вопросы</span></summary>
+          <p class="private-form-note private-questions-note">Отвечайте на любые вопросы по желанию.</p>
+          <a class="private-skip-questions private-document" href="#private-agreements">Перейти к отправке</a>
+          ${questionOrder.map(id => questionGroups.get(id)).map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
             <div class="private-question-fields">${group.fields.map(renderQuestion).join('\n')}</div>
           </fieldset>`).join('\n')}
           <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
         </details>
       </div>
-      <fieldset class="private-agreements">
+      <fieldset class="private-agreements" id="private-agreements" tabindex="-1">
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">
           <label class="private-choice"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на обработку персональных данных</span></label>
@@ -189,35 +206,31 @@ export function renderPrivateActivationForm(settings) {
         <div class="private-check">
           <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Принимаю правила участия в A–Private</span></label>
           <div class="private-documents">
-            <a class="private-document" href="${escape(settings?.rules ?? '@@ROOT@@media/a-private/participation-rules.pdf')}" data-private-rules target="_blank" rel="noopener">Правила участия в A–Private${live ? '' : ' (PDF)'}</a>
+            <a class="private-document" href="${escape(settings?.rules ?? '@@ROOT@@a-private/rules/')}" data-private-rules>Правила участия в A–Private</a>
           </div>
         </div>
       </fieldset>
     </fieldset>
     <div class="membership-send">
       <button class="membership-action" type="submit" aria-describedby="private-next-step" disabled>Отправить анкету</button>
-      <p class="private-form-note private-next-step" id="private-next-step">После ${live ? 'отправки анкеты' : 'активации карты'} с вами свяжется консьерж A–Private и познакомит вас с программой клуба.</p>
+      ${settings ? '<p class="private-form-note private-next-step" data-private-agreement-note>Для отправки отметьте оба пункта.</p>' : ''}
+      <p class="private-form-note private-next-step" id="private-next-step">После отправки анкеты с вами свяжется консьерж A–Private и познакомит вас с программой клуба.</p>
       ${settings ? '' : '<p class="private-form-note private-availability">Отправка анкеты пока недоступна.</p>'}
       <p class="membership-result" data-private-result role="status"></p>
-      <p class="private-form-note" data-private-draft-note hidden></p>
+      <p class="private-form-note private-draft-note" data-private-draft-note role="status"></p>
       <noscript><p>Для работы формы включите JavaScript.</p></noscript>
     </div>
     <div class="private-help"><a class="private-document" href="mailto:hello@ahouseproject.com" data-private-help>Нужна помощь с картой?</a></div>
   </form>`;
 }
 
-export function renderPrivateActivationConfirmation(settings) {
-  const live = Boolean(settings && !settings.test);
-  const title = live ? 'Ваша карта A–Private активиро&shy;вана.' : 'Анкета получена';
-  const followUpStart = live ? 'Консьерж' : 'После активации карты консьерж';
-
+export function renderPrivateActivationConfirmation() {
   return `<section class="membership-intro private-confirmation" data-activation-confirmation hidden aria-labelledby="activation-confirmation-title">
-      <h1 id="activation-confirmation-title" tabindex="-1">${title}</h1>
-      <p class="membership-lead" data-activation-follow-up>${followUpStart} A–Private свяжется с вами, познакомит с программой клуба и поможет с первыми шагами.</p>
+      <h1 id="activation-confirmation-title" tabindex="-1">Анкета получена</h1>
+      <p class="membership-lead" data-activation-follow-up>Консьерж A–Private свяжется с вами и познакомит с программой клуба.</p>
       <p class="membership-benefits">До встречи в A–House.</p>
       <div class="home-links">
         <a href="@@ROOT@@">Вернуться на сайт A–House</a>
-        ${settings?.test ? '<a href="@@ROOT@@a-private/activate/">Вернуться к анкете</a>' : ''}
       </div>
     </section>`;
 }

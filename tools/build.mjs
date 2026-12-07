@@ -439,7 +439,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PRESENCE OVERVIEW -->', () => `<a href="${escape(presenceDirection.href)}">Об ${escape(presenceDirection.name)}</a>`)
       .replace('<!-- FIRST HOUSE CARD -->', () => renderFirstHouseCard())
       .replace('<!-- A-PRIVATE FORM -->', () => renderPrivateActivationForm(privateActivation))
-      .replace('<!-- A-PRIVATE CONFIRMATION -->', () => renderPrivateActivationConfirmation(privateActivation))
+      .replace('<!-- A-PRIVATE CONFIRMATION -->', renderPrivateActivationConfirmation)
       .replace('<!-- PRINT ISSUES -->', () => printArchive)
       .replace('<!-- FRIEND EDITIONS -->', () => renderSubscriptionEntries(printEditions))
       .replace('{{featureHidden}}', program.feature ? '' : ' hidden')
@@ -485,7 +485,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
         Object.entries(metadata).map(([key, value]) => '<meta property="og:' + key + '" content="' + escape(value) + '">').join('\n  ');
     }
     const formReceiver = page.slug === 'member' ? member : page.slug === 'a-private/activate' ? privateActivation : null;
-    const connectSource = formReceiver?.test ? `${formReceiver.action.origin} https://script.googleusercontent.com` : formReceiver?.action.origin;
+    const formOrigin = formReceiver?.action.origin;
+    const connectSource = formOrigin === 'https://script.google.com' ? `${formOrigin} https://script.googleusercontent.com` : formOrigin;
     const values = {
       SHARE:share, TITLE:escape(page.title), DESCRIPTION:escape(page.description), SLUG:escape(page.slug), THEME_SCRIPT:urls.get('js/theme.js'),
       REFERRER_POLICY:page.slug === 'member' && member ? 'strict-origin' : 'no-referrer',

@@ -116,7 +116,7 @@ for (const file of htmlFiles) {
   const source=await readFile(path.join(dist,file),'utf8');
   if (file === 'a-private/activate/index.html') {
     const option = '<option value="Несколько раз в месяц">Несколько раз в\u00a0месяц</option>';
-    if (!source.includes('участвовать в\u00a0клубе.') || !source.includes(option) ||
+    if (!source.includes('с\u00a0какой встречи начать.') || !source.includes(option) ||
         !source.includes('Ответы остались в\u00a0форме.')) {
       errors.push('A–Private activation must typeset form copy without changing submitted option values');
     }

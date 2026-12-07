@@ -232,6 +232,12 @@ export async function checkPrivateActivation(page, url, activate) {
   const form = main.locator('[data-private-form]');
   const confirmation = main.locator('[data-activation-confirmation]');
   assert.ok(await confirmation.isHidden());
+  const submit = form.getByRole('button', { name: 'Отправить анкету' });
+  assert.ok(await submit.isDisabled());
+  const disclosure = form.locator('summary');
+  await activate(disclosure);
+  assert.match(await form.locator('.private-question-group > legend').first().innerText(), /Интерес к\s+A–House/u);
+  await activate(disclosure);
   const receiver = await form.getAttribute('data-receiver');
   if (!receiver) return;
 
@@ -248,12 +254,26 @@ export async function checkPrivateActivation(page, url, activate) {
   };
   await page.route(receiver, respond);
   try {
-    await form.getByLabel('Имя и фамилия', { exact: true }).fill('Проверка анкеты');
-    await form.getByLabel('Телефон', { exact: true }).fill('+1 202 555 0100');
-    await form.locator('[name="consent"]').check();
-    await form.locator('[name="rules"]').check();
-    const submit = form.getByRole('button', { name: 'Отправить анкету' });
-    const unconfirmed = form.getByRole('status').filter({ hasText: 'Отправку не удалось подтвердить.' });
+    const name = form.getByLabel('Имя и фамилия', { exact: true });
+    const phone = form.getByLabel('Телефон', { exact: true });
+    const consent = form.locator('[name="consent"]');
+    const rules = form.locator('[name="rules"]');
+    await consent.check();
+    assert.ok(await submit.isDisabled());
+    await rules.check();
+    assert.ok(await submit.isEnabled());
+    await activate(submit);
+    await form.getByText('Введите имя и фамилию.', { exact: true }).waitFor();
+    await form.getByText('Введите номер телефона.', { exact: true }).waitFor();
+    await verifyFocus(page, name);
+    assert.equal(submissions.length, 0);
+
+    await name.fill('Проверка анкеты');
+    await phone.fill('+1 202 555 0100');
+    await rules.uncheck();
+    assert.ok(await submit.isDisabled());
+    await rules.check();
+    const unconfirmed = form.locator('[data-private-result]').filter({ hasText: 'Отправку не удалось подтвердить.' });
     await activate(submit);
     await unconfirmed.waitFor();
     assert.ok(await confirmation.isHidden());
@@ -265,16 +285,21 @@ export async function checkPrivateActivation(page, url, activate) {
     assert.ok(await form.locator('[name="rules"]').isChecked());
     await activate(submit);
 
-    const title = test ? 'Анкета получена' : /^Ваша карта A–Private активиро\u00ad?вана\.$/u;
-    const heading = confirmation.getByRole('heading', { name: title, exact: true });
+    const heading = confirmation.getByRole('heading', { name: 'Анкета получена', exact: true });
     await heading.waitFor();
     assert.equal(submissions.length, 2);
     assert.equal(submissions[0], submissions[1], 'A retry must send the same reference, revision and answers after a lost response');
+    const submitted = new URLSearchParams(submissions[1]);
+    if (!test) {
+      assert.equal(submitted.get('name'), 'Проверка анкеты');
+      assert.equal(submitted.get('phone'), '+1 202 555 0100');
+      assert.equal(submitted.get('consent'), 'yes');
+      assert.equal(submitted.get('rules'), 'yes');
+    }
     await verifyFocus(page, heading);
     assert.ok(await confirmation.getByText('До встречи в A–House.', { exact: true }).isVisible());
-    const next = test ? 'После активации карты консьерж' : 'Консьерж';
     assert.equal((await confirmation.locator('[data-activation-follow-up]').innerText()).replace(/\s+/gu, ' '),
-      next + ' A–Private свяжется с вами, познакомит с программой клуба и поможет с первыми шагами.');
+      'Консьерж A–Private свяжется с вами и познакомит с программой клуба.');
     assert.ok(await confirmation.locator('[data-activation-follow-up]').isVisible());
     const home = confirmation.getByRole('link', { name: 'Вернуться на сайт A–House' });
     await activate(home);
