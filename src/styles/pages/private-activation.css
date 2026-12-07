@@ -25,6 +25,8 @@
 .private-form .private-contact-options > legend {
   margin-block-end: .65rem; color: var(--quiet); font-size: var(--note-size);
 }
+.private-form .private-written-contact > legend { margin-block-end: .3rem; font-weight: var(--label-weight); }
+.private-written-contact > .private-contact-fields { margin-block-start: .65rem; }
 .private-form .membership-field { display: grid; gap: .3rem; }
 .private-form .membership-field > label,
 .home-page .private-request .membership-field > .membership-hint { margin: 0; }

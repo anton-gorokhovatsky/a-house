@@ -15,9 +15,9 @@ const helpURL = help.getAttribute('href');
 const phone = form.elements.phone;
 const name = form.elements.name;
 const channel = form.elements.channel;
-const invitations = form.elements.invitations;
-const contacts = [...form.querySelectorAll('[data-private-contact]')].map(group => [group, group.querySelector('input')]);
-const contactFields = [name, phone, channel, ...contacts.map(([, field]) => field)];
+const telegram = form.elements.telegram;
+const email = form.elements.email;
+const contactFields = [name, phone, telegram, email];
 const agreements = [form.elements.consent, form.elements.rules];
 const agreementNote = form.querySelector('#private-agreement-note');
 const { mode, receiver } = form.dataset;
@@ -51,13 +51,6 @@ function syncConditionalFields() {
     const visible = choices.some(field => field.value === 'Другое' && (field.type !== 'checkbox' || field.checked));
     group.hidden = !visible;
     group.querySelector('input').disabled = !visible;
-  }
-  channel.required = invitations.checked;
-  for (const [group, field] of contacts) {
-    const selected = channel.value === group.dataset.privateContact;
-    // Keep an entered contact in the draft and application when the preferred method changes.
-    group.hidden = !selected;
-    field.required = selected;
   }
   for (const field of contactFields) {
     if (field.hasAttribute('aria-invalid')) validateContact(field);
@@ -213,14 +206,25 @@ function updateSubmit() {
   if (agreementNote.textContent !== message) agreementNote.textContent = message;
 }
 
+function isTelegramContact(value) {
+  return /^@?[a-z\d_]{1,32}$/i.test(value) ||
+    /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:[a-z\d_]{1,32}|\+\d{7,15})\/?(?:\?\S*)?$/i.test(value) ||
+    /^(?:https?:\/\/)?[a-z\d_]{1,32}\.t\.me\/?(?:\?\S*)?$/i.test(value);
+}
+
 function contactError(field) {
-  if (!field.required) return '';
-  if (!field.value.trim()) return messages[field.name + 'Required'];
+  const value = field.value.trim();
+  if (!value) {
+    if (field.required) return messages[field.name + 'Required'];
+    if (field === telegram && !email.value.trim()) return messages.contactRequired;
+    return '';
+  }
   if (field === phone) {
     const digits = phone.value.replace(/\D/g, '');
     if (!/^[+\d\s().-]+$/.test(phone.value) || digits.length < 7 || digits.length > 15) return messages.phoneInvalid;
   }
-  if (field === form.elements.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(field.value.trim())) {
+  if (field === telegram && !isTelegramContact(value)) return messages.telegramInvalid;
+  if (field === email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value)) {
     return messages.emailInvalid;
   }
   return '';
@@ -277,11 +281,26 @@ function accept(sentDraft, reference) {
   showView(true);
 }
 
-async function reserveReference(entered) {
+async function fingerprintOf(entered) {
   const canonical = new URLSearchParams(entered);
   canonical.sort();
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical.toString()));
-  const fingerprint = [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return [...new Uint8Array(hash)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function reserveReference(entered) {
+  const preferredChannel = entered.get('telegram').trim() ? 'Telegram' : 'Электронная почта';
+  let fingerprint;
+  if (awaitingReceipt && preferredChannel !== entered.get('channel')) {
+    const previousFingerprint = await fingerprintOf(entered);
+    // Preserve the channel in an unchanged retry from the previous form.
+    if (legacyRetry || readReference(submissionKey)?.fingerprint === previousFingerprint) fingerprint = previousFingerprint;
+  }
+  if (!fingerprint) {
+    channel.value = preferredChannel;
+    entered.set('channel', preferredChannel);
+    fingerprint = await fingerprintOf(entered);
+  }
   const key = storageKey + ':attempt:' + fingerprint;
   function reserve() {
     const existing = readReference(key) ?? referencesInTab.get(fingerprint);
@@ -339,12 +358,6 @@ form.addEventListener('submit', async event => {
   }
 
   const entered = new URLSearchParams(new FormData(form));
-  const data = mode === 'test' ? new URLSearchParams() : entered;
-  if (mode === 'test') {
-    const answered = new Set([...entered].filter(([, value]) => value.trim()).map(([key]) => key));
-    data.set('answered', [...answered].join(','));
-  }
-  const sentDraft = captureDraft();
   saveDraft();
   sending = true;
   answers.disabled = true;
@@ -352,6 +365,13 @@ form.addEventListener('submit', async event => {
   showSubmissionStatus(messages.sending);
   try {
     const reference = await reserveReference(entered);
+    const sentDraft = captureDraft();
+    saveDraft();
+    const data = mode === 'test' ? new URLSearchParams() : entered;
+    if (mode === 'test') {
+      const answered = new Set([...entered].filter(([, value]) => value.trim()).map(([key]) => key));
+      data.set('answered', [...answered].join(','));
+    }
     requestId = reference.requestId;
     revision = reference.revision;
     awaitingReceipt = true;

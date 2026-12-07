@@ -2,20 +2,13 @@ import { typesetPlainText } from './typography.mjs';
 
 const channelQuestion = {
   name: 'channel', label: 'Как с вами связаться?',
-  emptyOption: 'Без предпочтений',
-  options: ['Телефон', 'Telegram', 'Электронная почта'],
-  optionLabels: {
-    Telegram: 'В Telegram',
-    'Электронная почта': 'По почте',
-    Телефон: 'По телефону'
-  }
+  options: ['Телефон', 'Telegram', 'Электронная почта']
 };
-const telegramQuestion = { name: 'telegram', label: 'Аккаунт в Telegram', autocomplete: 'off', forChannel: 'Telegram' };
+const telegramQuestion = { name: 'telegram', label: 'Аккаунт в Telegram', autocomplete: 'off', validate: true };
 const emailQuestion = {
   name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email',
-  forChannel: 'Электронная почта'
+  validate: true
 };
-const communicationQuestions = [channelQuestion, telegramQuestion, emailQuestion];
 const participantQuestions = [
   { name: 'company', label: 'Компания или проект', autocomplete: 'organization' },
   { name: 'position', label: 'Профессиональная роль', autocomplete: 'organization-title' },
@@ -118,9 +111,8 @@ const messages = {
   nameRequired: 'Введите имя и фамилию.',
   phoneRequired: 'Введите номер телефона.',
   phoneInvalid: 'В номере телефона должно быть от 7 до 15 цифр.',
-  channelRequired: 'Выберите, куда присылать приглашения и новости.',
-  telegramRequired: 'Укажите имя пользователя или ссылку на аккаунт в Telegram.',
-  emailRequired: 'Укажите адрес электронной почты.',
+  contactRequired: 'Укажите Telegram или электронную почту.',
+  telegramInvalid: 'Проверьте имя пользователя или ссылку на аккаунт в Telegram.',
   emailInvalid: 'Проверьте адрес электронной почты.',
   agreementsRequired: 'Дайте согласие на обработку персональных данных и примите правила\u00a0участия.',
   consentRequired: 'Дайте согласие на обработку персональных данных.',
@@ -171,9 +163,9 @@ export function privateActivationSettings(env = process.env) {
   return { action, consent, rules };
 }
 
-function renderQuestion({ name, label, options, optionLabels, emptyOption = 'Не выбрано', multiple, other, long, hint, autocomplete, inputmode, follows, forChannel }) {
+function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode, follows, validate }) {
   const id = 'private-' + name;
-  const error = (name === 'channel' || forChannel)
+  const error = validate
     ? `<p class="membership-error" id="${id}-error" aria-live="polite"></p>` : '';
   const descriptionIds = [hint && id + '-hint', error && id + '-error'].filter(Boolean).join(' ');
   const describedBy = descriptionIds ? ` aria-describedby="${descriptionIds}"` : '';
@@ -188,12 +180,11 @@ function renderQuestion({ name, label, options, optionLabels, emptyOption = 'Н�
     </fieldset>`;
   }
   const control = choices ? `<div class="form-select"><select id="${id}" name="${name}"${describedBy}>
-      <option value="">${escape(typesetPlainText(emptyOption))}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(optionLabels?.[option] ?? option))}</option>`).join('')}
+      <option value="">${typesetPlainText('Не выбрано')}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(option))}</option>`).join('')}
     </select></div>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
-  const visibility = follows ? ` data-private-other="${follows}" hidden`
-    : forChannel ? ` data-private-contact="${escape(forChannel)}" hidden` : '';
+  const visibility = follows ? ` data-private-other="${follows}" hidden` : '';
   return `<div class="membership-field"${visibility}><label for="${id}">${escape(label)}</label>${note}${control}${error}</div>${otherField}`;
 }
 
@@ -202,7 +193,7 @@ export function renderPrivateActivationForm(settings) {
   return `<form class="membership-form private-form" method="dialog" novalidate autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" data-messages="${messageData}" aria-labelledby="activation-title">
     <fieldset class="private-answers" data-private-answers>
       <legend class="screen-reader-only">Анкета A–Private</legend>
-      ${retainedQuestions.map(({ name }) => `<input name="${name}" hidden autocomplete="off">`).join('\n')}
+      ${[channelQuestion, ...retainedQuestions].map(({ name }) => `<input name="${name}" hidden autocomplete="off">`).join('\n')}
       <div class="private-contacts">
         <div class="membership-field">
           <label for="private-name">Имя и фамилия</label>
@@ -215,7 +206,13 @@ export function renderPrivateActivationForm(settings) {
             <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required aria-describedby="private-phone-error">
             <p class="membership-error" id="private-phone-error" aria-live="polite"></p>
           </div>
-          ${communicationQuestions.map(renderQuestion).join('\n')}
+          <fieldset class="private-written-contact" aria-describedby="private-written-contact-note">
+            <legend>Куда вам написать?</legend>
+            <p class="private-form-note" id="private-written-contact-note">Укажите хотя бы один контакт. Если оставите оба, сначала напишем в Telegram.</p>
+            <div class="private-contact-fields">
+              ${[telegramQuestion, emailQuestion].map(renderQuestion).join('\n')}
+            </div>
+          </fieldset>
           <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости&nbsp;A–House</span></label>
         </div>
         <fieldset class="private-contact-options">
@@ -233,7 +230,7 @@ export function renderPrivateActivationForm(settings) {
             <a class="private-skip-questions private-document" href="#private-agreements">К отправке анкеты</a>
             <div class="private-question-groups">
               ${questionOrder.map(id => questionGroups.get(id)).map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
-                <div class="private-question-fields">${group.fields.filter(field => !communicationQuestions.includes(field)).map(renderQuestion).join('\n')}</div>
+                <div class="private-question-fields">${group.fields.filter(field => field !== channelQuestion && field !== emailQuestion).map(renderQuestion).join('\n')}</div>
               </fieldset>`).join('\n')}
             </div>
           </div>
