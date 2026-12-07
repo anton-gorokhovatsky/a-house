@@ -12,9 +12,7 @@ const status = form.querySelector('[data-private-result]');
 const draftNote = form.querySelector('[data-private-draft-note]');
 const phone = form.elements.phone;
 const name = form.elements.name;
-const followUp = confirmation.querySelector('[data-activation-follow-up]');
 const { mode, receiver } = form.dataset;
-const localReceipt = mode !== 'live';
 const storageKey = 'a-house:private-activation:v1:' + (mode === 'live' ? 'live' : 'preview');
 const draftFields = new Map(fields.map(field => {
   const choice = field.type === 'checkbox' ? ':' + field.value : '';
@@ -24,8 +22,8 @@ const extraKey = storageKey + ':extra';
 const submissionKey = storageKey + ':submission';
 const savedInTab = new Set();
 const storageMessages = [
-  'Черновик сохранён в этом браузере.',
-  'Черновик сохранён до закрытия вкладки.',
+  '',
+  'Ответы доступны, пока эта вкладка открыта.',
   'Браузер не смог сохранить черновик. Оставьте страницу открытой.'
 ];
 const receiptHash = '#confirmed';
@@ -35,8 +33,8 @@ let requestId;
 let revision = 0;
 let lastDraft;
 
-if (localReceipt) {
-  confirmationTitle.textContent = 'Анкета сохранена';
+if (mode === 'test') {
+  confirmation.querySelector('[data-activation-follow-up]').hidden = true;
   confirmation.querySelector('[data-activation-farewell]').hidden = true;
   confirmation.querySelector('[data-activation-draft-link]').hidden = false;
 }
@@ -70,7 +68,7 @@ function captureDraft() {
 function showDraftNote(level) {
   if (level < 0) return;
   draftNote.textContent = storageMessages[level];
-  draftNote.hidden = false;
+  draftNote.hidden = level === 0;
 }
 
 function writeDraftValue(key, value) {
@@ -109,7 +107,32 @@ function saveDraft() {
   return level;
 }
 
+function removeLegacyExample() {
+  if (mode === 'live') return;
+  // The old preview button saved this exact pair without marking it as an example.
+  const contacts = [[storageKey + ':field:name', 'Мария Примерова'], [storageKey + ':field:phone', '+7 000 000-00-00']];
+  const stores = [];
+  for (const storageName of ['sessionStorage', 'localStorage']) {
+    try {
+      const storage = window[storageName];
+      stores.push({ storage, values: contacts.map(([key]) => storage.getItem(key)) });
+    } catch {}
+  }
+  const visibleExample = contacts.every(([, example], index) =>
+    stores.find(({ values }) => values[index] !== null)?.values[index] === example);
+  if (!visibleExample) return;
+  for (const { storage } of stores) {
+    try {
+      for (const [key, example] of contacts) {
+        if (storage.getItem(key) === example) storage.removeItem(key);
+      }
+      storage.removeItem(submissionKey);
+    } catch {}
+  }
+}
+
 function restoreDraft() {
+  removeLegacyExample();
   let level = -1;
   function read(key) {
     try {
@@ -149,12 +172,9 @@ function updateDraft() {
 }
 
 function showView(focus = false) {
-  const completed = accepted && location.hash === receiptHash;
+  const completed = Boolean(receiver) && accepted && location.hash === receiptHash;
   entry.hidden = completed;
   confirmation.hidden = !completed;
-  if (completed && localReceipt) {
-    followUp.textContent = savedInTab.size > 0 ? 'К ответам можно вернуться, пока эта вкладка открыта.' : 'К ответам можно вернуться в этом браузере.';
-  }
   if (completed && focus) {
     confirmationTitle.focus({ preventScroll: true });
     confirmation.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -162,12 +182,8 @@ function showView(focus = false) {
 }
 
 function accept() {
-  if (localReceipt && saveDraft() === 2) return;
   accepted = true;
-  if (saveDraft() === 2 && localReceipt) {
-    accepted = false;
-    return;
-  }
+  saveDraft();
   if (location.hash !== receiptHash) history.pushState(null, '', receiptHash);
   showView(true);
 }
@@ -192,7 +208,7 @@ async function submit(data) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (sending) return;
+  if (sending || !receiver) return;
   if (accepted) {
     accept();
     return;
@@ -203,10 +219,6 @@ form.addEventListener('submit', async event => {
   phone.setCustomValidity(validPhone ? '' : 'Проверьте номер телефона и попробуйте ещё раз.');
   if (!form.reportValidity()) return;
 
-  if (!receiver) {
-    accept();
-    return;
-  }
   requestId ??= crypto.randomUUID();
   const entered = new URLSearchParams(new FormData(form));
   const data = mode === 'test' ? new URLSearchParams() : entered;
@@ -263,4 +275,4 @@ window.addEventListener('storage', event => {
 restoreDraft();
 syncOtherFields();
 showView();
-button.disabled = false;
+button.disabled = !receiver;

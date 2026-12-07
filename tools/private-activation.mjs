@@ -60,12 +60,17 @@ const questionnaire = [
     ]
   },
   {
-    title: 'Связь и профессиональный профиль',
+    title: 'Связь',
     fields: [
       { name: 'channel', label: 'Как удобнее связываться с вами?', options: ['Telegram', 'Электронная почта', 'Телефон'] },
       { name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email' },
       { name: 'message_time', label: 'Когда вам удобнее получать сообщения?', options: ['Утро', 'День', 'Вечер', 'Без предпочтений'] },
-      { name: 'assistant_contact', label: 'Дополнительный контакт помощника' },
+      { name: 'assistant_contact', label: 'Дополнительный контакт помощника' }
+    ]
+  },
+  {
+    title: 'Знакомство с участниками',
+    fields: [
       { name: 'profile', label: 'Можно ли представить ваш краткий профессиональный профиль другим участникам A–House?', options: [
         'Да', 'Да, после согласования текста со мной', 'Пока нет'
       ] },
@@ -124,11 +129,11 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
     </fieldset>`;
   }
   const control = choices ? `<select id="${id}" name="${name}">
-      <option value="">Выберите вариант</option>${choices.map(option => `<option value="${escape(option)}">${escape(option)}</option>`).join('')}
+      <option value="">Не выбрано</option>${choices.map(option => `<option value="${escape(option)}">${escape(option)}</option>`).join('')}
     </select>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
-  return `<div class="membership-field"${follows ? ` data-private-other="${follows}" hidden` : ''}><label for="${id}">${escape(label)}</label>${note}${control}</div>${otherField}`;
+  return `<div class="membership-field"${follows ? ` data-private-other="${follows}" hidden` : ''}><label for="${id}">${escape(label)}</label>${control}${note}</div>${otherField}`;
 }
 
 export function renderPrivateActivationForm(settings) {
@@ -146,14 +151,16 @@ export function renderPrivateActivationForm(settings) {
           <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required>
         </div>
       </div>
-      <details class="private-extra" data-private-extra>
-        <summary><span class="private-expand">Дополнительные вопросы</span><span class="private-collapse">Свернуть вопросы</span></summary>
-        <p class="private-form-note">Ответы помогут команде учитывать ваши интересы.</p>
-        ${questionnaire.map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
-          <div class="private-question-fields">${group.fields.map(renderQuestion).join('\n')}</div>
-        </fieldset>`).join('\n')}
-        <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
-      </details>
+      <div class="private-about-you">
+        <p class="private-form-note">Камерный ужин, экскурсия или разговор о вашем проекте? Расскажите, чем занимаетесь и как хотели бы участвовать в клубе. По ответам консьержу будет проще подсказать, с какой встречи начать.</p>
+        <details class="private-extra" data-private-extra>
+          <summary><span class="private-expand"><span class="private-disclosure-label">Дополнить анкету</span> <span class="membership-optional">По желанию</span></span><span class="private-collapse private-disclosure-label">Свернуть вопросы</span></summary>
+          ${questionnaire.map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
+            <div class="private-question-fields">${group.fields.map(renderQuestion).join('\n')}</div>
+          </fieldset>`).join('\n')}
+          <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
+        </details>
+      </div>
       ${live ? `<fieldset class="private-agreements">
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">
@@ -167,9 +174,11 @@ export function renderPrivateActivationForm(settings) {
       </fieldset>` : ''}
     </fieldset>
     <div class="membership-send">
-      <button class="membership-action" type="submit" disabled>${live ? 'Активировать карту' : 'Сохранить анкету'}</button>
+      <button class="membership-action" type="submit" aria-describedby="private-next-step" disabled>Отправить анкету</button>
+      <p class="private-form-note private-next-step" id="private-next-step">После отправки анкеты с вами свяжется консьерж A–Private и познакомит вас с программой клуба.</p>
+      ${settings ? '' : '<p class="private-form-note private-availability">Отправка анкеты пока недоступна.</p>'}
       <p class="membership-result" data-private-result role="status"></p>
-      <p class="private-form-note" data-private-draft-note hidden>Черновик сохраняется в этом браузере.</p>
+      <p class="private-form-note" data-private-draft-note hidden></p>
       <noscript><p>Для работы формы включите JavaScript.</p></noscript>
     </div>
     <div class="private-help"><a class="private-document" href="mailto:hello@ahouseproject.com">Нужна помощь с картой?</a></div>

@@ -14,18 +14,30 @@
 .private-request .private-form { gap: 1.1rem; margin: 0; }
 .private-form fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .private-form legend { max-inline-size: 100%; padding: 0; }
-.private-contacts, .private-question-fields { display: grid; gap: .95rem; }
-.private-form .private-extra { margin-block-start: .55rem; }
+.private-contacts, .private-question-fields { display: grid; gap: 1.35rem; }
+.private-form .membership-field { display: grid; gap: .2rem; }
+.private-form .membership-field > label,
+.home-page .private-request .membership-field > .membership-hint { margin: 0; }
+.private-form .membership-field > :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  --private-field-edge: color-mix(in srgb, var(--ah-rule) 38%, transparent);
+  border-block-start: 1px solid var(--private-field-edge);
+  border-inline: 1px solid var(--private-field-edge);
+  background-color: transparent; padding-inline-start: .65rem;
+}
+.private-form select:has(option[value=""]:checked) { color: var(--quiet); }
+.private-form select option { color: var(--ink); }
+.private-about-you { margin-block-start: 1.25rem; }
+.private-about-you > .private-form-note { max-inline-size: 52ch; text-wrap: pretty; }
 .private-extra > summary {
   display: grid; align-content: center; inline-size: fit-content; max-inline-size: 100%;
   min-block-size: 44px; list-style: none; cursor: pointer;
-  text-decoration: underline; text-underline-offset: var(--link-underline-offset);
 }
+.private-disclosure-label { text-decoration: underline; text-underline-offset: var(--link-underline-offset); }
 .private-extra > summary::-webkit-details-marker { display: none; }
 .private-extra:not([open]) .private-collapse, .private-extra[open] .private-expand { display: none; }
 .private-form .private-question-group { margin-block: 1.6rem; }
 .private-question-group > legend { font: 400 var(--type-card)/1.15 var(--display); }
-.private-question-fields { margin-block-start: .6rem; gap: 1.05rem; }
+.private-question-fields { margin-block-start: .6rem; }
 .home-page .private-form .private-form-note {
   margin: 0; color: var(--quiet); font-size: var(--note-size);
 }
@@ -36,7 +48,11 @@
   display: flex; align-items: start; gap: .65rem; min-block-size: 44px;
   padding-block: .45rem; cursor: pointer;
 }
-.private-choice input { flex: none; width: 1rem; height: 1rem; margin: .25em 0 0; accent-color: var(--ink); }
+.private-choice input {
+  flex: none; width: 1rem; height: 1rem; font: inherit; margin: .35em 0 0;
+  margin-block-start: max(0px, calc((1lh - 1rem) / 2));
+  accent-color: var(--ink);
+}
 .private-choice input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .private-options .membership-field { margin-block-start: .35rem; }
 .private-check > .private-choice { padding-block: .6rem 0; }
@@ -46,6 +62,7 @@
 }
 .private-check .private-document { align-content: start; margin-inline-start: 1.65rem; }
 .private-form .membership-action { margin-block-start: .4rem; }
+.home-page .private-form :is(.private-next-step, .private-availability) { margin-block-start: .45rem; }
 .home-page .private-form [data-private-draft-note] { margin-block-start: .45rem; }
 .home-page .private-form .membership-result:empty { margin: 0; }
 .home-page .private-form .private-help a { color: var(--quiet); }

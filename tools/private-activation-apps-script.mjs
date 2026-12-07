@@ -27,7 +27,7 @@ function doPost(event) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(7000)) return reply({ status: 'unavailable' });
   try {
-    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Тестовые анкеты');
+    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetById(0);
     const lastRow = sheet.getLastRow();
     const existing = lastRow >= FIRST_ANSWER_ROW && sheet.getRange(FIRST_ANSWER_ROW, REQUEST_ID_COLUMN, lastRow - FIRST_ANSWER_ROW + 1, 1)
       .createTextFinder(id).matchEntireCell(true).findNext();
