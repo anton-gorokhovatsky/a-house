@@ -120,6 +120,10 @@ for (const file of htmlFiles) {
         !source.includes('Ответы остались в\u00a0форме.')) {
       errors.push('A–Private activation must typeset form copy without changing submitted option values');
     }
+    const form = source.match(/<form[^>]*data-private-form[\s\S]*?<\/form>/u)?.[0] ?? '';
+    if (!/name="consent" value="yes" required[\s\S]*name="rules" value="yes" required[\s\S]*type="submit"/u.test(form)) {
+      errors.push('A–Private activation must show both required agreements before submission');
+    }
   }
   documents.set(file, source);
   if (!source.includes('<meta name="format-detection" content="telephone=no">')) {

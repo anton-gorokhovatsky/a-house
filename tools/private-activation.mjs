@@ -176,21 +176,26 @@ export function renderPrivateActivationForm(settings) {
           <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House по выбранному каналу связи</span></label>
         </details>
       </div>
-      ${live ? `<fieldset class="private-agreements">
+      <fieldset class="private-agreements">
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">
           <label class="private-choice"><input type="checkbox" name="consent" value="yes" required><span>Даю согласие на обработку персональных данных</span></label>
-          <a class="private-document" href="${escape(settings.consent)}" target="_blank" rel="noopener">Текст согласия</a>
+          <div class="private-documents">
+            <a class="private-document" href="${escape(settings?.consent ?? '@@ROOT@@agreement/#personal-data')}" target="_blank" rel="noopener">${live ? 'Текст согласия' : 'Условия обработки данных'}</a>
+            <a class="private-document" href="@@ROOT@@politic_a-com/" target="_blank" rel="noopener">Политика конфиденциальности</a>
+          </div>
         </div>
         <div class="private-check">
-          <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Подтверждаю, что прочитал(а) правила сообщества</span></label>
-          <a class="private-document" href="${escape(settings.rules)}" target="_blank" rel="noopener">Правила сообщества</a>
+          <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Принимаю правила клубного пространства</span></label>
+          <div class="private-documents">
+            <a class="private-document" href="${escape(settings?.rules ?? '@@ROOT@@rules/')}" target="_blank" rel="noopener">Правила клубного пространства A–House</a>
+          </div>
         </div>
-      </fieldset>` : ''}
+      </fieldset>
     </fieldset>
     <div class="membership-send">
       <button class="membership-action" type="submit" aria-describedby="private-next-step" disabled>Отправить анкету</button>
-      <p class="private-form-note private-next-step" id="private-next-step">После отправки анкеты с вами свяжется консьерж A–Private и познакомит вас с программой клуба.</p>
+      <p class="private-form-note private-next-step" id="private-next-step">После ${live ? 'отправки анкеты' : 'активации карты'} с вами свяжется консьерж A–Private и познакомит вас с программой клуба.</p>
       ${settings ? '' : '<p class="private-form-note private-availability">Отправка анкеты пока недоступна.</p>'}
       <p class="membership-result" data-private-result role="status"></p>
       <p class="private-form-note" data-private-draft-note hidden></p>
