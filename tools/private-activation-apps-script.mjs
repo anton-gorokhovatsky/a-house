@@ -7,9 +7,33 @@ export function privateActivationAppsScript(spreadsheetId) {
 const EXAMPLE_FIELDS = ${JSON.stringify(privateActivationExample, null, 2)};
 const FIRST_ANSWER_ROW = 3;
 const REQUEST_ID_COLUMN = EXAMPLE_FIELDS.length + 2;
+const JOURNAL_SHEET_NAME = 'Журнал отправки';
 
 function reply(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function beginAttempt(book, id, revision) {
+  try {
+    const journal = book.getSheetByName(JOURNAL_SHEET_NAME);
+    if (!journal) return null;
+    const row = journal.getLastRow() + 1;
+    journal.appendRow([new Date(), id, revision, 'Обрабатывается', '']);
+    SpreadsheetApp.flush();
+    return journal.getRange(row, 4, 1, 2);
+  } catch {
+    return null;
+  }
+}
+
+function finishAttempt(entry, outcome) {
+  if (!entry) return;
+  try {
+    entry.setValues([[outcome, new Date()]]);
+    SpreadsheetApp.flush();
+  } catch {
+    // The application's acknowledgement depends on its own row, even if the journal is unavailable.
+  }
 }
 
 function doPost(event) {
@@ -26,19 +50,27 @@ function doPost(event) {
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(7000)) return reply({ status: 'unavailable' });
+  let entry;
+  let outcome = 'Запись не подтверждена';
   try {
-    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetById(0);
+    const book = SpreadsheetApp.openById(SPREADSHEET_ID);
+    entry = beginAttempt(book, id, revision);
+    const sheet = book.getSheetById(0);
     const lastRow = sheet.getLastRow();
     const existing = lastRow >= FIRST_ANSWER_ROW && sheet.getRange(FIRST_ANSWER_ROW, REQUEST_ID_COLUMN, lastRow - FIRST_ANSWER_ROW + 1, 1)
       .createTextFinder(id).matchEntireCell(true).findNext();
     const row = existing ? existing.getRow() : lastRow + 1;
     const savedRevision = existing ? Number(sheet.getRange(row, REQUEST_ID_COLUMN + 1).getValue()) : 0;
     const sample = EXAMPLE_FIELDS.map(([key, , value]) => selectedFields.has(key) ? value : '');
-    if (savedRevision > revision) return reply({ status: 'conflict', request_id: id, revision: savedRevision });
+    if (savedRevision > revision) {
+      outcome = 'Версия устарела';
+      return reply({ status: 'conflict', request_id: id, revision: savedRevision });
+    }
     if (savedRevision === revision) {
       const [savedName, savedPhone, , ...savedAnswers] = sheet.getRange(row, 1, 1, REQUEST_ID_COLUMN - 1).getValues()[0];
       const savedSample = [savedName, savedPhone, ...savedAnswers];
       const sameAnswers = sample.every((value, index) => Boolean(value) === Boolean(savedSample[index]));
+      outcome = sameAnswers ? 'Повтор подтверждён' : 'Ответы расходятся';
       return reply({ status: sameAnswers ? 'accepted' : 'conflict', request_id: id, revision });
     }
     const [name, phone, ...answers] = sample;
@@ -48,10 +80,12 @@ function doPost(event) {
     if (existing) sheet.getRange(row, 1, 1, values.length).setValues([values]);
     else sheet.appendRow(values);
     SpreadsheetApp.flush();
+    outcome = 'Анкета записана';
     return reply({ status: 'accepted', request_id: id, revision });
   } catch {
     return reply({ status: 'unavailable' });
   } finally {
+    finishAttempt(entry, outcome);
     lock.releaseLock();
   }
 }

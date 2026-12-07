@@ -68,6 +68,7 @@
 .home-page .private-form .membership-result:empty { margin: 0; }
 .home-page .private-form .private-help a { color: var(--quiet); }
 .home-page .private-confirmation { max-inline-size: 64rem; scroll-margin-block-start: var(--page-entry); }
+.private-activation .private-confirmation h1 { hyphens: manual; }
 .private-confirmation .home-links a { min-block-size: 44px; align-content: center; }
 .home-page .home-editorial .private-confirmation a {
   text-decoration: underline; text-underline-offset: var(--link-underline-offset);

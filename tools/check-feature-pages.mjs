@@ -236,8 +236,11 @@ export async function checkPrivateActivation(page, url, activate) {
   if (!receiver) return;
 
   const test = await form.getAttribute('data-mode') === 'test';
+  const submissions = [];
   const respond = route => {
     const data = new URLSearchParams(route.request().postData());
+    submissions.push(route.request().postData());
+    if (submissions.length === 1) return route.abort();
     return route.fulfill({
       headers: { 'Access-Control-Allow-Origin': '*' },
       json: { status: 'accepted', request_id: data.get('request_id'), revision: Number(data.get('revision')) }
@@ -249,11 +252,24 @@ export async function checkPrivateActivation(page, url, activate) {
     await form.getByLabel('Телефон', { exact: true }).fill('+1 202 555 0100');
     await form.locator('[name="consent"]').check();
     await form.locator('[name="rules"]').check();
-    await activate(form.getByRole('button', { name: 'Отправить анкету' }));
+    const submit = form.getByRole('button', { name: 'Отправить анкету' });
+    const unconfirmed = form.getByRole('status').filter({ hasText: 'Отправку не удалось подтвердить.' });
+    await activate(submit);
+    await unconfirmed.waitFor();
+    assert.ok(await confirmation.isHidden());
+    await page.reload();
+    await unconfirmed.waitFor();
+    assert.equal(await form.getByLabel('Имя и фамилия', { exact: true }).inputValue(), 'Проверка анкеты');
+    assert.equal(await form.getByLabel('Телефон', { exact: true }).inputValue(), '+1 202 555 0100');
+    assert.ok(await form.locator('[name="consent"]').isChecked());
+    assert.ok(await form.locator('[name="rules"]').isChecked());
+    await activate(submit);
 
-    const title = test ? 'Анкета получена' : 'Ваша карта A–Private активирована.';
+    const title = test ? 'Анкета получена' : /^Ваша карта A–Private активиро\u00ad?вана\.$/u;
     const heading = confirmation.getByRole('heading', { name: title, exact: true });
     await heading.waitFor();
+    assert.equal(submissions.length, 2);
+    assert.equal(submissions[0], submissions[1], 'A retry must send the same reference, revision and answers after a lost response');
     await verifyFocus(page, heading);
     assert.ok(await confirmation.getByText('До встречи в A–House.', { exact: true }).isVisible());
     const next = test ? 'После активации карты консьерж' : 'Консьерж';

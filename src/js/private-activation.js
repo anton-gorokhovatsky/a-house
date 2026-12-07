@@ -10,14 +10,18 @@ const otherFields = form.querySelectorAll('[data-private-other]');
 const button = form.querySelector('[type=submit]');
 const status = form.querySelector('[data-private-result]');
 const draftNote = form.querySelector('[data-private-draft-note]');
+const help = form.querySelector('[data-private-help]');
+const helpURL = help.getAttribute('href');
 const phone = form.elements.phone;
 const name = form.elements.name;
 const { mode, receiver } = form.dataset;
 const messages = JSON.parse(form.dataset.messages);
 const storageKey = 'a-house:private-activation:v1:' + (mode === 'live' ? 'live' : 'preview');
+const rulesDocument = form.querySelector('[data-private-rules]').getAttribute('href');
 const draftFields = new Map(fields.map(field => {
   const choice = field.type === 'checkbox' ? ':' + field.value : '';
-  return [storageKey + ':field:' + field.name + choice, field];
+  const documentKey = field.name === 'rules' ? ':' + rulesDocument : '';
+  return [storageKey + ':field:' + field.name + choice + documentKey, field];
 }));
 const extraKey = storageKey + ':extra';
 const submissionKey = storageKey + ':submission';
@@ -29,6 +33,7 @@ let sending = false;
 let requestId;
 let revision = 0;
 let lastDraft;
+let awaitingReceipt = false;
 
 function syncOtherFields() {
   for (const group of otherFields) {
@@ -52,7 +57,7 @@ function setValue(field, value) {
 function captureDraft() {
   const values = new Map([...draftFields].map(([key, field]) => [key, valueOf(field)]));
   values.set(extraKey, String(extra.open));
-  values.set(submissionKey, JSON.stringify({ requestId, revision, receipt: accepted ? mode : null }));
+  values.set(submissionKey, JSON.stringify({ requestId, revision, receipt: accepted ? mode : null, awaitingReceipt }));
   return values;
 }
 
@@ -148,15 +153,18 @@ function restoreDraft() {
   try {
     const saved = JSON.parse(read(submissionKey));
     accepted = saved?.receipt === mode;
-    requestId = typeof saved?.requestId === 'string' ? saved.requestId : undefined;
+    if (typeof saved?.requestId === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(saved.requestId)) {
+      requestId = saved.requestId;
+    }
     revision = Number.isSafeInteger(saved?.revision) && saved.revision >= 0 ? saved.revision : 0;
+    awaitingReceipt = Boolean(requestId && revision && !accepted && saved?.awaitingReceipt === true);
   } catch {}
   lastDraft = captureDraft();
   showDraftNote(level);
 }
 
 function updateDraft() {
-  if (mode !== 'test') requestId = undefined;
+  awaitingReceipt = false;
   accepted = false;
   syncOtherFields();
   saveDraft();
@@ -173,10 +181,17 @@ function showView(focus = false) {
 }
 
 function accept() {
+  awaitingReceipt = false;
   accepted = true;
   saveDraft();
   if (location.hash !== receiptHash) history.pushState(null, '', receiptHash);
   showView(true);
+}
+
+function showSubmissionStatus(message, includeReference = false) {
+  const reference = includeReference && requestId;
+  status.textContent = reference ? message + ' ' + messages.supportReference + '\u00a0' + reference.slice(0, 8) + '.' : message;
+  help.setAttribute('href', reference ? helpURL + '?subject=' + encodeURIComponent('Анкета A–Private ' + reference) : helpURL);
 }
 
 async function submit(data) {
@@ -216,30 +231,32 @@ form.addEventListener('submit', async event => {
   if (mode === 'test') {
     const answered = new Set([...entered].filter(([, value]) => value.trim()).map(([key]) => key));
     data.set('answered', [...answered].join(','));
-    data.set('revision', String(++revision));
   }
+  if (!awaitingReceipt) revision++;
   data.set('request_id', requestId);
+  data.set('revision', String(revision));
+  awaitingReceipt = true;
   saveDraft();
   sending = true;
   answers.disabled = true;
   button.disabled = true;
-  status.textContent = messages.sending;
+  showSubmissionStatus(messages.sending);
   try {
     const receipt = await submit(data);
-    if (mode === 'test' && receipt.request_id === requestId && receipt.status === 'conflict' && Number.isSafeInteger(receipt.revision)) {
+    if (receipt.request_id === requestId && receipt.status === 'conflict' && Number.isSafeInteger(receipt.revision)) {
       revision = Math.max(revision, receipt.revision);
+      awaitingReceipt = false;
       saveDraft();
-      status.textContent = messages.conflictingDraft;
+      showSubmissionStatus(messages.conflictingDraft, true);
       return;
     }
-    if (receipt.status !== 'accepted' ||
-        (mode === 'test' && (receipt.request_id !== requestId || receipt.revision !== revision))) {
+    if (receipt.status !== 'accepted' || receipt.request_id !== requestId || receipt.revision !== revision) {
       throw new Error('Unconfirmed application');
     }
-    status.textContent = '';
+    showSubmissionStatus('');
     accept();
   } catch {
-    status.textContent = messages.sendingFailed;
+    showSubmissionStatus(messages.sendingFailed, true);
   } finally {
     sending = false;
     answers.disabled = false;
@@ -261,9 +278,11 @@ window.addEventListener('storage', event => {
   setValue(field, event.newValue);
   lastDraft.set(event.key, valueOf(field));
   accepted = false;
+  awaitingReceipt = false;
   syncOtherFields();
 });
 restoreDraft();
 syncOtherFields();
 showView();
+if (receiver && awaitingReceipt) showSubmissionStatus(messages.sendingFailed, true);
 button.disabled = !receiver;

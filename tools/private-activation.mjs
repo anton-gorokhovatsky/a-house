@@ -90,7 +90,8 @@ const messages = {
   phoneInvalid: 'Проверьте номер телефона и попробуйте ещё раз.',
   sending: 'Отправляем анкету…',
   conflictingDraft: 'Анкета изменилась в другой вкладке. Ваши ответы остались в форме. Чтобы записать их, отправьте анкету ещё раз.',
-  sendingFailed: 'Отправку не удалось подтвердить. Ответы остались в форме. Попробуйте ещё раз.'
+  sendingFailed: 'Отправку не удалось подтвердить. Ответы остались в форме. Попробуйте ещё раз.',
+  supportReference: 'Номер анкеты для поддержки —'
 };
 const messageData = escape(JSON.stringify(Object.fromEntries(
   Object.entries(messages).map(([key, text]) => [key, typesetPlainText(text)])
@@ -186,9 +187,9 @@ export function renderPrivateActivationForm(settings) {
           </div>
         </div>
         <div class="private-check">
-          <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Принимаю правила клубного пространства</span></label>
+          <label class="private-choice"><input type="checkbox" name="rules" value="yes" required><span>Принимаю правила участия в A–Private</span></label>
           <div class="private-documents">
-            <a class="private-document" href="${escape(settings?.rules ?? '@@ROOT@@rules/')}" target="_blank" rel="noopener">Правила клубного пространства A–House</a>
+            <a class="private-document" href="${escape(settings?.rules ?? '@@ROOT@@media/a-private/participation-rules.pdf')}" data-private-rules target="_blank" rel="noopener">Правила участия в A–Private${live ? '' : ' (PDF)'}</a>
           </div>
         </div>
       </fieldset>
@@ -201,13 +202,13 @@ export function renderPrivateActivationForm(settings) {
       <p class="private-form-note" data-private-draft-note hidden></p>
       <noscript><p>Для работы формы включите JavaScript.</p></noscript>
     </div>
-    <div class="private-help"><a class="private-document" href="mailto:hello@ahouseproject.com">Нужна помощь с картой?</a></div>
+    <div class="private-help"><a class="private-document" href="mailto:hello@ahouseproject.com" data-private-help>Нужна помощь с картой?</a></div>
   </form>`;
 }
 
 export function renderPrivateActivationConfirmation(settings) {
   const live = Boolean(settings && !settings.test);
-  const title = live ? 'Ваша карта A–Private активирована.' : 'Анкета получена';
+  const title = live ? 'Ваша карта A–Private активиро&shy;вана.' : 'Анкета получена';
   const followUpStart = live ? 'Консьерж' : 'После активации карты консьерж';
 
   return `<section class="membership-intro private-confirmation" data-activation-confirmation hidden aria-labelledby="activation-confirmation-title">
