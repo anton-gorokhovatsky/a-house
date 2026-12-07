@@ -1,3 +1,5 @@
+import { typesetPlainText } from './typography.mjs';
+
 const questionnaire = [
   {
     title: 'О вас',
@@ -81,6 +83,19 @@ const questionnaire = [
 
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
+const messages = {
+  tabOnly: 'Ответы доступны, пока эта вкладка открыта.',
+  draftUnavailable: 'Браузер не смог сохранить черновик. Оставьте страницу открытой.',
+  nameRequired: 'Введите имя и фамилию.',
+  phoneInvalid: 'Проверьте номер телефона и попробуйте ещё раз.',
+  sending: 'Отправляем анкету…',
+  conflictingDraft: 'Анкета изменилась в другой вкладке. Ваши ответы остались в форме. Чтобы записать их, отправьте анкету ещё раз.',
+  sendingFailed: 'Отправку не удалось подтвердить. Ответы остались в форме. Попробуйте ещё раз.'
+};
+const messageData = escape(JSON.stringify(Object.fromEntries(
+  Object.entries(messages).map(([key, text]) => [key, typesetPlainText(text)])
+)));
+
 export const privateActivationExample = [
   ['name', 'Имя и фамилия', 'Мария Примерова'],
   ['phone', 'Телефон', '+7 000 000-00-00'],
@@ -129,7 +144,7 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
     </fieldset>`;
   }
   const control = choices ? `<select id="${id}" name="${name}">
-      <option value="">Не выбрано</option>${choices.map(option => `<option value="${escape(option)}">${escape(option)}</option>`).join('')}
+      <option value="">${typesetPlainText('Не выбрано')}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(option))}</option>`).join('')}
     </select>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
@@ -138,7 +153,7 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
 
 export function renderPrivateActivationForm(settings) {
   const live = Boolean(settings && !settings.test);
-  return `<form class="membership-form private-form" method="dialog" autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" aria-labelledby="activation-title">
+  return `<form class="membership-form private-form" method="dialog" autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" data-messages="${messageData}" aria-labelledby="activation-title">
     <fieldset class="private-answers" data-private-answers>
       <legend class="screen-reader-only">Анкета A–Private</legend>
       <div class="private-contacts">

@@ -46,7 +46,7 @@ function wrapNames(text, pattern) {
       '<span class="legal-name"><span>«$1</span>&shy;$2&shy;$3&shy;$4»$5</span>');
 }
 
-function russianSpacing(text) {
+export function typesetPlainText(text) {
   // Each replacement changes one space in place. The break after a date's
   // comma, after a punctuation dash, or between quantities stays available.
   return text.replace(shortWord, '$1\u00a0')
@@ -115,8 +115,10 @@ function cleanLinkUnderlines(tokens) {
 // Join a paragraph's text across inline tags, including links and <time>,
 // then put its characters back in the original text nodes. This keeps both
 // sides of a link and its complete opening tag exactly where the author put them.
-export function typesetText(html) {
+export function typesetText(html, { formText = false } = {}) {
   const tokens = html.match(htmlTokens) ?? [];
+  const preservedElements = new Set(['dialog', 'pre', 'code']);
+  if (!formText) preservedElements.add('form');
   const run = [];
   let excludedDepth = 0;
   let heading = false;
@@ -126,7 +128,7 @@ export function typesetText(html) {
     // A source newline and its indentation render as a single ordinary space.
     const parts = run.map(index => tokens[index].replace(/[\t\r\n ]+/g, ' ')
       .replace(/&(?:nbsp|#160|#xa0);/gi, '\u00a0').replace(/&#(?:8239|x202f);/gi, '\u202f'));
-    const formatted = russianSpacing(parts.join(''));
+    const formatted = typesetPlainText(parts.join(''));
     let offset = 0;
     for (const [part, index] of run.entries()) {
       const end = offset + parts[part].length;
@@ -148,8 +150,8 @@ export function typesetText(html) {
     if (token.startsWith('<')) {
       if (!/^<\/?(?:a|abbr|b|em|i|small|span|strong|sub|sup|time|u)\b/i.test(token)) finishRun();
       if (/^<\/?h[1-6]\b/i.test(token)) heading = token[1] !== '/';
-      if (/^<(?:dialog|form|pre|code)\b/i.test(token)) excludedDepth++;
-      if (/^<\/(?:dialog|form|pre|code)\s*>/i.test(token)) excludedDepth--;
+      const element = token.match(/^<(\/?)([a-z][\w:-]*)\b/i);
+      if (element && preservedElements.has(element[2].toLowerCase())) excludedDepth += element[1] ? -1 : 1;
     } else if (excludedDepth) {
       // Keep the original rendering of the imported subscription dialog.
       tokens[index] = wrapNames(token, projectName);

@@ -114,6 +114,13 @@ function validateURL(source, value, asset) {
 for (const file of htmlFiles) {
   if (!files.has(file)) { errors.push('Missing page '+file);continue; }
   const source=await readFile(path.join(dist,file),'utf8');
+  if (file === 'a-private/activate/index.html') {
+    const option = '<option value="Несколько раз в месяц">Несколько раз в\u00a0месяц</option>';
+    if (!source.includes('участвовать в\u00a0клубе.') || !source.includes(option) ||
+        !source.includes('Ответы остались в\u00a0форме.')) {
+      errors.push('A–Private activation must typeset form copy without changing submitted option values');
+    }
+  }
   documents.set(file, source);
   if (!source.includes('<meta name="format-detection" content="telephone=no">')) {
     errors.push(file+' must keep company identifiers as text in iOS Safari');

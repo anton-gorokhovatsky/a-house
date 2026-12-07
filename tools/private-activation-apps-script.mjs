@@ -43,7 +43,8 @@ function doPost(event) {
     }
     const [name, phone, ...answers] = sample;
     const received = existing ? sheet.getRange(row, 3).getValue() : new Date();
-    const values = [name, phone, received, ...answers, id, revision];
+    // Sheets interprets a leading plus as a formula even in a text-formatted cell.
+    const values = [name, "'" + phone, received, ...answers, id, revision];
     if (existing) sheet.getRange(row, 1, 1, values.length).setValues([values]);
     else sheet.appendRow(values);
     SpreadsheetApp.flush();

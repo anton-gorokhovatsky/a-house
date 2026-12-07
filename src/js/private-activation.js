@@ -13,6 +13,7 @@ const draftNote = form.querySelector('[data-private-draft-note]');
 const phone = form.elements.phone;
 const name = form.elements.name;
 const { mode, receiver } = form.dataset;
+const messages = JSON.parse(form.dataset.messages);
 const storageKey = 'a-house:private-activation:v1:' + (mode === 'live' ? 'live' : 'preview');
 const draftFields = new Map(fields.map(field => {
   const choice = field.type === 'checkbox' ? ':' + field.value : '';
@@ -21,11 +22,7 @@ const draftFields = new Map(fields.map(field => {
 const extraKey = storageKey + ':extra';
 const submissionKey = storageKey + ':submission';
 const savedInTab = new Set();
-const storageMessages = [
-  '',
-  'Ответы доступны, пока эта вкладка открыта.',
-  'Браузер не смог сохранить черновик. Оставьте страницу открытой.'
-];
+const storageMessages = ['', messages.tabOnly, messages.draftUnavailable];
 const receiptHash = '#confirmed';
 let accepted = false;
 let sending = false;
@@ -213,10 +210,10 @@ form.addEventListener('submit', async event => {
     accept();
     return;
   }
-  name.setCustomValidity(name.value.trim() ? '' : 'Введите имя и фамилию.');
+  name.setCustomValidity(name.value.trim() ? '' : messages.nameRequired);
   const digits = phone.value.replace(/\D/g, '');
   const validPhone = /^[+\d\s().-]+$/.test(phone.value) && digits.length >= 7 && digits.length <= 15;
-  phone.setCustomValidity(validPhone ? '' : 'Проверьте номер телефона и попробуйте ещё раз.');
+  phone.setCustomValidity(validPhone ? '' : messages.phoneInvalid);
   if (!form.reportValidity()) return;
 
   requestId ??= crypto.randomUUID();
@@ -232,13 +229,13 @@ form.addEventListener('submit', async event => {
   sending = true;
   answers.disabled = true;
   button.disabled = true;
-  status.textContent = 'Отправляем анкету…';
+  status.textContent = messages.sending;
   try {
     const receipt = await submit(data);
     if (mode === 'test' && receipt.request_id === requestId && receipt.status === 'conflict' && Number.isSafeInteger(receipt.revision)) {
       revision = Math.max(revision, receipt.revision);
       saveDraft();
-      status.textContent = 'Анкета изменилась в другой вкладке. Ваши ответы остались в форме. Чтобы записать их, отправьте анкету ещё раз.';
+      status.textContent = messages.conflictingDraft;
       return;
     }
     if (receipt.status !== 'accepted' ||
@@ -248,7 +245,7 @@ form.addEventListener('submit', async event => {
     status.textContent = '';
     accept();
   } catch {
-    status.textContent = 'Отправку не удалось подтвердить. Ответы остались в форме. Попробуйте ещё раз.';
+    status.textContent = messages.sendingFailed;
   } finally {
     sending = false;
     answers.disabled = false;
