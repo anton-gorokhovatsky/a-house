@@ -52,12 +52,13 @@
 .private-about-you > .private-form-note { max-inline-size: 48ch; text-wrap: pretty; }
 .private-extra { min-inline-size: 0; }
 .private-extra > summary {
+  --private-disclosure-line-width: 2px;
   position: relative;
   display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .65em;
   max-inline-size: 100%; vertical-align: top; overflow-wrap: anywhere;
   min-block-size: 44px; padding: .45em .75em; line-height: 1.25;
-  color: var(--ink); border: 1px solid var(--ah-rule); background: transparent;
-  box-shadow: inset 0 0 0 2px var(--ah-accent-line);
+  color: var(--ink); border: var(--private-disclosure-line-width) solid var(--ah-accent-line);
+  background: transparent;
   list-style: none; cursor: pointer;
 }
 .home-page .private-form .private-extra > summary { -webkit-tap-highlight-color: transparent; }
@@ -73,11 +74,11 @@
 @media (hover: hover) and (pointer: fine) {
   .private-extra > summary:hover {
     background-color: var(--ah-surface);
-    box-shadow: inset 0 0 0 3px var(--ah-accent-line);
+    box-shadow: inset 0 0 0 1px var(--ah-accent-line);
   }
   .private-extra > summary:hover::before { visibility: hidden; }
 }
-.private-extra > summary:active { box-shadow: inset 0 0 0 4px var(--ah-accent-line); }
+.private-extra > summary:active { box-shadow: inset 0 0 0 2px var(--ah-accent-line); }
 
 @property --private-disclosure-yellow-start {
   syntax: "<angle>";
@@ -91,8 +92,8 @@
 }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .private-extra[data-disclosure-entered] > summary::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    border: 2px solid transparent;
+    content: ""; position: absolute; inset: calc(-1 * var(--private-disclosure-line-width)); pointer-events: none;
+    border: var(--private-disclosure-line-width) solid transparent;
     border-image: conic-gradient(from -90deg,
       transparent 0turn var(--private-disclosure-yellow-start),
       var(--ah-accent-line-yellow) var(--private-disclosure-yellow-start) var(--private-disclosure-yellow-end),
@@ -117,14 +118,13 @@
   display: grid; grid-template-columns: minmax(0, 1fr);
   gap: 2.15rem; margin-block-start: 1rem;
 }
-.private-form :is(.private-question-group, .private-communication) > legend {
+.private-form .private-question-group > legend {
   font: 400 var(--type-card)/1.15 var(--display); text-wrap: balance;
 }
 .private-question-fields { margin-block-start: .7rem; gap: 1.6rem; }
 .private-question-fields > .membership-field > label,
 .private-form .private-options > legend { line-height: 1.35; }
-.private-form .private-communication { margin-block-start: 1.75rem; }
-.private-communication-fields { margin-block-start: .65rem; gap: .8rem; }
+.private-communication-fields { gap: .8rem; }
 .home-page .private-form .private-form-note {
   margin: 0; color: var(--quiet); font-size: var(--note-size);
 }

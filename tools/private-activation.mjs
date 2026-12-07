@@ -2,24 +2,24 @@ import { typesetPlainText } from './typography.mjs';
 
 const channelQuestion = {
   name: 'channel', label: 'Как с вами связаться?',
-  options: ['Telegram', 'Электронная почта', 'Телефон'],
+  emptyOption: 'Без предпочтений',
+  options: ['Телефон', 'Telegram', 'Электронная почта'],
   optionLabels: {
     Telegram: 'В Telegram',
-    'Электронная почта': 'По электронной почте',
+    'Электронная почта': 'По почте',
     Телефон: 'По телефону'
   }
 };
 const telegramQuestion = { name: 'telegram', label: 'Аккаунт в Telegram', autocomplete: 'off', forChannel: 'Telegram' };
 const emailQuestion = {
   name: 'email', label: 'Электронная почта', autocomplete: 'email', inputmode: 'email',
-  forChannel: 'Электронная почта', conditionalContact: true
+  forChannel: 'Электронная почта'
 };
-const communicationQuestions = [channelQuestion, emailQuestion];
-const additionalContactQuestions = [
+const communicationQuestions = [channelQuestion, telegramQuestion, emailQuestion];
+const participantQuestions = [
   { name: 'company', label: 'Компания или проект', autocomplete: 'organization' },
   { name: 'position', label: 'Профессиональная роль', autocomplete: 'organization-title' },
-  { name: 'city', label: 'Город', autocomplete: 'address-level2' },
-  telegramQuestion
+  { name: 'city', label: 'Город', autocomplete: 'address-level2' }
 ];
 
 const questionnaire = [
@@ -106,7 +106,9 @@ const questionnaire = [
 ];
 
 const questionGroups = new Map(questionnaire.map(group => [group.id, group]));
-const questionOrder = ['interests', 'participation', 'about', 'profile', 'contact', 'introductions'];
+const questionOrder = ['interests', 'participation', 'profile', 'contact', 'introductions'];
+// Retain previous answers for drafts and retries. Text controls reset with the rest of the form.
+const retainedQuestions = questionGroups.get('about').fields;
 
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
@@ -137,7 +139,7 @@ export const privateActivationExample = [
   ['phone', 'Телефон', '+7 000 000-00-00'],
   ['consent', 'Согласие на обработку данных', 'Да'],
   ['rules', 'Правила сообщества прочитаны', 'Да'],
-  ...[...additionalContactQuestions, ...questionnaire.flatMap(group => group.fields)].flatMap(field => [
+  ...[...participantQuestions, telegramQuestion, ...questionnaire.flatMap(group => group.fields)].flatMap(field => [
     [field.name, field.label, field.options?.[0] ?? 'Пример ответа'],
     ...(field.other ? [[field.name + '_other', field.label + ' Свой вариант', 'Пример ответа']] : [])
   ]),
@@ -169,7 +171,7 @@ export function privateActivationSettings(env = process.env) {
   return { action, consent, rules };
 }
 
-function renderQuestion({ name, label, options, optionLabels, multiple, other, long, hint, autocomplete, inputmode, follows, forChannel, conditionalContact }) {
+function renderQuestion({ name, label, options, optionLabels, emptyOption = 'Не выбрано', multiple, other, long, hint, autocomplete, inputmode, follows, forChannel }) {
   const id = 'private-' + name;
   const error = (name === 'channel' || forChannel)
     ? `<p class="membership-error" id="${id}-error" aria-live="polite"></p>` : '';
@@ -186,12 +188,12 @@ function renderQuestion({ name, label, options, optionLabels, multiple, other, l
     </fieldset>`;
   }
   const control = choices ? `<div class="form-select"><select id="${id}" name="${name}"${describedBy}>
-      <option value="">${typesetPlainText('Не выбрано')}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(optionLabels?.[option] ?? option))}</option>`).join('')}
+      <option value="">${escape(typesetPlainText(emptyOption))}</option>${choices.map(option => `<option value="${escape(option)}">${escape(typesetPlainText(optionLabels?.[option] ?? option))}</option>`).join('')}
     </select></div>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
   const visibility = follows ? ` data-private-other="${follows}" hidden`
-    : forChannel ? ` data-private-contact="${escape(forChannel)}"${conditionalContact ? ' data-conditional-contact hidden' : ''}` : '';
+    : forChannel ? ` data-private-contact="${escape(forChannel)}" hidden` : '';
   return `<div class="membership-field"${visibility}><label for="${id}">${escape(label)}</label>${note}${control}${error}</div>${otherField}`;
 }
 
@@ -200,21 +202,26 @@ export function renderPrivateActivationForm(settings) {
   return `<form class="membership-form private-form" method="dialog" novalidate autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" data-messages="${messageData}" aria-labelledby="activation-title">
     <fieldset class="private-answers" data-private-answers>
       <legend class="screen-reader-only">Анкета A–Private</legend>
+      ${retainedQuestions.map(({ name }) => `<input name="${name}" hidden autocomplete="off">`).join('\n')}
       <div class="private-contacts">
         <div class="membership-field">
           <label for="private-name">Имя и фамилия</label>
           <input id="private-name" name="name" maxlength="200" autocapitalize="words" enterkeyhint="next"${live ? ' autocomplete="name"' : ''} required aria-describedby="private-name-error">
           <p class="membership-error" id="private-name-error" aria-live="polite"></p>
         </div>
-        <div class="membership-field">
-          <label for="private-phone">Телефон</label>
-          <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required aria-describedby="private-phone-error">
-          <p class="membership-error" id="private-phone-error" aria-live="polite"></p>
+        <div class="private-communication-fields">
+          <div class="membership-field">
+            <label for="private-phone">Телефон</label>
+            <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required aria-describedby="private-phone-error">
+            <p class="membership-error" id="private-phone-error" aria-live="polite"></p>
+          </div>
+          ${communicationQuestions.map(renderQuestion).join('\n')}
+          <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости&nbsp;A–House</span></label>
         </div>
         <fieldset class="private-contact-options">
           <legend>По желанию</legend>
           <div class="private-contact-fields">
-            ${additionalContactQuestions.map(renderQuestion).join('\n')}
+            ${participantQuestions.map(renderQuestion).join('\n')}
           </div>
         </fieldset>
       </div>
@@ -232,13 +239,6 @@ export function renderPrivateActivationForm(settings) {
           </div>
         </details>
       </div>
-      <fieldset class="private-communication">
-        <legend>Связь с клубом</legend>
-        <div class="private-communication-fields">
-          ${communicationQuestions.map(renderQuestion).join('\n')}
-          <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости A–House</span></label>
-        </div>
-      </fieldset>
       <fieldset class="private-agreements" id="private-agreements" tabindex="-1"${settings ? ' aria-describedby="private-agreement-note"' : ''}>
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">

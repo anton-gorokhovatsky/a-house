@@ -239,10 +239,11 @@ export async function checkPrivateActivation(page, url, activate) {
   const disclosureFill = () => disclosure.evaluate(element => getComputedStyle(element).backgroundColor);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The disclosure has no fill at rest');
   const menuLine = await page.locator('#site-navigation').evaluate(element => getComputedStyle(element).borderBlockEndColor);
+  const disclosureBorder = () => disclosure.evaluate(element => getComputedStyle(element).borderBlockEndColor);
   const disclosureLine = () => disclosure.evaluate(element => getComputedStyle(element).boxShadow);
   const restingLine = await disclosureLine();
-  assert.ok(restingLine.includes(menuLine),
-    'The disclosure uses the same line color as the site menu');
+  assert.equal(await disclosureBorder(), menuLine, 'The single resting border uses the same line color as the site menu');
+  assert.equal(restingLine, 'none', 'There is no second outline at rest');
   assert.equal(await disclosure.evaluate(element => getComputedStyle(element).webkitTapHighlightColor),
     'rgba(0, 0, 0, 0)', 'A touch must highlight the border alone');
   if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
@@ -257,28 +258,34 @@ export async function checkPrivateActivation(page, url, activate) {
     });
     await disclosure.hover();
     assert.equal(await disclosureFill(), neutralSurface, 'Hover uses the site’s neutral surface');
-    assert.notEqual(await disclosureLine(), restingLine, 'Hover strengthens the line');
+    assert.equal(await disclosureBorder(), menuLine);
+    assert.ok((await disclosureLine()).includes(menuLine), 'Hover strengthens the same blue line');
     await page.mouse.move(0, 0);
   }
   const invitations = form.locator('[name="invitations"]');
   const channel = form.locator('[name="channel"]');
   assert.deepEqual((await channel.locator('option').allTextContents()).map(text => text.replace(/\s+/gu, ' ')),
-    ['Не выбрано', 'В Telegram', 'По электронной почте', 'По телефону']);
+    ['Без предпочтений', 'По телефону', 'В Telegram', 'По почте']);
   const telegram = form.locator('[name="telegram"]');
   const email = form.locator('[name="email"]');
   const topics = form.locator('[name="topics"]');
-  const firstFields = form.locator('.private-contacts input[name]');
-  const firstFieldState = await firstFields.evaluateAll(fields => fields.map(field => [field.name, field.required]));
-  assert.deepEqual(firstFieldState, [['name', true], ['phone', true], ['company', false],
-    ['position', false], ['city', false], ['telegram', false]]);
-  for (const field of await firstFields.all()) assert.ok(await field.isVisible());
+  const communication = form.locator('.private-communication-fields');
+  assert.deepEqual(await communication.locator('[name]').evaluateAll(fields => fields.map(field => field.name)),
+    ['phone', 'channel', 'telegram', 'email', 'invitations']);
+  assert.ok(await communication.evaluate(group => Boolean(group.compareDocumentPosition(group.closest('form').querySelector('.private-extra')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  const participantFields = form.locator('.private-contact-fields input[name]');
+  assert.deepEqual(await participantFields.evaluateAll(fields => fields.map(field => [field.name, field.required])),
+    [['company', false], ['position', false], ['city', false]]);
+  for (const field of await participantFields.all()) assert.ok(await field.isVisible());
   assert.ok(await channel.isVisible() && await invitations.isVisible());
   assert.equal(await telegram.count(), 1);
-  assert.ok(await email.isHidden());
+  assert.ok(await email.isHidden() && await telegram.isHidden());
   assert.equal(await channel.getAttribute('required'), null);
   await activate(disclosure);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The expanded disclosure must keep a transparent fill');
   assert.match(await form.locator('.private-question-group > legend').first().innerText(), /Интерес к\s+A–House/u);
+  assert.equal(await form.locator('.private-question-group > legend').filter({ hasText: /^О вас$/u }).count(), 0);
+  assert.equal(await form.locator('input[hidden][name="referral"], input[hidden][name="membership"]').count(), 2);
   await topics.fill('Архитектурные выставки');
   await activate(disclosure);
   assert.ok(await topics.isHidden());
@@ -340,7 +347,9 @@ export async function checkPrivateActivation(page, url, activate) {
     await activate(submit);
     await form.getByText('Выберите, куда присылать приглашения и новости.', { exact: true }).waitFor();
     await verifyFocus(page, channel);
+    await invitations.uncheck();
     await channel.selectOption('Telegram');
+    assert.ok(await telegram.isVisible() && await email.isHidden());
     await activate(submit);
     await form.getByText('Укажите имя пользователя или ссылку на аккаунт в Telegram.', { exact: true }).waitFor();
     await verifyFocus(page, telegram);
@@ -350,6 +359,7 @@ export async function checkPrivateActivation(page, url, activate) {
     };
     for (const [field, value] of Object.entries(additionalContacts)) await form.locator(`[name="${field}"]`).fill(value);
     await channel.selectOption('Электронная почта');
+    assert.ok(await email.isVisible() && await telegram.isHidden());
     await email.fill('неполный адрес');
     await activate(submit);
     await form.getByText('Проверьте адрес электронной почты.', { exact: true }).waitFor();
@@ -357,8 +367,18 @@ export async function checkPrivateActivation(page, url, activate) {
     assert.equal(submissions.length, 0);
     await email.fill('form-check@example.org');
     await channel.selectOption('Телефон');
+    assert.ok(await email.isHidden() && await telegram.isHidden());
+    assert.equal(await phone.inputValue(), '+1 202 555 0100');
+    await channel.selectOption('Электронная почта');
+    assert.equal(await email.inputValue(), 'form-check@example.org');
     await channel.selectOption('Telegram');
     assert.equal(await telegram.inputValue(), additionalContacts.telegram);
+    await invitations.check();
+    const retainedReferral = form.locator('input[hidden][name="referral"]');
+    await retainedReferral.evaluate(field => {
+      field.value = 'Ответ из предыдущей версии анкеты';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
     const unconfirmed = form.locator('[data-private-result]').filter({ hasText: 'Отправку не удалось подтвердить.' });
     await activate(submit);
     await unconfirmed.waitFor();
@@ -371,6 +391,7 @@ export async function checkPrivateActivation(page, url, activate) {
     assert.ok(await form.locator('[name="rules"]').isChecked());
     assert.ok(await invitations.isChecked());
     assert.equal(await channel.inputValue(), 'Telegram');
+    assert.equal(await retainedReferral.inputValue(), 'Ответ из предыдущей версии анкеты');
     for (const [field, value] of Object.entries(additionalContacts)) {
       assert.equal(await form.locator(`[name="${field}"]`).inputValue(), value);
     }
@@ -378,6 +399,7 @@ export async function checkPrivateActivation(page, url, activate) {
 
     const heading = confirmation.getByRole('heading', { name: 'Анкета получена', exact: true });
     await heading.waitFor();
+    assert.equal(await retainedReferral.inputValue(), '');
     assert.equal(submissions.length, 2);
     assert.equal(submissions[0], submissions[1], 'A retry must send the same reference, revision and answers after a lost response');
     const submitted = new URLSearchParams(submissions[1]);
@@ -391,6 +413,7 @@ export async function checkPrivateActivation(page, url, activate) {
       for (const [field, value] of Object.entries(additionalContacts)) assert.equal(submitted.get(field), value);
       assert.equal(submitted.get('email'), 'form-check@example.org');
       assert.equal(submitted.get('topics'), 'Архитектурные выставки');
+      assert.equal(submitted.get('referral'), 'Ответ из предыдущей версии анкеты');
     }
     await verifyFocus(page, heading);
     assert.ok(await confirmation.getByText('До встречи в A–House.', { exact: true }).isVisible());
