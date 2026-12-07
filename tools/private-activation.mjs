@@ -204,3 +204,19 @@ export function renderPrivateActivationForm(settings) {
     <div class="private-help"><a class="private-document" href="mailto:hello@ahouseproject.com">Нужна помощь с картой?</a></div>
   </form>`;
 }
+
+export function renderPrivateActivationConfirmation(settings) {
+  const live = Boolean(settings && !settings.test);
+  const title = live ? 'Ваша карта A–Private активирована.' : 'Анкета получена';
+  const followUpStart = live ? 'Консьерж' : 'После активации карты консьерж';
+
+  return `<section class="membership-intro private-confirmation" data-activation-confirmation hidden aria-labelledby="activation-confirmation-title">
+      <h1 id="activation-confirmation-title" tabindex="-1">${title}</h1>
+      <p class="membership-lead" data-activation-follow-up>${followUpStart} A–Private свяжется с вами, познакомит с программой клуба и поможет с первыми шагами.</p>
+      <p class="membership-benefits">До встречи в A–House.</p>
+      <div class="home-links">
+        <a href="@@ROOT@@">Вернуться на сайт A–House</a>
+        ${settings?.test ? '<a href="@@ROOT@@a-private/activate/">Вернуться к анкете</a>' : ''}
+      </div>
+    </section>`;
+}

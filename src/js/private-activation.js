@@ -30,12 +30,6 @@ let requestId;
 let revision = 0;
 let lastDraft;
 
-if (mode === 'test') {
-  confirmation.querySelector('[data-activation-follow-up]').hidden = true;
-  confirmation.querySelector('[data-activation-farewell]').hidden = true;
-  confirmation.querySelector('[data-activation-draft-link]').hidden = false;
-}
-
 function syncOtherFields() {
   for (const group of otherFields) {
     const choices = [...form.querySelectorAll(`[name="${group.dataset.privateOther}"]`)];

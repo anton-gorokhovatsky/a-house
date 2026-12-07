@@ -227,6 +227,47 @@ async function checkMoscow(page, url, activate, mobile) {
   await openedPanel(page, archived);
 }
 
+export async function checkPrivateActivation(page, url, activate) {
+  const main = await visitFeature(page, url, 'a-private/activate/');
+  const form = main.locator('[data-private-form]');
+  const confirmation = main.locator('[data-activation-confirmation]');
+  assert.ok(await confirmation.isHidden());
+  const receiver = await form.getAttribute('data-receiver');
+  if (!receiver) return;
+
+  const test = await form.getAttribute('data-mode') === 'test';
+  const respond = route => {
+    const data = new URLSearchParams(route.request().postData());
+    return route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: { status: 'accepted', request_id: data.get('request_id'), revision: Number(data.get('revision')) }
+    });
+  };
+  await page.route(receiver, respond);
+  try {
+    await form.getByLabel('Имя и фамилия', { exact: true }).fill('Проверка анкеты');
+    await form.getByLabel('Телефон', { exact: true }).fill('+1 202 555 0100');
+    await form.locator('[name="consent"]').check();
+    await form.locator('[name="rules"]').check();
+    await activate(form.getByRole('button', { name: 'Отправить анкету' }));
+
+    const title = test ? 'Анкета получена' : 'Ваша карта A–Private активирована.';
+    const heading = confirmation.getByRole('heading', { name: title, exact: true });
+    await heading.waitFor();
+    await verifyFocus(page, heading);
+    assert.ok(await confirmation.getByText('До встречи в A–House.', { exact: true }).isVisible());
+    const next = test ? 'После активации карты консьерж' : 'Консьерж';
+    assert.equal((await confirmation.locator('[data-activation-follow-up]').innerText()).replace(/\s+/gu, ' '),
+      next + ' A–Private свяжется с вами, познакомит с программой клуба и поможет с первыми шагами.');
+    assert.ok(await confirmation.locator('[data-activation-follow-up]').isVisible());
+    const home = confirmation.getByRole('link', { name: 'Вернуться на сайт A–House' });
+    await activate(home);
+    await page.waitForURL(url);
+  } finally {
+    await page.unroute(receiver, respond);
+  }
+}
+
 export async function checkFeaturePages(page, url, {mobile, nextTab = 'Tab'}) {
   const activate = element => mobile ? element.tap() : element.press('Enter');
   const dependencyRequests = new Set();
@@ -249,6 +290,7 @@ export async function checkFeaturePages(page, url, {mobile, nextTab = 'Tab'}) {
     await checkReport(page, url, activate, 'report', 'rec3736550101', '2023', '2026', mobile);
     await checkReport(page, url, activate, 'report__', 'rec3674146901', '2026', '2023', mobile);
     await checkMoscow(page, url, activate, mobile);
+    await checkPrivateActivation(page, url, activate);
     assert.deepEqual([...dependencyRequests], [], 'Project pages must run without Tilda or jQuery requests');
   } finally {
     page.off('request', track);

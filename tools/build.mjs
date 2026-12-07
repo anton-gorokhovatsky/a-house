@@ -23,7 +23,7 @@ import { compareEventStarts } from '../src/js/schedule-dates.js';
 import { journalRoutes } from '../src/data/journal.mjs';
 import { linkJournalArticles, renderJournal } from './journal.mjs';
 import { renderSearchCatalogue } from './search-catalogue.mjs';
-import { privateActivationSettings, renderPrivateActivationForm } from './private-activation.mjs';
+import { privateActivationSettings, renderPrivateActivationConfirmation, renderPrivateActivationForm } from './private-activation.mjs';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const file = (...parts) => path.join(projectRoot, ...parts);
@@ -439,6 +439,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PRESENCE OVERVIEW -->', () => `<a href="${escape(presenceDirection.href)}">Об ${escape(presenceDirection.name)}</a>`)
       .replace('<!-- FIRST HOUSE CARD -->', () => renderFirstHouseCard())
       .replace('<!-- A-PRIVATE FORM -->', () => renderPrivateActivationForm(privateActivation))
+      .replace('<!-- A-PRIVATE CONFIRMATION -->', () => renderPrivateActivationConfirmation(privateActivation))
       .replace('<!-- PRINT ISSUES -->', () => printArchive)
       .replace('<!-- FRIEND EDITIONS -->', () => renderSubscriptionEntries(printEditions))
       .replace('{{featureHidden}}', program.feature ? '' : ' hidden')
