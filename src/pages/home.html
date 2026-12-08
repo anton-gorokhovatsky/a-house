@@ -46,12 +46,17 @@
         <div class="home-places">
           <article id="rec2340799251">
             <div class="home-place-heading">
-              <h3>Дом <span class="home-place-title-end"><span>A–House</span>
-                <span class="home-place-partner-mark" title="Т‑Банк — генеральный партнёр" aria-hidden="true">
-                  <img src="@@ROOT@@media/partners/t-a5773d62788b.webp" width="800" height="503" alt="">
-                </span>
+              <h3 aria-labelledby="home-place-house home-place-name"><span id="home-place-house">Дом</span> <span class="home-place-title-end"><span id="home-place-name">A–House</span>
+                <a class="home-place-partner-link" href="https://www.tbank.ru/" aria-label="Т‑Банк, генеральный партнёр Дома A–House">
+                  <span class="home-place-partner-mark" aria-hidden="true">
+                    <img src="@@ROOT@@media/partners/t-a5773d62788b.webp" width="800" height="503" alt="">
+                  </span>
+                  <span class="home-place-partner-tip">
+                    <span aria-hidden="true">Генеральный партнёр</span>
+                    <span class="home-place-partner-site">Т‑Банк</span>
+                  </span>
+                </a>
               </span></h3>
-              <span class="screen-reader-only">Т‑Банк, генеральный партнёр Дома A–House</span>
             </div>
             <p class="home-address"><a class="home-map-link" href="{{venue.house.map}}">{{venue.house.address}}<span class="screen-reader-only"> на Яндекс Картах</span></a></p>
             <div class="home-visit-info">

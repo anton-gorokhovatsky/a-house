@@ -16,7 +16,7 @@ function contains(list, term) {
 function score(item, terms) {
   const title = words(item.title);
   const focused = [...title, ...words(item.keywords)];
-  if (words(item.suggestion).join(' ') === terms.join(' ')) return 100;
+  if (words(item.suggestion ?? item.exactQuery).join(' ') === terms.join(' ')) return 100;
   if (terms.every(term => contains(title, term))) return 60 + (item.guide ? 10 : 0);
   if (terms.every(term => contains(focused, term))) return item.guide ? 65 : 40;
   const all = [...focused, ...words(item.summary)];

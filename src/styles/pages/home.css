@@ -405,10 +405,53 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-place-title-end {
   display: inline-flex; align-items: center; gap: .4em; max-inline-size: 100%;
 }
-.home-place-partner-mark { position: relative; flex: none; inline-size: .64em; aspect-ratio: 1; overflow: hidden; }
+.home-page .home-editorial .home-places a.home-place-partner-link {
+  position: relative; display: inline-grid; flex: none; place-items: center;
+  line-height: 1; text-decoration: none;
+}
+.home-place-partner-link::before {
+  position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+  inline-size: max(44px, 100%); block-size: max(44px, 100%); content: '';
+}
+.home-place-partner-mark {
+  display: block; position: relative; inline-size: .62em; aspect-ratio: 1; overflow: hidden;
+  translate: 0 .04em;
+}
 .home-place-partner-mark img {
   position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
   inline-size: 400%; max-inline-size: none; block-size: auto; filter: invert(var(--wordmark-inversion));
+}
+.home-place-partner-tip {
+  position: absolute; z-index: 2; inset-block-end: 100%; inset-inline-end: 0;
+  display: grid; gap: .22em; padding: .55em .7em;
+  inline-size: max-content; max-inline-size: min(50vw, 14rem);
+  visibility: hidden; background: var(--paper); color: var(--quiet);
+  border: 1px solid var(--ah-rule);
+  font: var(--label-weight) var(--note-size)/1.3 var(--text);
+  text-align: start; white-space: normal; overflow-wrap: anywhere;
+}
+.home-place-partner-site {
+  color: var(--ink); text-decoration: underline var(--link-underline-color);
+  text-underline-offset: var(--link-underline-offset);
+}
+.home-page .home-place-partner-site .external-link-mark {
+  --external-link-outline-display: inline;
+  --external-link-serif-display: none;
+}
+.home-place-partner-link:focus-visible:not([data-tip-dismissed]) .home-place-partner-tip { visibility: visible; }
+@media (hover: hover) {
+  .home-place-partner-link:hover:not([data-tip-dismissed]) .home-place-partner-tip { visibility: visible; }
+}
+@media (max-width: 48em) {
+  .home-place-heading { padding-block-end: var(--partner-tip-room, 0px); }
+  .home-place-partner-tip {
+    inset-block: calc(100% + var(--partner-tip-gap, 0px)) auto;
+    max-inline-size: min(var(--partner-tip-width, 50vw), 14rem);
+  }
+  .home-place-partner-tip::before {
+    content: ""; position: absolute; inset-block-end: 100%; inset-inline: 0;
+    block-size: var(--partner-tip-gap, 0px);
+  }
 }
 .home-page .home-places .home-place-media { margin-top: 1.25rem; }
 .home-page .home-places .home-address { margin-block-end: .35rem; }
@@ -477,9 +520,10 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .print-release-layout:has(> .press-release-media) { grid-template-rows: auto 1fr; }
   .print-release-layout > .press-release-media { grid-column: 2; grid-row: 1 / span 2; }
 }
-.book-list { container: book-list / inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); align-items: start; gap: var(--story-gap) var(--group); }
+.book-list { container: book-list / inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: var(--story-gap) var(--group); }
 .press-book-link { display: grid; grid-template-columns: minmax(0, .47fr) minmax(0, 1fr); align-items: start; gap: clamp(.85rem, 1.65vw, 1.6rem); }
-.press-book-link > img { display: block; width: 100%; height: auto; }
+.press-book-media img { display: block; width: 100%; height: auto; }
+.press-book-media small { display: block; margin-block-start: .35em; color: var(--quiet); font-size: var(--note-size); }
 .home-page .home-editorial .press-book-title { margin: 0 0 .35em; font: 400 var(--type-card)/1.17 var(--display); text-wrap: pretty; }
 .press-book-link .press-book-title { text-decoration: underline var(--link-underline-thickness, 1px) var(--link-underline-color); text-underline-offset: var(--link-title-underline-offset); }
 .home-page .press-book .book-subtitle { margin: -.12em 0 .6em; color: var(--quiet); font-size: var(--note-size); }
@@ -489,7 +533,18 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .press-file small { display: inline-block; max-inline-size: 100%; color: var(--quiet); font-size: var(--note-size); }
 @container book-list (max-width: 19rem) {
   .press-book-link { grid-template-columns: minmax(0, 1fr); }
-  .press-book-link > img { max-inline-size: min(65%, 11rem); }
+  .press-book-media img { max-inline-size: min(65%, 11rem); }
+}
+@container book-list (min-width: 64rem) {
+  .press-book, .press-book-link {
+    display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 1.15rem;
+  }
+  .press-book-link { grid-template-columns: minmax(0, 1fr); }
+  .press-book-link .press-book-media img {
+    inline-size: auto; block-size: clamp(12rem, 19vw, 17rem); max-inline-size: 100%;
+    object-fit: contain; object-position: left bottom;
+  }
+  .press-book-link p { max-inline-size: 36ch; }
 }
 .home-editorial:not([data-view]) .home-directory:not(:target, :has(:target)) { display: none; }
 .home-directory > .home-section-head { margin-block-end: .5rem; }
@@ -621,13 +676,13 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page #t-footer .t389__list_item a[href^="mailto:"] { white-space: normal; overflow-wrap: anywhere; }
 
 @media (hover: hover) and (pointer: fine) {
-  .home-page .home-editorial a[href]:not(.home-project-row,.press-file,.home-action,[aria-disabled="true"]):hover,
+  .home-page .home-editorial a[href]:not(.home-project-row,.press-file,.home-action,.home-place-partner-link,[aria-disabled="true"]):hover,
   .home-page #t-header :is(.site-main-navigation a, .site-navigation a, .site-menu-toggle, .home-index-link):hover {
     text-decoration: underline var(--link-underline-thickness, 1px) currentColor;
     text-underline-offset: var(--link-underline-offset);
   }
 }
-.home-page .home-editorial a:not(.home-project-row,.press-file,.home-action,[aria-disabled="true"]):active,
+.home-page .home-editorial a:not(.home-project-row,.press-file,.home-action,.home-place-partner-link,[aria-disabled="true"]):active,
 .home-page #t-header :is(.site-main-navigation a, .site-navigation a, .site-menu-toggle, .home-index-link):active {
   text-decoration: underline 2px currentColor;
   text-underline-offset: var(--link-underline-offset);

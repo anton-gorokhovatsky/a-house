@@ -18,6 +18,7 @@ export function festivalEditionRoutes(pages, events) {
     routes.push({
       slug, festivalEdition: event, title: title + ' — выставка и программа фестиваля',
       description: event.summary, searchTitle: title,
+      searchExactQuery: event.searchExactQuery,
       searchKeywords: [exhibition?.label, event.title, event.venue, event.kind].filter(Boolean).join(' '),
       shareImage: event.photos[0].file, styles: hub.styles, icon: hub.icon
     });

@@ -56,7 +56,8 @@ export function renderSearchCatalogue(routes, project, base) {
     catalogue.set(href, {
       href, title: event?.title ?? page.searchTitle ?? page.title, summary: event?.summary ?? page.description,
       keywords: event ? [event.venue, event.kind].filter(Boolean).join(' ') : page.searchKeywords ?? '',
-      section: event ? 'Календарь' : page.journal ? 'Журнал A–News' : 'A–House'
+      exactQuery: page.searchExactQuery,
+      section: event ? 'Календарь' : page.journal ? 'Журнал A–News' : page.pressBook ? 'Книги A–Press' : 'A–House'
     });
   }
   const items = [...catalogue.values()];

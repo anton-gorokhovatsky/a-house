@@ -140,6 +140,7 @@ export default {
         alt: 'Белая обложка с вертикальной надписью «Архитектура 1.0»',
         caption: 'Первый A–Book. Дизайн книги Arch(e)type',
       },
+      links: [{ label: 'О книге «Архитектура 1.0»', url: '@@ROOT@@press/books/architecture-1-0/' }],
     },
   ],
   sources: [

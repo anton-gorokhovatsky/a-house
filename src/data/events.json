@@ -409,6 +409,7 @@
   },
   {
     "id": "a-fest-2026", "projectId": "a-fest", "title": "Второй архитектурный A–Fest",
+    "searchExactQuery": "Архитектура 2.0",
     "photos": [{"file": "media/home/a-fest-architecture-1200-a9a9cab29e25.webp", "width": 1200, "height": 1200, "alt": "Стеклянные полусферы с растениями расположены ярусами на каркасе макета оранжереи", "caption": "«Переосмысление оранжереи», Manuel Herz Architects, 2026. Из архива A–Fest"}],
     "start": "2026-05-21", "end": "2026-06-14", "kind": "Фестиваль",
     "venue": "Образовательный центр ММОМА и площадки Москвы",

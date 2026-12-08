@@ -182,14 +182,23 @@ export function pressBookRoutes(books) {
   }));
 }
 
-function renderBookCover(cover, loading) {
-  return `<img src="@@ROOT@@${escape(cover.src)}" width="${cover.width}" height="${cover.height}" alt="${escape(cover.alt)}" loading="${loading}" decoding="async">`;
+function renderBookImage(image, loading) {
+  return `<img src="@@ROOT@@${escape(image.src)}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" loading="${loading}" decoding="async">`;
+}
+
+function renderBookFigure(image, className, loading) {
+  return `<figure class="${className}">${renderBookImage(image, loading)}
+    ${image.caption ? '<figcaption>' + escape(image.caption) + '</figcaption>' : ''}
+  </figure>`;
 }
 
 export function renderPressBooks(books) {
   return books.map(book => `<article class="press-book">
     <a class="press-book-link" href="@@ROOT@@${escape(pressBookPath(book))}/" aria-labelledby="book-${escape(book.slug)}">
-      ${renderBookCover(book.cover, 'lazy')}
+      <div class="press-book-media">
+        ${renderBookImage(book.image, 'lazy')}
+        ${book.image.shelfCaption ? '<small>' + escape(book.image.shelfCaption) + '</small>' : ''}
+      </div>
       <div>
         <h3 class="press-book-title" id="book-${escape(book.slug)}">${escape(book.title)}</h3>
         ${book.subtitle ? '<p class="book-subtitle">' + escape(book.subtitle) + '</p>' : ''}
@@ -200,7 +209,7 @@ export function renderPressBooks(books) {
 }
 
 export function renderPressBook(book) {
-  const { title, subtitle, description, cover, href, linkLabel, metadata } = book;
+  const { title, subtitle, description, credit, paragraphs = [], image, href, linkLabel, metadata, samples = [], excerpts = [], related } = book;
   const preview = metadata ? renderPrintFileLink(href, linkLabel, metadata, title)
     : '<a href="' + escape(href) + '">' + escape(linkLabel) + '</a>';
   return `<main id="site-content" class="home-editorial press-page" tabindex="-1">
@@ -212,10 +221,20 @@ export function renderPressBook(book) {
           ${subtitle ? '<p class="book-subtitle">' + escape(subtitle) + '</p>' : ''}
         </header>
         <div class="press-book-detail">
-          <figure>${renderBookCover(cover, 'eager')}</figure>
+          ${renderBookFigure(image, 'press-book-lead-image', 'eager')}
           <div class="press-book-detail-copy">
+            <p class="press-book-credit">${escape(credit)}</p>
             <p>${escape(description)}</p>
+            ${paragraphs.map(text => '<p>' + escape(text) + '</p>').join('\n')}
             <div class="book-preview">${preview}</div>
+            ${samples.map(sample => renderBookFigure(sample, 'press-book-sample', 'lazy')).join('\n')}
+            ${excerpts.length ? `<section class="press-book-excerpts" aria-labelledby="press-book-excerpts-heading">
+              <h2 id="press-book-excerpts-heading">Отрывки из книги</h2>
+              <ul role="list">${excerpts.map(item =>
+                `<li><a href="${escape(item.href)}">${escape(item.label)}</a></li>`).join('\n')}
+              </ul>
+            </section>` : ''}
+            ${related ? `<div class="press-page-links"><a href="${escape(related.href)}">${escape(related.label)}</a></div>` : ''}
           </div>
         </div>
       </article>

@@ -646,8 +646,12 @@ async function checkVisitorLinks(page, mobile) {
   assert.ok(await page.locator('#collection-community a[href$="/club/"]').isVisible());
   assert.equal(await page.locator('main a[href*="/member/"]').count(), 0, 'The homepage introduces the club before asking for an application');
   assert.deepEqual(await features.locator('.editorial-pair-title').allInnerTexts(), selected.map(project => project.name));
-  assert.equal(await page.locator('.home-reading .editorial-pair-title a, .home-community-project h3 a, .home-places h3 a').count(), 0,
-    'An open project or venue has a plain heading and a separate link to its own page');
+  assert.equal(await page.locator('.home-reading .editorial-pair-title a, .home-community-project h3 a, .home-places h3 a:not(.home-place-partner-link)').count(), 0,
+    'Project and venue titles do not link to their own pages');
+  const house = page.locator('#rec2340799251');
+  assert.equal(await house.getByRole('heading', { name: 'Дом A–House', exact: true }).count(), 1);
+  assert.equal(await house.getByRole('link', { name: 'Т‑Банк, генеральный партнёр Дома A–House', exact: true }).getAttribute('href'),
+    'https://www.tbank.ru/');
   for (const project of selected) {
     const action = features.getByRole('link', { name: project.overviewLinkLabel, exact: true });
     const href = project.href.replace('@@ROOT@@', base);
@@ -876,12 +880,12 @@ async function checkVisitorLinks(page, mobile) {
   for (const book of bookCatalog) {
     const bookLink = bookshelf.getByRole('link', {name:book.title, exact:true});
     await bookLink.scrollIntoViewIfNeeded();
-    const cover = bookLink.getByRole('img', {name:book.cover.alt});
-    await activate(mobile ? cover : bookLink);
+    const image = bookLink.getByRole('img', {name:book.image.alt});
+    await activate(mobile ? image : bookLink);
     await page.waitForURL(url + 'press/books/' + book.slug + '/');
     await page.getByRole('heading', {name:book.title, level:1, exact:true}).waitFor();
     const bookPage = page.locator('.press-book-detail');
-    await bookPage.getByRole('img', {name:book.cover.alt}).evaluate(image => image.decode());
+    await bookPage.getByRole('img', {name:book.image.alt}).evaluate(image => image.decode());
     const spreads = bookPage.locator('.book-preview a');
     assert.ok(plainText(await spreads.innerText()).startsWith(book.linkLabel));
     assert.equal(await spreads.evaluate(link => link.href), book.href);
@@ -2107,6 +2111,10 @@ async function checkJournalAndSearch(page, mobile) {
     assert.equal(await first.getAttribute('href'), base + 'a-fest/' + year + '/');
     assert.equal(await panel.locator('.search-results a[href$="/calendar/a-fest-' + year + '/"]').count(), 0);
   }
+  await input.fill('Книга Архитектура 2.0');
+  await input.press('Enter');
+  await first.waitFor();
+  assert.equal(await first.getAttribute('href'), base + 'press/books/architecture-2-0/');
   await input.fill('Новое');
   await input.press('Enter');
   await first.waitFor();
