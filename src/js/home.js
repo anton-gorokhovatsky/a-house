@@ -28,22 +28,23 @@ import { compareUpcomingEvents, moscowDay, selectHomeFeature, updateScheduleDate
   }
   if (followSectionBookmark()) return;
 
-  const partnerLink = document.querySelector('.home-place-partner-link');
-  if (partnerLink) {
+  const narrowPartnerTip = matchMedia('(max-width: 48em)');
+  for (const partnerLink of document.querySelectorAll('.home-place-partner-link')) {
     const tip = partnerLink.querySelector('.home-place-partner-tip');
     const heading = partnerLink.closest('h3');
     const headingRow = partnerLink.closest('.home-place-heading');
-    const narrow = matchMedia('(max-width: 48em)');
     const updateTipSpace = () => requestAnimationFrame(() => {
-      if (!narrow.matches || getComputedStyle(tip).visibility !== 'visible') {
+      if (!narrowPartnerTip.matches || getComputedStyle(tip).visibility !== 'visible') {
         headingRow.style.removeProperty('--partner-tip-room');
         return;
       }
       const title = heading.getBoundingClientRect();
       const trigger = partnerLink.getBoundingClientRect();
       partnerLink.style.setProperty('--partner-tip-gap', Math.ceil(Math.max(0, title.bottom - trigger.bottom) + 4) + 'px');
-      partnerLink.style.setProperty('--partner-tip-width', Math.floor(trigger.right - title.left) + 'px');
+      partnerLink.style.removeProperty('--partner-tip-end');
       const bounds = tip.getBoundingClientRect();
+      const shift = Math.max(0, Math.ceil(title.left - bounds.left));
+      partnerLink.style.setProperty('--partner-tip-end', -shift + 'px');
       headingRow.style.setProperty('--partner-tip-room', Math.ceil(bounds.bottom - title.bottom + 8) + 'px');
       const overflow = bounds.bottom - window.innerHeight;
       if (overflow > 0 && partnerLink.matches(':focus-visible')) {
@@ -58,7 +59,7 @@ import { compareUpcomingEvents, moscowDay, selectHomeFeature, updateScheduleDate
     partnerLink.addEventListener('focus', showTip);
     partnerLink.addEventListener('pointerleave', updateTipSpace);
     partnerLink.addEventListener('blur', updateTipSpace);
-    narrow.addEventListener('change', updateTipSpace);
+    narrowPartnerTip.addEventListener('change', updateTipSpace);
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && partnerLink.matches(':hover, :focus')) {
         partnerLink.setAttribute('data-tip-dismissed', '');
