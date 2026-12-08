@@ -482,6 +482,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page .home-places .home-address { margin-block-end: .35rem; }
 .home-places .home-map-link { display: inline-block; min-block-size: 44px; align-content: center; }
 .home-visit-info { max-inline-size: 39em; }
+.home-visit-info > .home-meta { margin-block-start: .45em; }
 .home-places .project-examples p { max-width: 44ch; color: var(--quiet); }
 .home-page .home-editorial :is(.home-places h3, .editorial-pair-title, .home-community h3) a {
   color: inherit; text-decoration: underline; text-decoration-color: var(--link-underline-color); text-underline-offset: var(--link-underline-offset); text-decoration-thickness: 1px;
@@ -740,7 +741,8 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 }
 @media(min-width:48.001em) {
   .home-places { row-gap: 0; }
-  .home-places > article { display: grid; grid-row: span 7; grid-template-rows: subgrid; align-items: start; }
+  .home-places > article { display: grid; grid-row: span 8; grid-template-rows: subgrid; align-items: start; }
+  .home-places > article:not(:has(> .home-venue-hours)) > .home-visit-info { grid-row: span 2; }
   .home-places > article:nth-child(n + 3) { margin-block-start: var(--place-row-gap); }
   .home-place-materials {
     grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;
