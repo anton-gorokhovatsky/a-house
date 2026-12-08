@@ -29,24 +29,6 @@
 .private-form .private-written-contact > legend { margin-block-end: .3rem; font-weight: var(--label-weight); }
 .private-form .private-communication-fields > .private-written-contact { margin-block-start: 1.2rem; }
 .private-written-contact > .private-contact-fields { margin-block-start: .65rem; }
-.private-form .membership-field { display: grid; gap: .3rem; }
-.private-form .membership-field > label,
-.home-page .private-request .membership-field > .membership-hint { margin: 0; }
-.home-page .private-form .membership-hint { max-inline-size: 54ch; text-wrap: pretty; }
-.private-form .membership-field > :is(input:not([type="checkbox"], [type="radio"]), textarea),
-.private-form .membership-field .form-select > select {
-  background-color: transparent; padding-inline-start: .65rem;
-}
-.private-request .private-form .membership-field > textarea {
-  --private-field-edge: color-mix(in srgb, var(--ah-rule) 38%, transparent);
-  border-block-start: 1px solid var(--private-field-edge);
-  border-inline: 1px solid var(--private-field-edge);
-}
-.private-form .form-select > select { min-block-size: 44px; }
-.private-form .membership-field :is(input, select)[aria-invalid="true"] { border-color: var(--ah-error); }
-.home-page .private-form .membership-field > .membership-error {
-  margin: 0; font-size: var(--note-size);
-}
 .private-form :is(.membership-error, .private-draft-note):empty {
   position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
 }
@@ -128,7 +110,6 @@
   font: 400 var(--type-card)/1.15 var(--display); text-wrap: balance;
 }
 .private-question-fields { margin-block-start: .7rem; gap: 1.6rem; }
-.private-question-fields > .membership-field > label,
 .private-form .private-options > legend { line-height: 1.35; }
 .private-communication-fields > .private-choice { margin-block-start: .45rem; font-size: var(--note-size); }
 .home-page .private-form .private-form-note {
