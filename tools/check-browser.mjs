@@ -489,6 +489,45 @@ async function checkCalendar(page, mobile) {
   await activate(notice.getByRole('heading').getByRole('link'));
   assert.match(await page.locator('.event-date').innerText(), /^Дата\s+не\s+подтверждена$/u);
   assert.equal(await page.locator('[data-event-ended], [data-event-admission]').count(), 0);
+
+  const calendar = url + 'calendar/';
+  const venues = page.getByRole('navigation', { name: 'Площадка события' });
+  const allVenues = venues.getByRole('link', { name: 'Все площадки' });
+  const house = venues.getByRole('link', { name: 'Дом A–House' });
+  await page.goto(calendar);
+  assert.ok(await allVenues.isVisible() && await page.locator('#archaeology-of-the-future').isVisible(),
+    'The complete programme includes venues outside both houses');
+  await activate(house);
+  await page.waitForURL(calendar + '?venue=house');
+  assert.equal(await house.getAttribute('aria-current'), 'true');
+  assert.deepEqual(await rows.evaluateAll(items => [...new Set(items.map(item => item.dataset.venue))]), ['house']);
+  await activate(kids);
+  const noMatches = calendar + '?audience=kids&venue=house';
+  await page.waitForURL(noMatches);
+  assert.equal(await rows.count(), 0);
+  assert.match(await page.locator('[data-empty-message]').innerText(), /для\sдетей\sна\sэтой площадке/);
+  await page.goBack();
+  assert.ok(await rows.count() > 0);
+  await page.goForward();
+  await page.waitForURL(noMatches);
+  assert.equal(await rows.count(), 0);
+  await activate(allVenues);
+  await page.waitForURL(calendar + '?audience=kids');
+  assert.ok(await launch.isVisible(), 'Resetting the venue preserves the audience');
+
+  const houseNovember = calendar + '?month=2026-11&venue=house';
+  const houseEvent = page.locator('#longevity-starts-with-place');
+  await page.goto(houseNovember);
+  assert.equal(await house.getAttribute('aria-current'), 'true');
+  assert.equal(await months.locator('[data-calendar-month="2026-11"]').getAttribute('aria-current'), 'true');
+  await activate(houseEvent.getByRole('heading').getByRole('link'));
+  await page.waitForURL(calendar + 'longevity-starts-with-place/');
+  await page.goBack();
+  await page.waitForURL(houseNovember);
+  assert.ok(await houseEvent.isVisible());
+  await page.goto(calendar + '?month=2026-11&venue=entrepreneur#longevity-starts-with-place');
+  await page.waitForURL(calendar + '?month=2026-11#longevity-starts-with-place');
+  assert.ok(await houseEvent.isVisible(), 'A conflicting venue must not hide a directly linked event');
 }
 
 async function checkArchiveMonths(page) {
@@ -529,6 +568,15 @@ async function checkArchiveMonths(page) {
   await page.waitForURL(url + 'calendar/?month=2026-12#past');
   assert.ok(await page.locator('#past [data-start="2026-12-01"]:visible').count() > 0);
   assert.ok(await upcoming.count() > 0);
+
+  await page.goto(url + 'calendar/?venue=entrepreneur#past');
+  await page.locator('#past [data-calendar-month="2026-11"]').tap();
+  await page.waitForURL(url + 'calendar/?month=2026-11&venue=entrepreneur#past');
+  assert.ok(await page.locator('#past #a-forum-2026').isVisible());
+  assert.deepEqual(await archived.evaluateAll(items => [...new Set(items.map(item => item.dataset.venue))]), ['entrepreneur']);
+  await page.getByRole('link', { name: 'К фильтрам' }).tap();
+  await page.waitForURL(url + 'calendar/?month=2026-11&venue=entrepreneur#calendar-filters');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.calendarVenue), 'entrepreneur');
 }
 
 async function checkVisitorLinks(page, mobile) {
@@ -628,11 +676,13 @@ async function checkVisitorLinks(page, mobile) {
   assert.equal(await page.locator('main .home-editions, main .print-issue, main .press-book').count(), 0);
   const chooseBooks = editions.getByRole('link', {name:'Книги A–Press'});
   await activate(chooseBooks);
-  await page.waitForURL(url + 'press/books/');
-  await page.getByRole('heading', {name:'Книги A–Press', level:1}).waitFor();
-  const bookTitles = await page.locator('.press-book-title').allInnerTexts();
+  await page.waitForURL(url + 'press/#books');
+  const bookshelf = page.getByRole('region', {name:'Книги A–Press'});
+  await bookshelf.getByRole('heading', {name:'Книги A–Press', level:2}).waitFor();
+  const bookTitles = await bookshelf.locator('.press-book-title').allInnerTexts();
   assert.deepEqual(bookTitles.map(title => title.replace(/\s+/gu, ' ')), bookCatalog.map(book => book.title));
-  assert.deepEqual(await page.locator('.press-book .book-preview a').evaluateAll(links => links.map(link => link.href)), bookCatalog.map(book => book.href));
+  assert.deepEqual(await bookshelf.locator('.press-book-link').evaluateAll(links => links.map(link => link.href)),
+    bookCatalog.map(book => url + 'press/books/' + book.slug + '/'));
   await page.goBack();
   await page.waitForURL(url);
   await chooseBooks.waitFor({state:'visible'});
@@ -743,7 +793,7 @@ async function checkVisitorLinks(page, mobile) {
   await activate(press);
   await page.waitForURL(url + 'press/');
   assert.match(await page.getByRole('heading', {level: 1}).innerText(), /A–Press/);
-  assert.equal(await page.locator('main .press-book').count(), 0);
+  assert.equal(await page.locator('main #books .press-book').count(), bookCatalog.length);
   const current = page.locator('#current-issues');
   assert.ok(await current.locator('.home-action').evaluate(action =>
     action.previousElementSibling?.matches('p') && action.nextElementSibling?.matches('.press-friend-issues')
@@ -810,12 +860,27 @@ async function checkVisitorLinks(page, mobile) {
   await booksTab.scrollIntoViewIfNeeded();
   const booksTop = (await booksTab.boundingBox()).y;
   await activate(booksTab);
-  await page.waitForURL(url + 'press/books/');
-  await page.getByRole('heading', {name:'Книги A–Press', level:1}).waitFor();
-  assert.equal(await page.locator('.press-book h2').count(), bookCatalog.length);
-  assert.equal(await publisherContents.locator('[aria-current="page"]').innerText(), 'Книги A–Press');
+  await page.waitForURL(url + 'press/#books');
+  await bookshelf.getByRole('heading', {name:'Книги A–Press', level:2}).waitFor();
+  for (const book of bookCatalog) {
+    const bookLink = bookshelf.getByRole('link', {name:book.title, exact:true});
+    await bookLink.scrollIntoViewIfNeeded();
+    const cover = bookLink.getByRole('img', {name:book.cover.alt});
+    await activate(mobile ? cover : bookLink);
+    await page.waitForURL(url + 'press/books/' + book.slug + '/');
+    await page.getByRole('heading', {name:book.title, level:1, exact:true}).waitFor();
+    const bookPage = page.locator('.press-book-detail');
+    await bookPage.getByRole('img', {name:book.cover.alt}).evaluate(image => image.decode());
+    const spreads = bookPage.locator('.book-preview a');
+    assert.ok(plainText(await spreads.innerText()).startsWith(book.linkLabel));
+    assert.equal(await spreads.evaluate(link => link.href), book.href);
+    if (book.metadata) assert.equal(plainText(await spreads.locator('small').innerText()), book.metadata);
+    assert.equal(await page.getByRole('link', {name:'К книгам A–Press'}).evaluate(link => link.href), url + 'press/#books');
+    await page.goBack();
+    await page.waitForURL(url + 'press/#books');
+    await page.waitForFunction(link => document.activeElement === link, await bookLink.elementHandle());
+  }
   assert.equal(await archiveTab.evaluate(link => link.href), url + 'press/#print-archive');
-  assert.equal(await page.locator('main .print-issue, main #a-focus').count(), 0);
   await page.goBack();
   await page.waitForURL(url + 'press/');
   await page.waitForFunction(({link, top}) => document.activeElement === link &&
@@ -824,7 +889,7 @@ async function checkVisitorLinks(page, mobile) {
   await page.waitForURL(url + 'press/#print-archive');
   const printArchive = page.locator('#print-archive');
   await printArchive.getByRole('heading', {name:'Архив печатных номеров', level:2}).waitFor();
-  assert.equal(await booksTab.evaluate(link => link.href), url + 'press/books/');
+  assert.equal(await booksTab.evaluate(link => link.href), url + 'press/#books');
   assert.equal(await printArchive.locator('.press-book').count(), 0);
   assert.ok(await printArchive.getByRole('heading',{name:'Газета A–News', exact:true}).isVisible());
   assert.ok(await printArchive.locator('#a-focus-archive').isVisible());
@@ -861,8 +926,10 @@ async function checkVisitorLinks(page, mobile) {
     ['press/archive/', 'press/#print-archive', '#print-archive h2'],
     ['press/archive/#a-sport-01', 'press/#a-sport-01', '#a-sport-01 .press-file'],
     ['press/#a-kids', 'press/#a-kids', '#a-kids-heading'],
-    ['press/#books', 'press/books/', 'main h1'],
-    ['#home-books', 'press/books/', 'main h1'],
+    ['press/#books', 'press/#books', '#books h2'],
+    ['press/#books-heading', 'press/#books-heading', '#books h2'],
+    ['press/books/', 'press/#books', '#books h2'],
+    ['#home-books', 'press/#books', '#books h2'],
     ['#issue-a-sport', 'press/#a-sport-02', '#a-sport-02 .press-file']
   ]) {
     await page.goto(url + bookmark);
@@ -1053,11 +1120,14 @@ async function checkEnlargedMenu(page) {
   for (const [path, title] of [
     ['press/', /A–Press/],
     ['press/#print-archive', /A–Press/],
-    ['press/books/', 'Книги A–Press']
+    ['press/#books', /A–Press/],
+    ...bookCatalog.map(book => ['press/books/' + book.slug + '/', book.title])
   ]) {
     await page.goto(url + path);
     await page.getByRole('heading', {level:1, name:title}).waitFor();
-    assert.ok(await page.getByRole('navigation', {name:'Разделы издательства'}).isVisible());
+    const context = path.startsWith('press/books/') ? page.getByRole('link', {name:'К книгам A–Press'})
+      : page.getByRole('navigation', {name:'Разделы издательства'});
+    assert.ok(await context.isVisible());
     assert.ok(await page.evaluate(async () => {
       await document.fonts.ready;
       return document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
@@ -1517,16 +1587,22 @@ async function checkHomeRoutes(page, mobile) {
   assert.ok(places.every(({linksEnd, photoStart}) => linksEnd <= photoStart),
     'Every house introduces the place before showing its photo');
   const [house, entrepreneurHouse, firstHouse] = places;
-  const gapsWithinCards = [house, entrepreneurHouse].flatMap(({photoEnd, eventsStart, eventsEnd, storyStart}) =>
-    [eventsStart - photoEnd, storyStart - eventsEnd]);
-  assert.ok(Math.min(...gapsWithinCards) >= 0 && Math.max(...gapsWithinCards) - Math.min(...gapsWithinCards) < 1,
-    'Each house keeps its photo, programme and story together independently of the other column');
-  assert.ok(firstHouse.top - Math.max(house.storyEnd, entrepreneurHouse.storyEnd) > Math.max(...gapsWithinCards),
+  const gaps = mobile
+    ? [house, entrepreneurHouse].flatMap(({photoEnd, eventsStart, eventsEnd, storyStart}) =>
+      [eventsStart - photoEnd, storyStart - eventsEnd])
+    : [house.eventsStart - Math.max(house.photoEnd, entrepreneurHouse.photoEnd),
+      house.storyStart - Math.max(house.eventsEnd, entrepreneurHouse.eventsEnd)];
+  assert.ok(Math.min(...gaps) > 0 && Math.max(...gaps) - Math.min(...gaps) < 1,
+    'The photo, programme and story have consistent spacing in either reading order');
+  assert.ok(firstHouse.top - Math.max(house.storyEnd, entrepreneurHouse.storyEnd) > Math.max(...gaps),
     'The next card is separated by more space than the materials within a card');
   assert.equal(firstHouse.eventsStart, undefined, 'The first house has no upcoming programme');
   if (!mobile) {
     assert.ok(house.left < entrepreneurHouse.left && Math.abs(house.photoStart - entrepreneurHouse.photoStart) < 1,
       'The two current houses sit side by side with their photos aligned');
+    assert.ok(Math.abs(house.eventsStart - entrepreneurHouse.eventsStart) < 1 &&
+      Math.abs(house.storyStart - entrepreneurHouse.storyStart) < 1,
+      'The two programmes and the two stories start on shared rows despite different captions and event counts');
     assert.ok(firstHouse.top > Math.max(house.bottom, entrepreneurHouse.bottom) &&
       Math.abs(firstHouse.left - house.left) < 1 && Math.abs(firstHouse.width - house.width) < 1,
       'The first house occupies the left column on the next row');
@@ -1641,7 +1717,7 @@ async function checkHomeRoutes(page, mobile) {
         return height >= 44 && top >= searchEnd && bottom <= mapEnd;
       });
     });
-    assert.deepEqual(firstRoutes, Array(10).fill(true), 'Main sections, club, partnership and directory links fit in the first phone viewport');
+    assert.deepEqual(firstRoutes, Array(12).fill(true), 'Main sections, club, partnership and directory links fit in the first phone viewport');
     assert.equal(await indexRoutes.locator('summary:visible').count(), 0, 'The mobile map uses direct links');
   }
   const directoryLinks = [['Подобрать бюро', 'services/'], ['Подать заявку от бюро', 'submit-organisation/'],
@@ -1665,11 +1741,14 @@ async function checkHomeRoutes(page, mobile) {
     assert.ok(await link.isVisible(), 'The menu explains the A–Index destinations');
     assert.equal(await link.getAttribute('href'), 'https://aindexproject.com/' + path);
   }
-  const primaryLabels = ['События', 'A–News', 'Дома и адреса', 'Издательство'];
+  const primaryLabels = ['События', 'Медиа', 'Дома и адреса', 'Издательство', 'A–Fest'];
+  const fullMenuLabels = [...primaryLabels, 'A–Forum'];
   const sectionsInOrder = await page.locator('#t-header .menu-sections').evaluateAll(lists =>
     lists.map(list => [...list.querySelectorAll('a')].map(link => link.textContent.trim().replaceAll('­', '').replace(/\s+/gu, ' '))));
   assert.deepEqual(sectionsInOrder, [[...primaryLabels, 'Клуб', 'Сотрудничество'],
-    mobile ? primaryLabels : [...primaryLabels, 'Все проекты']]);
+    mobile ? fullMenuLabels : [...fullMenuLabels, 'Все проекты']]);
+  assert.equal(await indexRoutes.getByRole('link', {name:'A–Fest', exact:true}).getAttribute('href'), base + 'a-fest/');
+  assert.equal(await indexRoutes.getByRole('link', {name:'A–Forum', exact:true}).getAttribute('href'), base + 'a-forum/');
   await page.keyboard.press('Escape');
   assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
@@ -1755,7 +1834,7 @@ async function checkHomeRoutes(page, mobile) {
   for (const external of [entrepreneur.locator('.home-address a'), entrepreneur.getByRole('link', {name: 'Расписание встреч', exact: true})]) {
     assert.equal(await external.locator('.external-link-mark').count(), 1);
   }
-  for (const label of ['О Доме предпринимателя', 'Амбассадоры Дома']) {
+  for (const label of ['О Доме предпринимателя', 'Амбассадоры']) {
     assert.equal(await entrepreneur.getByRole('link', {name: label, exact: true}).locator('.external-link-mark').count(), 0);
   }
   const housesCurrent = page.locator('#site-navigation a[aria-current="location"][href$="#visit"]');
@@ -1781,11 +1860,12 @@ async function checkJournalAndSearch(page, mobile) {
     await page.setViewportSize(viewport);
     await primary.waitFor();
   }
-  const journal = header.getByRole('link', { name: 'A–News', exact: true });
+  const journal = header.getByRole('link', { name: 'Медиа', exact: true });
   if (mobile) await header.getByRole('button', { name: 'Всё меню', exact: true }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();
+  assert.equal(await header.locator('.site-main-navigation a[href="' + base + 'news/"]').getAttribute('aria-current'), 'page');
   const latest = page.getByRole('region', { name: 'Последние публикации', exact: true });
   await latest.waitFor();
   const orderedStories = [...journalStories.slice(1), ...recentJournalLinks].sort((left, right) =>
@@ -2078,6 +2158,21 @@ async function browserPage(options) {
   return page;
 }
 
+async function checkCaptionsAtLargeText(page) {
+  await page.setViewportSize({ width: 790, height: 920 });
+  for (const [route, heading] of [['rent/', '.rental-house-link h2'], ['news/', '.journal-stories h3']]) {
+    await page.goto(url + route);
+    await page.evaluate(async () => {
+      document.documentElement.style.setProperty('font-size', '175%', 'important');
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const positions = await page.locator(heading).evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+    assert.ok(positions.length >= 2 && positions.every((top, index) => index % 2 === 0 || Math.abs(top - positions[index - 1]) < 1),
+      'Photo captions must not move one of the paired titles in ' + route);
+  }
+}
+
 async function checkWebKit() {
   // In macOS WebKit, Option-Tab includes links in the default tab order.
   const nextTab = process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
@@ -2116,6 +2211,7 @@ async function checkChrome(launchOptions) {
   await phone.close();
   const motionPage = await browserPage({viewport: {width: 1440, height: 900}});
   await checkHomeNavigation(motionPage);
+  await checkCaptionsAtLargeText(motionPage);
   await motionPage.close();
   for (const width of [390, 1511]) {
     // Each viewport loads the entire image-heavy site and navigates through its history.

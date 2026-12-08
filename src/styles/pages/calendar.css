@@ -14,7 +14,7 @@
   text-underline-offset: var(--link-underline-offset);
   text-decoration-color: var(--link-underline-color);
 }
-.calendar-entry-links a, .calendar-months a, .calendar-audience a,
+.calendar-entry-links a, .calendar-months a, :is(.calendar-audience, .calendar-venues) a,
 .calendar-family-source, .calendar-event-links a, .calendar-archive-tools a, [data-calendar-reset], [data-calendar-clear-month] {
   display: inline-block;
   min-height: 44px;
@@ -30,12 +30,13 @@
   column-gap: 1.3rem;
   scroll-margin-top: 1rem;
 }
-.calendar-audience { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.15rem; }
+:is(.calendar-audience, .calendar-venues) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.15rem; }
+.calendar-venues { flex-basis: 100%; margin-block-start: .4rem; overflow-wrap: anywhere; }
 .home-page .calendar-page :is(#calendar-filters, .calendar-months) [aria-current="true"] {
   text-decoration: none;
 }
 .home-page .calendar-page .calendar-months [data-calendar-month][aria-current="true"] { font-weight: var(--emphasis-weight); }
-.home-page .calendar-page #calendar-filters .calendar-audience a:not([aria-current]) { color: var(--quiet); }
+.home-page .calendar-page #calendar-filters :is(.calendar-audience, .calendar-venues) a:not([aria-current]) { color: var(--quiet); }
 .calendar-kids::before {
   content: '';
   display: inline-block;
@@ -64,7 +65,6 @@
 .calendar-list { display: grid; gap: clamp(2.35rem, 4.5vw, 4.5rem); margin-top: var(--group); }
 .calendar-past-heading { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: baseline; }
 .calendar-stream .calendar-months, .home-page .calendar-stream .calendar-archive-empty { margin-block-start: .75rem; }
-#past:has(> .calendar-months) [data-jump-filters] { display: none; }
 .calendar-archive-tools { display: none; }
 #past:target .calendar-archive-tools { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
 .calendar-event { min-width: 0; scroll-margin-block-start: 1.25rem; }
@@ -97,7 +97,8 @@
   .calendar-layout { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 3.15fr); gap: var(--group); align-items: start; }
   #calendar-filters { display: grid; justify-items: start; gap: .4rem; }
   .calendar-filter-year { display: block; margin-top: .45rem; }
-  .calendar-audience { display: grid; gap: 0; }
+  :is(.calendar-audience, .calendar-venues) { display: grid; gap: 0; }
+  .calendar-venues { margin-block: .4rem; }
   .calendar-entry-links .calendar-results-shortcut:not(:focus) {
     position: absolute; inline-size: 1px; block-size: 1px; min-height: 0; padding: 0;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap;

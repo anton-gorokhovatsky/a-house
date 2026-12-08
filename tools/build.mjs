@@ -12,9 +12,9 @@ import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, ro
 import { festivalEditionRoutes } from './festival-routes.mjs';
 import { renderFestivalStory } from './festival-story.mjs';
 import { renderProgram, renderVenueProgram } from './program.mjs';
-import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderFirstHouseCard, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
+import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderFirstHouseCard, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks, renderVenueHours } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
-import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFocusIssueLinks, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
+import { renderHomeBookmarks, pdfMetadata, pressBookRoutes, printArchiveFileNames, renderCurrentPrintIssues, renderFocusIssueLinks, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBook, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
 import { partnershipEmail, pressHistory, venues } from '../src/data/institution-pages.mjs';
 import { renderRentalPage } from './rental.mjs';
@@ -219,7 +219,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const [mediaKit, focusMediaKit, pressInterview] = await Promise.all([mediaKitPath, focusMediaKitPath, pressInterviewPath].map(name => stat(file(name))));
   const projectGroups = renderProjectDirectory(directions);
   const catalogueContexts = projectContexts(directions);
-  const pages = [...JSON.parse(await source('routes.json')), ...journalRoutes];
+  const pages = [...JSON.parse(await source('routes.json')), ...journalRoutes, ...pressBookRoutes(pressBooks)];
   const routes = [...routesWithEvents(pages, events), ...festivalEditionRoutes(pages, events)];
   const partnerContext = [
     { href: '@@ROOT@@partnership/', label: 'Сотрудничество' },
@@ -318,7 +318,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const clubPages = new Set(['club', 'member']);
   const housePages = new Set(['residents', 'dompredprinimatelya']);
   const documents = new Set(['agreement', 'agreement2', 'rules', 'politic_a-com', 'mts_docs', 'a-private/rules']);
-  const pressPages = new Set(['press', 'press/archive', 'press/books', ...pages.filter(page => page.pressIssue).map(page => page.slug)]);
+  const pressPages = new Set(['press', 'press/archive', 'press/books', ...pages.filter(page => page.pressIssue || page.pressBook).map(page => page.slug)]);
   const features = new Set(['special_projects', '404']);
   const readerPage = page => page.pressIssue || page.slug.startsWith('tpost/');
   function pageStyles(page) {
@@ -366,11 +366,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       await writeFile(path.join(location, 'index.html'), standaloneDocument(html, base, urls, externalLinksStyle));
       continue;
     }
-    const programPage = ['calendar', 'a-fest', 'a-forum'].includes(page.slug) || Boolean(page.event || page.festivalEdition);
+    const programPage = page.slug === 'calendar' || Boolean(page.event && !page.festivalEdition);
     const template = page.event ? 'event' : page.slug;
     const festivalStory = page.festivalEdition
       ? (await import('../src/data/fest-' + page.festivalEdition.start.slice(0, 4) + '.mjs')).default : null;
     let pageContent = page.pressIssue ? ''
+      : page.pressBook ? renderPressBook(page.pressBook)
       : page.festivalEdition ? renderFestivalStory(page.festivalEdition, festivalStory, events)
       : page.journal ? await renderJournal(page, source)
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
@@ -386,7 +387,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('{{programCurrent}}', programPage ? ' aria-current="location"' : '')
       .replace('{{housesCurrent}}', housePages.has(page.slug) ? ' aria-current="location"' : '')
       .replace('{{pressCurrent}}', pressPages.has(page.slug) ? ' aria-current="' + (page.slug === 'press' ? 'page' : 'location') + '"' : '')
-      .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : '');
+      .replace('{{journalCurrent}}', page.journal ? ' aria-current="' + (page.slug === 'news' ? 'page' : 'location') + '"' : '')
+      .replace('{{festivalCurrent}}', page.slug === 'a-fest' ? ' aria-current="page"' : page.festivalEdition ? ' aria-current="location"' : '');
     const clubCurrent = clubPages.has(page.slug) ? ' aria-current="location"' : '';
     const partnershipCurrent = page.slug === 'partnership' ? ' aria-current="page"'
       : page.slug === 'special_projects' || page.rental ? ' aria-current="location"' : '';
@@ -397,6 +399,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- FOOTER -->', () => homeFooterTemplate)
       .replaceAll('<!-- PRIMARY NAVIGATION -->', () => primary)
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
+      .replace('{{forumCurrent}}', page.slug === 'a-forum' ? ' aria-current="page"' : '')
       .replaceAll('{{clubNavigation}}', () => `<li><a href="@@ROOT@@club/"${clubCurrent}>Клуб</a></li>`)
       .replaceAll('{{partnershipNavigation}}', () => `<li><a href="@@ROOT@@partnership/"${partnershipCurrent}>Сотрудничество</a></li>`)
       .replace('<!-- HEADER SEARCH -->', () => headerSearch)
@@ -411,6 +414,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- MEMBER FORM -->', () => applicationForm)
       .replace('<!-- PROGRAM FEATURE -->', () => program.feature)
       .replace('<!-- PROGRAM EVENTS -->', () => program.cards)
+      .replace(/<!-- VENUE HOURS (\w+) -->/g, (_, key) => renderVenueHours(venues[key]))
       .replace(/<!-- VENUE PROGRAM (\w+) -->/g, (_, key) => renderVenueProgram(home ? homeEvents : scheduledEvents, venues[key].name, base))
       .replace(/<!-- HOUSE WORK (\w+) -->/g, (_, key) => renderProjectWorks(houseProjects.find(project => project.venue === key)))
       .replace('<!-- A-HOUSE JOBS -->', () => jobs)
@@ -428,7 +432,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PRESS PERIODICALS -->', () => renderHomeProjects(periodicals, events, 'editions'))
       .replace('<!-- HOME PRESS PREVIEW -->', () => homePrintRelease?.homePreview ?? '')
       .replace('<!-- FRIEND FEATURED COVERS -->', () => renderFriendCovers(currentPrintIssues))
-      .replace('<!-- PRESS CONTENTS -->', () => renderPressNavigation(page.slug))
+      .replace('<!-- PRESS CONTENTS -->', renderPressNavigation)
       .replace('<!-- PRESS BOOKMARKS -->', () => renderPressBookmarks(projects.find(project => project.overview === 'news').href, aBuild))
       .replace('<!-- PUBLISHER BOOKS -->', () => renderPressBooks(pressBooks))
       .replaceAll('{{friendAction}}', friendAction)

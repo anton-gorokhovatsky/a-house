@@ -386,6 +386,7 @@
     "slug": "press/books",
     "title": "Книги A–Press — A–House",
     "description": "Книги издательства A–Press, обложки и развороты.",
+    "unlisted": true,
     "icon": "media/favicon-2-8b77dfa15dce.ico"
   },
   {

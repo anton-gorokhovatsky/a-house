@@ -3,7 +3,7 @@ import path from 'node:path';
 import { formatSiteVersion, membershipSettings, projectRoot, readEventCatalog, siteBase } from './build.mjs';
 import { eventDestination, routesWithEvents } from './calendar.mjs';
 import { festivalEditionRoutes } from './festival-routes.mjs';
-import { printArchiveFileNames } from './archive.mjs';
+import { pressBookRoutes, printArchiveFileNames } from './archive.mjs';
 import { typesetText } from './typography.mjs';
 import { journalRoutes } from '../src/data/journal.mjs';
 
@@ -76,11 +76,12 @@ const allowedPrint = printArchiveFileNames(printEditions);
 for (const file of files) {
   if (file.startsWith('media/print/') && !allowedPrint.has(file.slice('media/print/'.length))) errors.push('Unlisted print archive file: ' + file);
 }
-const [pages, events] = await Promise.all([
+const [pages, events, pressBooks] = await Promise.all([
   readFile(path.join(projectRoot, 'src/routes.json'), 'utf8').then(JSON.parse),
-  readEventCatalog()
+  readEventCatalog(),
+  readFile(path.join(projectRoot, 'src/data/press-books.json'), 'utf8').then(JSON.parse)
 ]);
-const routes = [...routesWithEvents([...pages, ...journalRoutes], events), ...festivalEditionRoutes(pages, events)];
+const routes = [...routesWithEvents([...pages, ...journalRoutes, ...pressBookRoutes(pressBooks)], events), ...festivalEditionRoutes(pages, events)];
 const membershipPages = new Map([
   ['index.html', { kind: 'friend', settings: membershipSettings('friend') }],
   ['member/index.html', { kind: 'member', settings: membershipSettings('member') }]

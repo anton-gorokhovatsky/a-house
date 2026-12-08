@@ -117,6 +117,12 @@
 .rental-draft a { display: inline-block; min-block-size: 44px; align-content: center; }
 @media (min-width: 48em) {
   .rental-houses, .rental-room-list, #rental-form, .rental-terms { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .rental-houses { row-gap: 0; }
+  .rental-house-preview, .rental-house-link {
+    display: grid; grid-template-rows: subgrid; align-items: start;
+  }
+  .rental-house-preview { grid-row: span 4; }
+  .rental-house-link { grid-row: span 2; }
   .rental-room-list { row-gap: var(--group); }
   .rental-room figure img { inline-size: 100%; max-block-size: none; aspect-ratio: 3/2; object-fit: contain; object-position: left bottom; }
 }

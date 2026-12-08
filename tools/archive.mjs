@@ -172,16 +172,55 @@ export function renderSubscriptionEntries(issues) {
   </div>`).join('\n');
 }
 
+const pressBookPath = book => 'press/books/' + book.slug;
+
+export function pressBookRoutes(books) {
+  return books.map(book => ({
+    slug: pressBookPath(book), title: book.title + ' — A–Press', searchTitle: book.title,
+    searchKeywords: 'книга книги A–Press издательство', description: book.description,
+    icon: 'media/favicon-2-8b77dfa15dce.ico', pressBook: book
+  }));
+}
+
+function renderBookCover(cover, loading) {
+  return `<img src="@@ROOT@@${escape(cover.src)}" width="${cover.width}" height="${cover.height}" alt="${escape(cover.alt)}" loading="${loading}" decoding="async">`;
+}
+
 export function renderPressBooks(books) {
-  return books.map(({title, subtitle, description, cover, href, linkLabel, metadata}) => `<article class="press-book">
-    <img src="@@ROOT@@${escape(cover.src)}" width="${cover.width}" height="${cover.height}" alt="${escape(cover.alt)}" loading="lazy" decoding="async">
-    <div><h2 class="press-book-title">${escape(title)}</h2>
-      ${subtitle ? '<p class="book-subtitle">' + escape(subtitle) + '</p>' : ''}
-      <p>${escape(description)}</p>
-      <div class="book-preview">${metadata ? renderPrintFileLink(href, linkLabel, metadata, title)
-        : '<a href="' + escape(href) + '">' + escape(linkLabel) + '<span class="screen-reader-only"> · ' + escape(title) + '</span></a>'}</div>
-    </div>
+  return books.map(book => `<article class="press-book">
+    <a class="press-book-link" href="@@ROOT@@${escape(pressBookPath(book))}/" aria-labelledby="book-${escape(book.slug)}">
+      ${renderBookCover(book.cover, 'lazy')}
+      <div>
+        <h3 class="press-book-title" id="book-${escape(book.slug)}">${escape(book.title)}</h3>
+        ${book.subtitle ? '<p class="book-subtitle">' + escape(book.subtitle) + '</p>' : ''}
+        <p>${escape(book.description)}</p>
+      </div>
+    </a>
   </article>`).join('\n');
+}
+
+export function renderPressBook(book) {
+  const { title, subtitle, description, cover, href, linkLabel, metadata } = book;
+  const preview = metadata ? renderPrintFileLink(href, linkLabel, metadata, title)
+    : '<a href="' + escape(href) + '">' + escape(linkLabel) + '</a>';
+  return `<main id="site-content" class="home-editorial press-page" tabindex="-1">
+    <div class="press-inner">
+      <article aria-labelledby="press-book-heading">
+        <header class="press-book-detail-heading">
+          <div class="press-page-links press-back"><a href="@@ROOT@@press/#books">К книгам A–Press</a></div>
+          <h1 id="press-book-heading" class="section-title">${escape(title)}</h1>
+          ${subtitle ? '<p class="book-subtitle">' + escape(subtitle) + '</p>' : ''}
+        </header>
+        <div class="press-book-detail">
+          <figure>${renderBookCover(cover, 'eager')}</figure>
+          <div class="press-book-detail-copy">
+            <p>${escape(description)}</p>
+            <div class="book-preview">${preview}</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>`;
 }
 
 const dateFormat = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -338,13 +377,9 @@ export function renderFocusIssueLinks(pages) {
 
 const pressBooksTitle = 'Книги A–Press';
 
-export function renderPressNavigation(slug) {
-  const archive = (slug === 'press' ? '' : '@@ROOT@@press/') + '#print-archive';
-  const books = slug === 'press/books'
-    ? '<span aria-current="page">' + pressBooksTitle + '</span>'
-    : '<a href="@@ROOT@@press/books/">' + pressBooksTitle + '</a>';
+export function renderPressNavigation() {
   return `<nav class="press-page-links press-contents" aria-label="Разделы издательства">
-    <a href="${archive}">Архив печатных номеров</a>${books}
+    <a href="#print-archive">Архив печатных номеров</a><a href="#books">${pressBooksTitle}</a>
   </nav>`;
 }
 
@@ -358,8 +393,8 @@ export function renderPressBookmarks(newsHref, aBuild) {
   return renderSectionBookmarks([
     ['online', newsHref, 'Читать журнал A–News'],
     ['a-build', '@@ROOT@@' + aBuild.slug + '/', aBuild.title],
-    ...['books', 'books-heading', 'editions', 'press-editions-title', 'rec2308376921']
-      .map(id => [id, '@@ROOT@@press/books/', pressBooksTitle])
+    ...['editions', 'press-editions-title', 'rec2308376921']
+      .map(id => [id, '@@ROOT@@press/#books', pressBooksTitle])
   ]);
 }
 
@@ -369,7 +404,7 @@ export function renderHomeBookmarks(base, aBuild) {
     ['partnership-heading', 'partnership/', 'Сотрудничество'],
     ['rec2309705331', 'partnership/#rec2309705331', 'Книги и газеты'],
     ['rec2309704211', 'partnership/#rec2309704211', 'Городские пространства'],
-    ['home-books', 'press/books/', 'Книги A–Press'],
+    ['home-books', 'press/#books', 'Книги A–Press'],
     ['home-periodicals', 'press/#periodicals', 'Газеты и журналы'],
     ['home-press-issue', aBuild.slug + '/', aBuild.title],
     ['issue-a-sport', 'press/#a-sport-02', 'A–Sport № 2 «Движение»']

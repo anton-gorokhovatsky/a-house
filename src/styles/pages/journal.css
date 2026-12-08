@@ -153,6 +153,7 @@
 @media (min-width: 48.001em) {
   .journal-front:has(.journal-latest) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .journal-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journal-stories > .journal-card { grid-row: span 2; grid-template-rows: subgrid; align-items: start; }
   .journal-gallery { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
 }
 

@@ -7,6 +7,15 @@ import { moscowDay } from '../src/js/schedule-dates.js';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const link = (href, title, className = '') => `<a${className ? ' class="' + className + '"' : ''} href="${escape(href)}">${escape(title)}</a>`;
 
+export function renderVenueHours({ name, hours, cafe }) {
+  return `<dl class="home-venue-hours">
+    <div><dt>Дом</dt><dd>${escape(hours)}</dd></div>
+    <div><dt>${escape(cafe.name)}</dt><dd>${escape(cafe.hours)}</dd>
+      <dd><a class="home-cafe-menu" href="${escape(cafe.menu)}" aria-label="Меню кафе, ${escape(name)}">Меню</a></dd>
+    </div>
+  </dl>`;
+}
+
 export function renderFirstHouseCard() {
   const { title, aboutSection, address, map, opening, move, photo } = firstHouse;
   return `<article id="first-house">

@@ -53,7 +53,7 @@
   line-height: var(--leading-lead); text-wrap: pretty;
 }
 .press-page section, .partnership-stories section { margin-block-start: var(--chapter); }
-.press-page :is(#periodicals, #distribution, #print-archive, #a-focus-stories, #press-interview) { scroll-margin-block-start: 1rem; }
+.press-page :is(#books, #books-heading, #periodicals, #distribution, #print-archive, #a-focus-stories, #press-interview) { scroll-margin-block-start: 1rem; }
 .home-page :is(.press-page,.partnership-stories) section h2 { margin-bottom: .65em; }
 .home-page :is(.press-page,.partnership-stories) section h2 { font-size: var(--type-subsection); }
 .press-page picture, .press-page img { display: block; width: 100%; height: auto; }
@@ -91,11 +91,19 @@
 
 .home-page .press-page .press-back { margin-block: calc(-.38 * var(--page-entry)) .65rem; }
 .home-page .press-page .press-contents { gap: 0 1.5em; }
-.press-contents [aria-current="page"] {
-  display: inline-block; align-content: center; min-block-size: 44px;
-  font-weight: var(--emphasis-weight);
-}
 .press-book-list { margin-block-start: var(--group); }
+.press-book-detail {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: start;
+  gap: var(--story-gap) var(--group); max-inline-size: 66rem;
+}
+.press-book-detail figure { max-inline-size: min(100%, 16rem); }
+.press-book-detail-copy p { max-inline-size: 47ch; text-wrap: pretty; }
+.home-page .press-page .press-book-detail-heading:has(.book-subtitle) h1 { margin-block-end: .35rem; }
+.home-page .press-page .press-book-detail-heading .book-subtitle { color: var(--quiet); margin-block: 0 var(--story-gap); }
+@media (min-width: 48.001em) {
+  .press-book-detail { grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); }
+  .press-book-detail figure { max-inline-size: min(100%, 24rem); }
+}
 .home-page .press-page .press-friend { margin-block-start: var(--group); }
 .home-page .press-page :is(.press-friend, #print-archive, .press-distribution) h2 { margin-block-end: .22em; }
 .home-page .press-page :is(.press-friend > p, .print-archive-intro) { max-inline-size: 57ch; text-wrap: pretty; }

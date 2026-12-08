@@ -16,12 +16,15 @@ export const venues = {
     name: 'Дом A–House',
     address: 'Москва, Большой Афанасьевский пер., 14',
     map: 'https://yandex.ru/maps/213/moscow/house/bolshoy_afanasyevskiy_pereulok_14/Z04Ycw5nTE0CQFtvfXt1dnxmYA==/',
-    hours: '10:00–20:00', cafeHours: '9:00–22:00'
+    hours: '10:00–20:00',
+    cafe: { name: 'A–House Cafe × Finch', hours: '9:00–22:00', menu: 'https://finch.moscow/#menu' }
   },
   entrepreneur: {
     name: 'Дом предпринимателя',
     address: 'Москва, Малый Каретный пер., 11, стр. 10',
-    map: 'https://yandex.ru/maps/213/moscow/house/maly_karetny_pereulok_11s10/Z04YcAZkTEECQFtvfXt2cHtnYw==/'
+    map: 'https://yandex.ru/maps/213/moscow/house/maly_karetny_pereulok_11s10/Z04YcAZkTEECQFtvfXt2cHtnYw==/',
+    hours: '10:00–21:00',
+    cafe: { name: 'Кафе Дома', hours: '9:00–21:00', menu: 'https://dompred.ru/cafe' }
   }
 };
 
@@ -112,7 +115,7 @@ export const institutionPages = {
   residents: {
     title: 'Дом A–House',
     lead: 'В пятиэтажном Доме в Большом Афанасьевском переулке проходят выставки, лекции и встречи клуба. Здесь работают резиденты, открыты архитектурная библиотека и кафе A–House × Finch.',
-    intro: `${venues.house.address}. Часы работы Дома — ${venues.house.hours}, кафе A–House Cafe × Finch — ${venues.house.cafeHours}. Условия входа указаны на странице каждой выставки или встречи.`,
+    intro: `${venues.house.address}. Часы работы Дома — ${venues.house.hours}, ${venues.house.cafe.name} — ${venues.house.cafe.hours}. Условия входа указаны на странице каждой выставки или встречи.`,
     photo: photo('home/house-facade-800.webp', 800, 600, 'Красный фасад Дома A–House с двумя чёрными маркизами', 'Фото Дианы Вешкурцевой'),
     links: [link('Программа Дома', '#program-house'), link('На карте', venues.house.map), link('Резиденты Дома', '#residents'), link('Залы для мероприятий', '@@ROOT@@rent/house/')],
     sections: [
@@ -130,7 +133,8 @@ export const institutionPages = {
         photos: [
           photo('DSCF7405_3_02_1-543c3fea4a6b.jpg', 1026, 1240, 'Красные кресла и столики у окна в кафе'),
           photo('DSCF7420_2_02_1-c17dd5533219.jpg', 930, 1240, 'Интерьер кафе со стеллажами и стойкой')
-        ]
+        ],
+        links: [link('Меню Finch', venues.house.cafe.menu)]
       },
       {
         id: 'residency', title: 'Резидентство в Доме',
@@ -179,7 +183,7 @@ export const institutionPages = {
     lead: 'A–House и Точка Банк открыли Дом в Малом Каретном переулке для предпринимателей. Здесь можно провести рабочую встречу, прийти на лекцию или открыть собственный цикл событий.',
     intro: `${venues.entrepreneur.address}. Открытую программу может посетить любой желающий. Для этого не требуется быть клиентом Точка Банка или владельцем Ключа от Дома.`,
     photo: photo('DI_09068-2_1-fe7d19b5f983.webp', 3000, 2000, 'Светлый зал Дома предпринимателя с рядами кресел'),
-    links: [link('Программа Дома', '#program-house'), link('На карте', venues.entrepreneur.map), link('Залы для мероприятий', '@@ROOT@@rent/entrepreneur/')],
+    links: [link('Программа Дома', '#program-house'), link('На карте', venues.entrepreneur.map), link('Резиденты Дома', '#residents'), link('Залы для мероприятий', '@@ROOT@@rent/entrepreneur/')],
     sections: [
       { id: 'program-house', title: 'Программа Дома предпринимателя', program: 'entrepreneur', links: [link('Все встречи и регистрация на сайте Дома', 'https://dompred.ru/events')] },
       {
@@ -190,7 +194,16 @@ export const institutionPages = {
           { title: 'Программа', text: 'Приглашённые практики разбирают задачи бизнеса, а открытые лекции знакомят гостей с наукой, культурой и историей.' }
         ],
         photos: [photo('DI_08618_2_1-9d3565bf4f43.png', 1800, 1200, 'Большой рабочий стол и стеллажи в переговорной')],
-        links: [link('Что даёт Ключ от Дома', 'https://dompred.ru/key'), link('Условия для резидентов Дома предпринимателя', 'https://dompred.ru/residents'), link('Сайт Дома предпринимателя', 'https://dompred.ru')]
+        links: [link('Что даёт Ключ от Дома', 'https://dompred.ru/key'), link('Кафе и меню', venues.entrepreneur.cafe.menu), link('Сайт Дома предпринимателя', 'https://dompred.ru')]
+      },
+      {
+        id: 'residents', title: 'Резиденты Дома',
+        entries: [{
+          title: 'Международная школа бизнеса «Горки»',
+          text: 'Первый образовательный резидент Дома предпринимателя.',
+          href: 'https://gorkybusiness.school/'
+        }],
+        links: [link('Условия резидентства', 'https://dompred.ru/residents')]
       },
       {
         id: 'patrons', title: 'Амбассадоры Дома',

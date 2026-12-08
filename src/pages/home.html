@@ -45,13 +45,16 @@
         </div>
         <div class="home-places">
           <article id="rec2340799251">
-            <h3>Дом A–House</h3>
+            <div class="home-place-heading">
+              <h3>Дом A–House</h3>
+              <p class="home-place-partner">
+                <span class="home-place-partner-mark"><img src="@@ROOT@@media/partners/t-a5773d62788b.webp" width="800" height="503" alt=""></span>
+                <span><span class="home-place-partner-name">Т‑Банк</span>Генеральный партнёр</span>
+              </p>
+            </div>
             <p class="home-address"><a class="home-map-link" href="{{venue.house.map}}">{{venue.house.address}}<span class="screen-reader-only"> на Яндекс Картах</span></a></p>
             <div class="home-visit-info">
-              <dl class="home-venue-hours">
-                <div><dt>Дом</dt><dd>{{venue.house.hours}}</dd></div>
-                <div><dt>A–House Cafe × Finch</dt><dd>{{venue.house.cafeHours}}</dd></div>
-              </dl>
+              <!-- VENUE HOURS house -->
               <p>Условия входа указаны на странице каждой выставки или встречи.</p>
             </div>
             <div class="home-links">
@@ -72,12 +75,14 @@
             <h3>Дом <span class="wrap-group">предпри&shy;ни&shy;мателя</span></h3>
             <p class="home-address"><a class="home-map-link" href="{{venue.entrepreneur.map}}">{{venue.entrepreneur.address}}<span class="screen-reader-only"> на Яндекс Картах</span></a></p>
             <div class="home-visit-info">
+              <!-- VENUE HOURS entrepreneur -->
               <p>На лекции и&nbsp;встречи A–House и&nbsp;Точка Банка может прийти каждый. Билеты и&nbsp;регистрация&nbsp;— на&nbsp;сайте Дома предпринимателя.</p>
             </div>
             <div class="home-links">
               <a href="@@ROOT@@dompredprinimatelya/">О Доме предпринимателя</a>
               <a href="https://dompred.ru/events">Расписание встреч</a>
-              <a href="@@ROOT@@dompredprinimatelya/#patrons">Амбассадоры Дома</a>
+              <a href="@@ROOT@@dompredprinimatelya/#residents">Резиденты Дома</a>
+              <a href="@@ROOT@@dompredprinimatelya/#patrons">Амбассадоры</a>
             </div>
             <div class="home-place-materials">
               <figure class="home-place-media">
@@ -103,7 +108,7 @@
             <nav class="home-links" aria-label="Разделы издательства">
               <a href="@@ROOT@@press/">Все издания A–Press</a>
               <a href="@@ROOT@@press/#print-archive">Архив печатных номеров</a>
-              <a href="@@ROOT@@press/books/">Книги A–Press</a>
+              <a href="@@ROOT@@press/#books">Книги A–Press</a>
             </nav>
             <!-- HOME PRESS PREVIEW -->
           </section>
