@@ -85,7 +85,13 @@
     "videoIntro": {
       "title": "Варя Корнеева о каталоге",
       "description": "Программный директор A–House показывает книгу и её переливающуюся обложку.",
-      "duration": "1:07"
+      "duration": "1:07",
+      "video": {
+        "src": "media/press/architecture-2-0-varya-korneeva.mp4",
+        "poster": "media/press/architecture-2-0-varya-poster.jpg",
+        "width": 720,
+        "height": 1280
+      }
     },
     "contents": {
       "lead": "Куратор Моника Норс во вступлении объясняет, как устроена выставка. В Образовательном центре ММОМА она занимала два этажа. Первый раздел посвящён городу, второй — тому, что происходит внутри здания.",
@@ -106,7 +112,7 @@
       "essays": "Сергей Ситар, Наринэ Тютчева, Пётр Кудрявцев, Светлана Петрушихина и Ольга Грицан размышляют о том, почему одни постройки признают шедеврами, а другие остаются без внимания."
     },
     "href": "https://t.me/ahouseproject/7481",
-    "linkLabel": "Смотреть в Telegram",
+    "linkLabel": "Пост в Telegram",
     "image": {
       "src": "media/press/book-architecture-2.png",
       "width": 761,

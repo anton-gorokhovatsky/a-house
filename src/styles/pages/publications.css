@@ -118,6 +118,11 @@
 .home-page .press-page .press-book-detail h3 {
   font: 400 var(--type-card)/1.17 var(--display); margin: 0 0 .4em; text-wrap: pretty;
 }
+.press-book-video-intro { scroll-margin-block-start: var(--site-header-height); }
+.press-book-player {
+  display: block; inline-size: min(100%, 16rem); block-size: auto;
+  margin-block-start: .8rem; background: #161616;
+}
 .press-book-video-duration { color: var(--quiet); font-size: var(--note-size); margin-inline-start: .7em; white-space: nowrap; }
 .press-book-excerpts ul { list-style: none; margin: 0; padding: 0; }
 .press-book-excerpts a {
