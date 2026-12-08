@@ -118,10 +118,17 @@
 .home-page .press-page .press-book-detail h3 {
   font: 400 var(--type-card)/1.17 var(--display); margin: 0 0 .4em; text-wrap: pretty;
 }
-.press-book-video-intro { scroll-margin-block-start: var(--site-header-height); }
+.press-book-video-intro { scroll-margin-block-start: .8rem; }
+.press-book-overview, .press-book-opening-with-video > .press-book-video-intro {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  align-items: start; gap: .85rem;
+}
+.home-page .press-page .press-book-opening-with-video > .press-book-video-intro { margin-block-start: 0; }
+.home-page .press-page .press-book-opening-with-video + .press-book-contents { margin-block-start: var(--story-gap); }
+.press-book-video-media { max-inline-size: 16rem; }
+.press-book-video-copy p { max-inline-size: 47ch; text-wrap: pretty; }
 .press-book-player {
-  display: block; inline-size: min(100%, 16rem); block-size: auto;
-  margin-block-start: .8rem; background: #161616;
+  display: block; inline-size: 100%; block-size: auto; background: #161616;
 }
 .press-book-video-duration { color: var(--quiet); font-size: var(--note-size); margin-inline-start: .7em; white-space: nowrap; }
 .press-book-excerpts ul { list-style: none; margin: 0; padding: 0; }
@@ -139,13 +146,28 @@
 .home-page .press-page .press-book-detail-heading:has(.book-subtitle) h1 { margin-block-end: .35rem; }
 .home-page .press-page .press-book-detail-heading .book-subtitle { color: var(--quiet); margin-block: 0 var(--story-gap); }
 @media (min-width: 48.001em) {
-  .press-book-opening { grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); }
-  .press-book-lead-image { max-inline-size: min(100%, 24rem); }
+  .press-book-opening:not(.press-book-opening-with-video) { grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); }
+  .press-book-opening:not(.press-book-opening-with-video) > .press-book-lead-image { max-inline-size: min(100%, 24rem); }
   .press-book-materials:has(> .press-book-samples + .press-book-excerpts) {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   }
   .press-book-spreads:has(> :nth-child(2)), .press-book-chapters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container publication-content (min-width: 36rem) {
+  .press-book-overview, .press-book-opening-with-video > .press-book-video-intro {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); column-gap: var(--group);
+  }
+  .press-book-opening-with-video .press-book-video-copy { grid-area: 1 / 2; }
+  .press-book-opening-with-video .press-book-video-media { grid-area: 1 / 1; }
+}
+@container publication-content (min-width: 56rem) {
+  .press-book-opening-with-video { grid-template-columns: minmax(0, .6fr) minmax(0, 1fr); }
+  .press-book-overview { grid-template-columns: minmax(0, 1fr); }
+  .press-book-overview .press-book-lead-image { max-inline-size: min(100%, 24rem); }
+  .press-book-opening-with-video > .press-book-video-intro {
+    grid-template-columns: minmax(0, min(45%, 16rem)) minmax(0, 1fr); column-gap: var(--story-gap);
   }
 }
 .home-page .press-page .press-friend { margin-block-start: var(--group); }

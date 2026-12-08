@@ -236,6 +236,21 @@ export function renderPressBook(book) {
   const previewLink = metadata ? renderPrintFileLink(href, linkLabel, metadata, title)
     : `<a href="${escape(href)}">${escape(linkLabel)}</a>`;
   const preview = `<div class="book-preview">${previewLink}${videoIntro ? `<span class="press-book-video-duration">${escape(videoIntro.duration)}</span>` : ''}</div>`;
+  const videoSection = videoIntro ? `<section id="video" class="press-book-video-intro" aria-labelledby="press-book-video-heading">
+    <div class="press-book-video-copy">
+      <h2 id="press-book-video-heading">${escape(videoIntro.title)}</h2>
+      <p>${escape(videoIntro.description)}</p>
+    </div>
+    <div class="press-book-video-media">${player}${preview}</div>
+  </section>` : '';
+  const cover = renderBookFigure(image, 'press-book-lead-image', 'eager');
+  const copy = `<div class="press-book-detail-copy">
+    <p class="press-book-credit">${escape(credit)}</p>
+    <p>${escape(description)}</p>
+    ${paragraphs.map(text => '<p>' + escape(text) + '</p>').join('\n')}
+    ${clip ? '' : videoSection}
+    ${!videoIntro && !samples.length ? preview : ''}
+  </div>`;
   return `<main id="site-content" class="home-editorial press-page" tabindex="-1">
     <div class="press-inner">
       <article aria-labelledby="press-book-heading">
@@ -245,20 +260,8 @@ export function renderPressBook(book) {
           ${subtitle ? '<p class="book-subtitle">' + escape(subtitle) + '</p>' : ''}
         </header>
         <div class="press-book-detail">
-          <div class="press-book-opening">
-            ${renderBookFigure(image, 'press-book-lead-image', 'eager')}
-            <div class="press-book-detail-copy">
-              <p class="press-book-credit">${escape(credit)}</p>
-              <p>${escape(description)}</p>
-              ${paragraphs.map(text => '<p>' + escape(text) + '</p>').join('\n')}
-              ${videoIntro ? `<section id="video" class="press-book-video-intro" aria-labelledby="press-book-video-heading">
-                <h2 id="press-book-video-heading">${escape(videoIntro.title)}</h2>
-                <p>${escape(videoIntro.description)}</p>
-                ${player}
-                ${preview}
-              </section>` : ''}
-              ${!videoIntro && !samples.length ? preview : ''}
-            </div>
+          <div class="press-book-opening${clip ? ' press-book-opening-with-video' : ''}">
+            ${clip ? `<div class="press-book-overview">${cover}${copy}</div>${videoSection}` : `${cover}${copy}`}
           </div>
           ${samples.length || excerpts.length ? `<div class="press-book-materials">
             ${samples.length ? `<div class="press-book-samples">
