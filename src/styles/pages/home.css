@@ -447,7 +447,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   display: block; inline-size: 100%; block-size: 100%;
   object-fit: contain; filter: invert(var(--wordmark-inversion));
 }
-.home-place-partner-link--tochka { margin-inline-start: .27em; vertical-align: .1em; }
+.home-place-partner-link--tochka { margin-inline-start: .27em; vertical-align: .01em; }
 .home-place-partner-link--tochka .home-place-partner-mark { inline-size: .53em; border-radius: .105em; }
 .home-place-partner-link--tochka .home-place-partner-mark img { filter: none; }
 .home-place-partner-tip {
