@@ -89,12 +89,10 @@
     "href": "https://t.me/ahouseproject/7481",
     "linkLabel": "Посмотреть видео о книге в Telegram",
     "image": {
-      "src": "media/fest/2026-wall-gorodskie-shvy.webp",
-      "width": 1024,
-      "height": 1280,
-      "alt": "Высокие узкие макеты на подиуме перед планом Москвы",
-      "shelfCaption": "Фото с выставки",
-      "caption": "«Городские швы» бюро WALL на выставке «Архитектура 2.0». Фото из репортажа A–News"
+      "src": "media/press/book-architecture-2.png",
+      "width": 761,
+      "height": 760,
+      "alt": "Переливающаяся зелёно-сиреневая обложка «Архитектуры 2.0» с буквами A и F и квадратами"
     },
     "related": { "label": "Проекты выставки «Архитектура 2.0»", "href": "@@ROOT@@a-fest/2026/#gorod" }
   }
