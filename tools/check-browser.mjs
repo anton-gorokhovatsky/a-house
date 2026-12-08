@@ -622,6 +622,17 @@ async function checkVisitorLinks(page, mobile) {
   assert.match(await destination.innerText(), /Architectural Association/);
   assert.ok(await destination.locator('#principles a[href*="hf4zfkc051-otkritie-ahouse"]').isVisible());
   assert.equal(await destination.locator('#patrons img').count(), 22);
+  await activate(destination.locator('.institution-intro').getByRole('link', {name: 'Вакансии', exact: true}));
+  await page.waitForURL(url + 'about/#jobs');
+  const aboutJobs = destination.locator('#jobs');
+  const aboutApplications = aboutJobs.locator('.home-job-apply');
+  assert.deepEqual((await aboutApplications.evaluateAll(links => links.map(link => link.href))).sort(), expected);
+  if (expected.length) {
+    await activate(aboutJobs.locator('.home-job summary').first());
+    assert.ok(await aboutApplications.first().isVisible());
+  }
+  await page.goBack();
+  await page.waitForURL(url + 'about/');
   if (mobile) await checkAboutFilm(page);
   await page.goBack();
   await page.waitForFunction(() => document.activeElement?.matches('.site-menu-toggle'));

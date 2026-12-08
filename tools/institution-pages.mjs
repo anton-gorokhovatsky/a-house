@@ -1,5 +1,6 @@
 import { forumPage, institutionPages } from '../src/data/institution-pages.mjs';
 import { eventDate } from './calendar.mjs';
+import { renderJobListings } from './jobs.mjs';
 
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const link = ({ label, href }) => `<a href="${escape(href)}">${escape(label)}</a>`;
@@ -28,7 +29,7 @@ function partnershipFormat(format) {
   </article>`;
 }
 
-function sectionContent(section) {
+function sectionContent(section, jobCatalog) {
   const opening = section.opening ? `<p>${escape(section.opening.text)}</p>` : '';
   const media = section.opening?.photo ? `<div class="institution-photos photo-natural-width">${figure(section.opening.photo)}</div>` : '';
   const paragraphs = (section.paragraphs || []).map(text => '<p>' + escape(text) + '</p>').join('\n');
@@ -52,7 +53,8 @@ function sectionContent(section) {
     <p class="institution-film-status" role="status"></p>
     <a class="institution-film-link" href="https://www.youtube.com/watch?v=${escape(section.video)}">Смотреть фильм на YouTube</a>` : '';
   const program = section.program ? '<!-- VENUE PROGRAM ' + section.program + ' -->' : '';
-  return opening + paragraphs + figures + program + items + formats + people + links(section.links) + media + photos + video;
+  const jobs = section.jobs ? '<div class="home-jobs">' + renderJobListings(jobCatalog, 3) + '</div>' : '';
+  return opening + paragraphs + figures + program + items + formats + people + jobs + links(section.links) + media + photos + video;
 }
 
 function sectionHeading(section) {
@@ -69,7 +71,7 @@ export function isInstitutionPage(slug) {
   return slug === 'a-forum' || Object.hasOwn(institutionPages, slug);
 }
 
-export function renderInstitutionPage(slug, firstForum) {
+export function renderInstitutionPage(slug, firstForum, jobCatalog) {
   const page = slug === 'a-forum' ? forumPage(firstForum) : institutionPages[slug];
   const isMainSection = slug === 'partnership';
   const title = escape(page.title)
@@ -78,7 +80,7 @@ export function renderInstitutionPage(slug, firstForum) {
   const sections = page.sections.map(section => `
     <section class="institution-section${section.people ? ' institution-section-people' : ''}${section.formats ? ' institution-section-formats' : ''}" id="${escape(section.id)}" aria-labelledby="${escape(section.id)}-title">
       ${sectionHeading(section)}
-      <div class="institution-copy">${sectionContent(section)}</div>
+      <div class="institution-copy">${sectionContent(section, jobCatalog)}</div>
     </section>`).join('\n');
   return `<div id="allrecords" class="t-records home-page">
     <!-- EDITORIAL HEADER -->

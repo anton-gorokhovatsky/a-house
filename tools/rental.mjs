@@ -8,6 +8,7 @@ const houses = [houseRental, entrepreneurRental];
 const requestForm = await readFile(new URL('../src/partials/rental-request.html', import.meta.url), 'utf8');
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const overview = '@@ROOT@@rent/';
+const roomListTitle = 'Пространства и оборудование';
 
 function image(photo, first = false) {
   return `<img src="@@ROOT@@media/${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt)}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
@@ -36,7 +37,7 @@ function rentalOverview() {
   return `<header class="rental-opening">
     <a class="rental-parent" href="@@ROOT@@partnership/#rent">Сотрудничество</a>
     <h1 class="section-title">Аренда пространств</h1>
-    <p>В двух московских Домах проходят лекции, рабочие встречи и ужины. Посмотрите фотографии и условия залов или сразу <a href="#request">запросите дату</a>.</p>
+    <p>В двух московских Домах проходят лекции, рабочие встречи и ужины. Посмотрите фотографии, оснащение и условия аренды или сразу <a href="#request">запросите дату</a>.</p>
   </header>
   <div class="rental-houses">${houses.map(housePreview).join('\n')}</div>
   ${requestForm.replace('{{rentalOptions}}', () => options).replace('{{rentalContacts}}', () => contacts)}`;
@@ -75,10 +76,10 @@ async function houseDetails(house, fileSize) {
     <h1 class="section-title">${escape(venue.name)}</h1>
     <p class="home-meta"><a href="${escape(venue.map)}">${escape(venue.address)}</a></p>
     <p>${escape(house.intro)}</p>
-    <div class="home-links"><a href="#rooms">Залы и оборудование</a><a href="#terms">Условия аренды</a></div>
+    <div class="home-links"><a href="#rooms">${roomListTitle}</a><a href="#terms">Условия аренды</a></div>
   </header>
   <section id="rooms" class="rental-rooms" aria-labelledby="rooms-title">
-    <h2 id="rooms-title">Залы и оборудование</h2>
+    <h2 id="rooms-title">${roomListTitle}</h2>
     <div class="rental-room-list">${house.rooms.map((room, i) => roomEntry(house, room, i)).join('\n')}</div>
   </section>
   <section class="rental-terms" id="terms" aria-labelledby="terms-title">

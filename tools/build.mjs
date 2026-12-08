@@ -193,7 +193,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const events = await readEventCatalog();
   const firstForum = events.find(event => event.id === 'a-forum-2026');
   const scheduledEvents = events.filter(isScheduledEvent);
-  const jobs = renderJobs(JSON.parse(await source('data/jobs.json')));
+  const jobCatalog = JSON.parse(await source('data/jobs.json'));
+  const jobs = renderJobs(jobCatalog);
   const directions = JSON.parse(await source('data/projects.json'));
   const projectNavigation = renderProjectNavigation(directions);
   const projects = directions.flatMap(group => group.projects);
@@ -375,7 +376,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       : page.festivalEdition ? renderFestivalStory(page.festivalEdition, festivalStory, events)
       : page.journal ? await renderJournal(page, source)
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
-      : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug, firstForum) : await source('pages/' + template + '.html'));
+      : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug, firstForum, jobCatalog) : await source('pages/' + template + '.html'));
     if (readerPage(page)) pageContent = renderPublication(page, pageContent);
     if (projectContext) pageContent = pageContent.replace(/<main\b[^>]*\bid="site-content"[^>]*>/,
       opening => opening + '\n' + renderProjectContext(projectContext));

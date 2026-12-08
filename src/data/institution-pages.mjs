@@ -28,13 +28,15 @@ export const venues = {
   }
 };
 
+const eventSpacesLabel = 'Пространства для мероприятий';
+
 export const institutionPages = {
   about: {
     title: 'Об A–House',
     lead: 'A–House — платформа по развитию архитектуры, дизайна и городской среды. В 2023 году её основала архитектор Дарья Белякова.',
     intro: 'В Доме A–House проходят выставки и лекции. Команда издаёт книги и журналы об архитектуре и проводит фестиваль A–Fest.',
     photo: photo('0-Zahod-18-03-23-958-8080790b1f50.webp', 1385, 1209, 'Участница встречи склонилась над архитектурным макетом'),
-    links: [link(firstHouse.title, '#' + firstHouse.aboutSection), link('Направления A–House', '#directions'), link('Патроны A–House', '#patrons')],
+    links: [link(firstHouse.title, '#' + firstHouse.aboutSection), link('Направления A–House', '#directions'), link('Патроны A–House', '#patrons'), link('Вакансии', '#jobs')],
     sections: [
       {
         id: 'figures', title: 'A–House в цифрах',
@@ -81,7 +83,11 @@ export const institutionPages = {
         ]
       },
       { id: 'film', title: 'Фильм о проекте', video: 'edWgnwrVLQo' },
-      { id: 'patrons', title: 'Патроны A–House', people: patrons }
+      { id: 'patrons', title: 'Патроны A–House', people: patrons },
+      {
+        id: 'jobs', title: 'Работа в A–House', jobs: true,
+        links: [link('Вакансии A–House на hh.ru', 'https://hh.ru/employer/9777025')]
+      }
     ]
   },
   education: {
@@ -117,7 +123,7 @@ export const institutionPages = {
     lead: 'В пятиэтажном Доме в Большом Афанасьевском переулке проходят выставки, лекции и встречи клуба. Здесь работают резиденты, открыты архитектурная библиотека и кафе A–House × Finch.',
     intro: `${venues.house.address}. Часы работы Дома — ${venues.house.hours}, ${venues.house.cafe.name} — ${venues.house.cafe.hours}. Условия входа указаны на странице каждой выставки или встречи.`,
     photo: photo('home/house-facade-800.webp', 800, 600, 'Красный фасад Дома A–House с двумя чёрными маркизами', 'Фото Дианы Вешкурцевой'),
-    links: [link('Программа Дома', '#program-house'), link('На карте', venues.house.map), link('Резиденты Дома', '#residents'), link('Залы для мероприятий', '@@ROOT@@rent/house/')],
+    links: [link('Программа Дома', '#program-house'), link('На карте', venues.house.map), link('Резиденты Дома', '#residents'), link(eventSpacesLabel, '@@ROOT@@rent/house/')],
     sections: [
       { id: 'program-house', title: 'Программа Дома A–House', program: 'house', links: [link('Весь календарь A–House', '@@ROOT@@calendar/')] },
       {
@@ -129,7 +135,7 @@ export const institutionPages = {
       },
       {
         id: 'cafe', title: 'A–House Café × Finch',
-        paragraphs: ['На первом этаже A–House и Finch открыли кафе вместе с Т–Бизнесом. В зале собрали архитектурную графику, издания A–Press и предметы проекта «Полка».'],
+        paragraphs: ['На первом этаже A–House и Finch открыли кафе вместе с Т–Бизнесом. В зале собрали архитектурную графику и издания A–Press.'],
         photos: [
           photo('DSCF7405_3_02_1-543c3fea4a6b.jpg', 1026, 1240, 'Красные кресла и столики у окна в кафе'),
           photo('DSCF7420_2_02_1-c17dd5533219.jpg', 930, 1240, 'Интерьер кафе со стеллажами и стойкой')
@@ -183,7 +189,7 @@ export const institutionPages = {
     lead: 'A–House и Точка Банк открыли Дом в Малом Каретном переулке для предпринимателей. Здесь можно провести рабочую встречу, прийти на лекцию или открыть собственный цикл событий.',
     intro: `${venues.entrepreneur.address}. Открытую программу может посетить любой желающий. Для этого не требуется быть клиентом Точка Банка или владельцем Ключа от Дома.`,
     photo: photo('DI_09068-2_1-fe7d19b5f983.webp', 3000, 2000, 'Светлый зал Дома предпринимателя с рядами кресел'),
-    links: [link('Программа Дома', '#program-house'), link('На карте', venues.entrepreneur.map), link('Резиденты Дома', '#residents'), link('Залы для мероприятий', '@@ROOT@@rent/entrepreneur/')],
+    links: [link('Программа Дома', '#program-house'), link('На карте', venues.entrepreneur.map), link('Резиденты Дома', '#residents'), link(eventSpacesLabel, '@@ROOT@@rent/entrepreneur/')],
     sections: [
       { id: 'program-house', title: 'Программа Дома предпринимателя', program: 'entrepreneur', links: [link('Все встречи и регистрация на сайте Дома', 'https://dompred.ru/events')] },
       {

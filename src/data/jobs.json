@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-11-23",
+  "checkedOn": "2026-12-08",
   "jobs": [
     {
       "id": "commercial-director",
@@ -44,7 +44,7 @@
       "title": "Менеджер по B2B-продажам",
       "team": "A–House",
       "published": "2026-11-05",
-      "status": "open",
+      "status": "published",
       "url": "https://hh.ru/vacancy/139178350",
       "workplace": "Москва, Берсеневская наб., 6, стр. 3. Работа в офисе, пять дней в неделю.",
       "tasks": [
@@ -62,7 +62,7 @@
       "title": "Исполнительный директор",
       "team": "A–House",
       "published": "2026-10-28",
-      "status": "open",
+      "status": "published",
       "url": "https://hh.ru/vacancy/138942180",
       "workplace": "Москва, Берсеневская наб., 6, стр. 3. Работа в офисе, пять дней в неделю.",
       "tasks": [
@@ -102,8 +102,8 @@
       "team": "Дом предпринимателя",
       "published": "2026-11-06",
       "status": "open",
-      "url": "https://hh.ru/vacancy/139218082",
-      "alsoPublished": "https://aindexproject.com/vacancies/pr-lid-doma-predprinimatelya/",
+      "url": "https://aindexproject.com/vacancies/pr-lid-doma-predprinimatelya/",
+      "alsoPublished": "https://hh.ru/vacancy/139218082",
       "workplace": "Москва, Малый Каретный пер., 11, стр. 10. Гибридный график, пять дней в неделю. Оформление по ТК РФ.",
       "tasks": [
         "Помогать деловым и городским редакциям находить сюжеты в программе Дома, исследованиях Точка Банка и историях предпринимателей. Предлагать героев, организовывать интервью и работу прессы на событиях.",
@@ -123,8 +123,8 @@
       "team": "Дом предпринимателя",
       "published": "2026-11-03",
       "status": "open",
-      "url": "https://hh.ru/vacancy/139097428",
-      "alsoPublished": "https://aindexproject.com/vacancies/brend-lid-doma-predprinimatelya/",
+      "url": "https://aindexproject.com/vacancies/brend-lid-doma-predprinimatelya/",
+      "alsoPublished": "https://hh.ru/vacancy/139097428",
       "workplace": "Москва, гибридный график, пять дней в неделю. В объявлении указан офис на Берсеневской наб., 6, стр. 3.",
       "tasks": [
         "Определять, для кого работает Дом и как о нём рассказывать. Составлять маркетинговый план и бюджет, привлекать новых гостей и разбираться, что побуждает их вернуться.",
@@ -143,8 +143,8 @@
       "team": "Дом предпринимателя",
       "published": "2026-10-30",
       "status": "open",
-      "url": "https://hh.ru/vacancy/139005116",
-      "alsoPublished": "https://aindexproject.com/vacancies/smm-menedzher-2/",
+      "url": "https://aindexproject.com/vacancies/smm-menedzher-2/",
+      "alsoPublished": "https://hh.ru/vacancy/139005116",
       "workplace": "Москва, Малый Каретный пер., 11, стр. 10. Гибридный график с регулярной работой на событиях Дома. Полная занятость, скидки в кафе и доступ к культурной программе.",
       "tasks": [
         "Вести соцсети Дома. Находить темы на встречах, брать интервью у предпринимателей и гостей, проверять факты и превращать их в истории, анонсы и постоянные рубрики.",
