@@ -208,10 +208,30 @@ export function renderPressBooks(books) {
   </article>`).join('\n');
 }
 
+function renderPressBookContents({ lead, chapters, essays }) {
+  return `<section class="press-book-contents" aria-labelledby="press-book-contents-heading">
+    <h2 id="press-book-contents-heading">Что внутри</h2>
+    <p>${escape(lead)}</p>
+    <div class="press-book-chapters">
+      ${chapters.map(({ title, description, label, href }) => `<div>
+        <h3>${escape(title)}</h3>
+        <p>${escape(description)}</p>
+        <div class="press-page-links"><a href="${escape(href)}">${escape(label)}</a></div>
+      </div>`).join('\n')}
+    </div>
+    <div class="press-book-essays">
+      <h3>Эссе</h3>
+      <p>${escape(essays)}</p>
+    </div>
+  </section>`;
+}
+
 export function renderPressBook(book) {
-  const { title, subtitle, description, credit, paragraphs = [], image, href, linkLabel, metadata, samples = [], excerpts = [], related } = book;
-  const preview = metadata ? renderPrintFileLink(href, linkLabel, metadata, title)
-    : '<a href="' + escape(href) + '">' + escape(linkLabel) + '</a>';
+  const { title, subtitle, description, credit, paragraphs = [], image, href, linkLabel, metadata,
+    samples = [], excerpts = [], related, videoIntro, contents } = book;
+  const previewLink = metadata ? renderPrintFileLink(href, linkLabel, metadata, title)
+    : `<a href="${escape(href)}">${escape(linkLabel)}</a>`;
+  const preview = `<div class="book-preview">${previewLink}${videoIntro ? `<span class="press-book-video-duration">${escape(videoIntro.duration)}</span>` : ''}</div>`;
   return `<main id="site-content" class="home-editorial press-page" tabindex="-1">
     <div class="press-inner">
       <article aria-labelledby="press-book-heading">
@@ -221,21 +241,36 @@ export function renderPressBook(book) {
           ${subtitle ? '<p class="book-subtitle">' + escape(subtitle) + '</p>' : ''}
         </header>
         <div class="press-book-detail">
-          ${renderBookFigure(image, 'press-book-lead-image', 'eager')}
-          <div class="press-book-detail-copy">
-            <p class="press-book-credit">${escape(credit)}</p>
-            <p>${escape(description)}</p>
-            ${paragraphs.map(text => '<p>' + escape(text) + '</p>').join('\n')}
-            <div class="book-preview">${preview}</div>
-            ${samples.map(sample => renderBookFigure(sample, 'press-book-sample', 'lazy')).join('\n')}
+          <div class="press-book-opening">
+            ${renderBookFigure(image, 'press-book-lead-image', 'eager')}
+            <div class="press-book-detail-copy">
+              <p class="press-book-credit">${escape(credit)}</p>
+              <p>${escape(description)}</p>
+              ${paragraphs.map(text => '<p>' + escape(text) + '</p>').join('\n')}
+              ${videoIntro ? `<section class="press-book-video-intro" aria-labelledby="press-book-video-heading">
+                <h2 id="press-book-video-heading">${escape(videoIntro.title)}</h2>
+                <p>${escape(videoIntro.description)}</p>
+                ${preview}
+              </section>` : ''}
+              ${!videoIntro && !samples.length ? preview : ''}
+            </div>
+          </div>
+          ${samples.length || excerpts.length ? `<div class="press-book-materials">
+            ${samples.length ? `<div class="press-book-samples">
+              <div class="press-book-spreads">
+                ${samples.map(sample => renderBookFigure(sample, 'press-book-sample', 'lazy')).join('\n')}
+              </div>
+              ${videoIntro ? '' : preview}
+            </div>` : ''}
             ${excerpts.length ? `<section class="press-book-excerpts" aria-labelledby="press-book-excerpts-heading">
               <h2 id="press-book-excerpts-heading">Отрывки из книги</h2>
               <ul role="list">${excerpts.map(item =>
                 `<li><a href="${escape(item.href)}">${escape(item.label)}</a></li>`).join('\n')}
               </ul>
             </section>` : ''}
-            ${related ? `<div class="press-page-links"><a href="${escape(related.href)}">${escape(related.label)}</a></div>` : ''}
-          </div>
+          </div>` : ''}
+          ${contents ? renderPressBookContents(contents) : ''}
+          ${related ? `<div class="press-book-related press-page-links"><a href="${escape(related.href)}">${escape(related.label)}</a></div>` : ''}
         </div>
       </article>
     </div>

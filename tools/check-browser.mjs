@@ -651,7 +651,7 @@ async function checkVisitorLinks(page, mobile) {
   const house = page.locator('#rec2340799251');
   assert.equal(await house.getByRole('heading', { name: 'Дом A–House', exact: true }).count(), 1);
   assert.equal(await house.getByRole('link', { name: 'Т‑Банк, генеральный партнёр Дома A–House', exact: true }).getAttribute('href'),
-    'https://www.tbank.ru/');
+    'https://www.tbank-online.com/');
   for (const project of selected) {
     const action = features.getByRole('link', { name: project.overviewLinkLabel, exact: true });
     const href = project.href.replace('@@ROOT@@', base);
@@ -1635,6 +1635,27 @@ async function checkHomeRoutes(page, mobile) {
     assert.ok(firstHouse.top > Math.max(house.bottom, entrepreneurHouse.bottom) &&
       Math.abs(firstHouse.left - house.left) < 1 && Math.abs(firstHouse.width - house.width) < 1,
       'The first house occupies the left column on the next row');
+  }
+  const galleries = section('visit').locator('[data-gallery-arrows]');
+  assert.equal(await galleries.count(), 2);
+  for (const gallery of await galleries.all()) {
+    const track = gallery.locator('.archive-gallery-track');
+    const total = await track.getByRole('img').count();
+    const status = gallery.getByRole('status');
+    const previous = gallery.getByRole('button', {name:'Предыдущее фото'});
+    const next = gallery.getByRole('button', {name:'Следующее фото'});
+    assert.ok(total > 2);
+    assert.equal(await previous.getAttribute('aria-disabled'), 'true');
+    await next[mobile ? 'tap' : 'click']();
+    await status.filter({hasText: '2 из ' + total}).waitFor();
+    if (mobile) await previous.tap();
+    else {
+      await track.press('End');
+      await status.filter({hasText: total + ' из ' + total}).waitFor();
+      assert.equal(await next.getAttribute('aria-disabled'), 'true');
+      await track.press('Home');
+    }
+    await status.filter({hasText: '1 из ' + total}).waitFor();
   }
   const visitHeadingStyle = await headingStyle('#visit-heading');
   await checkSkipLink(page, 'visit');

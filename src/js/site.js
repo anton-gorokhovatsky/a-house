@@ -459,9 +459,10 @@ for (const gallery of document.querySelectorAll('.archive-gallery')) {
     continue;
   }
   track.setAttribute('role', 'group');
-  track.setAttribute('aria-label', 'Просмотр изображений');
+  if (!track.hasAttribute('aria-label')) track.setAttribute('aria-label', 'Просмотр изображений');
   const controls = document.createElement('div');
   controls.className = 'archive-gallery-controls';
+  const useArrows = gallery.hasAttribute('data-gallery-arrows');
   const strip = document.createElement('div');
   strip.className = 'archive-gallery-thumbs';
   strip.setAttribute('role', 'group');
@@ -469,7 +470,7 @@ for (const gallery of document.querySelectorAll('.archive-gallery')) {
   const status = document.createElement('span');
   status.dataset.galleryStatus = '';
   status.setAttribute('role', 'status');
-  const buttons = slides.map((slide, index) => {
+  const thumbnails = useArrows ? [] : slides.map((slide, index) => {
     const pick = document.createElement('button');
     pick.type = 'button';
     pick.tabIndex = -1;
@@ -486,40 +487,61 @@ for (const gallery of document.querySelectorAll('.archive-gallery')) {
     strip.append(pick);
     return pick;
   });
-  controls.append(strip, status);
+  const arrows = useArrows ? [
+    ['←', 'Предыдущее фото', -1],
+    ['→', 'Следующее фото', 1],
+  ].map(([icon, label, step]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-controls', track.id);
+    button.textContent = icon;
+    button.addEventListener('click', () => show(current + step));
+    return button;
+  }) : [];
+  if (useArrows) controls.append(arrows[0], status, arrows[1]);
+  else controls.append(strip, status);
   gallery.append(controls);
   let current = -1;
   function show(index) {
-    track.scrollTo({ left: index * track.clientWidth, behavior: 'instant' });
+    const position = Math.max(0, Math.min(slides.length - 1, index));
+    track.scrollTo({ left: position * track.clientWidth, behavior: 'instant' });
     update();
   }
   const update = () => {
+    if (!track.clientWidth) return;
     const position = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
     if (position === current) return;
+    status.textContent = (position + 1) + ' из ' + slides.length;
+    if (useArrows) {
+      current = position;
+      arrows[0].setAttribute('aria-disabled', String(current === 0));
+      arrows[1].setAttribute('aria-disabled', String(current === slides.length - 1));
+      return;
+    }
     if (current >= 0) {
-      buttons[current].removeAttribute('aria-current');
-      buttons[current].tabIndex = -1;
+      thumbnails[current].removeAttribute('aria-current');
+      thumbnails[current].tabIndex = -1;
     }
     current = position;
-    const selected = buttons[current];
+    const selected = thumbnails[current];
     selected.setAttribute('aria-current', 'true');
     selected.tabIndex = 0;
-    status.textContent = (current + 1) + ' из ' + slides.length;
     const item = selected.getBoundingClientRect();
     const rail = strip.getBoundingClientRect();
     if (item.left < rail.left + 4) strip.scrollLeft += item.left - rail.left - 4;
     if (item.right > rail.right - 4) strip.scrollLeft += item.right - rail.right + 4;
   };
   gallery.addEventListener('keydown', event => {
-    const origin = buttons.indexOf(event.target);
-    if (event.target !== track && origin < 0) return;
+    const origin = thumbnails.indexOf(event.target);
+    if (event.target !== track && origin < 0 && !arrows.includes(event.target)) return;
     const start = origin < 0 ? current : origin;
     const next = { ArrowLeft: start - 1, ArrowRight: start + 1, Home: 0, End: slides.length - 1 }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     const index = Math.max(0, Math.min(slides.length - 1, next));
     show(index);
-    if (origin >= 0) buttons[index].focus({ preventScroll: true });
+    if (origin >= 0) thumbnails[index].focus({ preventScroll: true });
   });
   track.addEventListener('scroll', update, { passive: true });
   new ResizeObserver(update).observe(track);

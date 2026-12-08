@@ -16,6 +16,18 @@ export function renderVenueHours({ name, hours, cafe }) {
   </dl>`;
 }
 
+export function renderVenueGallery(key, { label, credit, images }) {
+  return `<figure class="home-place-media archive-gallery" data-gallery-arrows>
+    <div class="archive-gallery-track" id="visit-${escape(key)}-photos" role="group" aria-label="${escape(label)}" tabindex="0">
+      ${images.map(({ file, small, width, height, alt, cropTop }) => `<img${cropTop ? ' class="home-place-facade-detail"' : ''}
+        src="@@ROOT@@media/${escape(small)}"
+        srcset="@@ROOT@@media/${escape(small)} 800w, @@ROOT@@media/${escape(file)} ${width}w"
+        sizes="(max-width: 48em) 90vw, 44vw" width="${width}" height="${height}" alt="${escape(alt)}" loading="lazy" decoding="async">`).join('\n      ')}
+    </div>
+    <figcaption>${escape(credit)}</figcaption>
+  </figure>`;
+}
+
 export function renderFirstHouseCard() {
   const { title, aboutSection, address, map, opening, move, photo } = firstHouse;
   return `<article id="first-house">

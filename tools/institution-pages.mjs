@@ -11,7 +11,8 @@ function links(items) {
 }
 
 function image(photo, first = false) {
-  return `<img src="@@ROOT@@media/${escape(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt || '')}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const responsive = photo.small ? ` srcset="@@ROOT@@media/${escape(photo.small)} 800w, @@ROOT@@media/${escape(photo.file)} ${photo.width}w" sizes="(max-width: 48em) 90vw, ${first ? '50vw' : '34vw'}"` : '';
+  return `<img src="@@ROOT@@media/${escape(photo.small || photo.file)}"${responsive} width="${photo.width}" height="${photo.height}" alt="${escape(photo.alt || '')}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
 function figure(photo, first = false) {

@@ -12,7 +12,7 @@ import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, ro
 import { festivalEditionRoutes } from './festival-routes.mjs';
 import { renderFestivalStory } from './festival-story.mjs';
 import { renderProgram, renderVenueProgram } from './program.mjs';
-import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderFirstHouseCard, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks, renderVenueHours } from './home-projects.mjs';
+import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderFirstHouseCard, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks, renderVenueGallery, renderVenueHours } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
 import { renderHomeBookmarks, pdfMetadata, pressBookRoutes, printArchiveFileNames, renderCurrentPrintIssues, renderFocusIssueLinks, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBook, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
@@ -416,6 +416,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- PROGRAM FEATURE -->', () => program.feature)
       .replace('<!-- PROGRAM EVENTS -->', () => program.cards)
       .replace(/<!-- VENUE HOURS (\w+) -->/g, (_, key) => renderVenueHours(venues[key]))
+      .replace(/<!-- VENUE GALLERY (\w+) -->/g, (_, key) => renderVenueGallery(key, venues[key].gallery))
       .replace(/<!-- VENUE PROGRAM (\w+) -->/g, (_, key) => renderVenueProgram(home ? homeEvents : scheduledEvents, venues[key].name, base))
       .replace(/<!-- HOUSE WORK (\w+) -->/g, (_, key) => renderProjectWorks(houseProjects.find(project => project.venue === key)))
       .replace('<!-- A-HOUSE JOBS -->', () => jobs)

@@ -3,6 +3,9 @@ import { firstHouse } from './first-house.mjs';
 
 const link = (label, href) => ({ label, href });
 const photo = (file, width, height, alt, caption) => ({ file, width, height, alt, caption });
+const venuePhoto = (name, height, alt) => ({
+  file: `home/${name}-1600.webp`, small: `home/${name}-800.webp`, width: 1600, height, alt,
+});
 const houseStory = '@@ROOT@@news/dom-a-house/';
 const museumProgram = 'https://mmoma.ru/learn/lectures/special_courses/mmoma_x_a-house/description';
 // Презентация A–House, слайды «A–House в цифрах и проектах», «A–School» и «A–Media».
@@ -11,20 +14,40 @@ export const pressHistory = 'За 2023–2026 годы вышли 27 газет 
 export const partnershipEmail = 'partners@ahouseproject.com';
 const partners = 'mailto:' + partnershipEmail;
 
+// Присланная папка Дома A–House, «Диана Вешкурцева». Фасад — DSCF7657_3_02.jpg.
+const houseCredit = 'Фото Дианы Вешкурцевой';
+const housePhotos = {
+  facade: venuePhoto('house-facade', 1200, 'Красный фасад Дома A–House с двумя чёрными маркизами'),
+  cafe: venuePhoto('house-cafe', 1200, 'Стойка, красные кресла и столики в кафе A–House × Finch'),
+  library: venuePhoto('house-library', 1200, 'Кресла и диваны перед книжными полками в гостиной'),
+  hall: venuePhoto('house-hall', 1200, 'Длинный стол и ряды стульев вдоль окон в светлом зале'),
+};
+
+// Присланная папка Дома предпринимателя, «Интерьеры / Ретушь».
+const entrepreneurCredit = 'Фото из архива Дома предпринимателя';
+const entrepreneurPhotos = {
+  facade: { ...venuePhoto('entrepreneur-front', 2400, 'Высокие окна на кирпичном фасаде Дома предпринимателя'), cropTop: true },
+  hall: venuePhoto('entrepreneur-hall', 1066, 'Ряды прозрачных стульев под деревянной галереей в зале'),
+  cafe: venuePhoto('entrepreneur-cafe', 1067, 'Высокие окна, столики и длинная стойка в Доме предпринимателя'),
+  lounge: venuePhoto('entrepreneur-lounge', 1067, 'Светлый диван у окна и скамья с круглыми валиками'),
+};
+
 export const venues = {
   house: {
     name: 'Дом A–House',
     address: 'Москва, Большой Афанасьевский пер., 14',
     map: 'https://yandex.ru/maps/213/moscow/house/bolshoy_afanasyevskiy_pereulok_14/Z04Ycw5nTE0CQFtvfXt1dnxmYA==/',
     hours: '10:00–20:00',
-    cafe: { name: 'A–House Cafe × Finch', hours: '9:00–22:00', menu: 'https://finch.moscow/#menu' }
+    cafe: { name: 'A–House Cafe × Finch', hours: '9:00–22:00', menu: 'https://finch.moscow/#menu' },
+    gallery: { label: 'Фотографии Дома A–House', credit: houseCredit, images: Object.values(housePhotos) }
   },
   entrepreneur: {
     name: 'Дом предпринимателя',
     address: 'Москва, Малый Каретный пер., 11, стр. 10',
     map: 'https://yandex.ru/maps/213/moscow/house/maly_karetny_pereulok_11s10/Z04YcAZkTEECQFtvfXt2cHtnYw==/',
     hours: '10:00–21:00',
-    cafe: { name: 'Кафе Дома', hours: '9:00–21:00', menu: 'https://dompred.ru/cafe' }
+    cafe: { name: 'Кафе Дома', hours: '9:00–21:00', menu: 'https://dompred.ru/cafe' },
+    gallery: { label: 'Фотографии Дома предпринимателя', credit: entrepreneurCredit, images: Object.values(entrepreneurPhotos) }
   }
 };
 
@@ -122,7 +145,7 @@ export const institutionPages = {
     title: 'Дом A–House',
     lead: 'В пятиэтажном Доме в Большом Афанасьевском переулке проходят выставки, лекции и встречи клуба. Здесь работают резиденты, открыты архитектурная библиотека и кафе A–House × Finch.',
     intro: `${venues.house.address}. Часы работы Дома — ${venues.house.hours}, ${venues.house.cafe.name} — ${venues.house.cafe.hours}. Условия входа указаны на странице каждой выставки или встречи.`,
-    photo: photo('home/house-facade-800.webp', 800, 600, 'Красный фасад Дома A–House с двумя чёрными маркизами', 'Фото Дианы Вешкурцевой'),
+    photo: { ...housePhotos.facade, caption: houseCredit },
     links: [link('Программа Дома', '#program-house'), link('На карте', venues.house.map), link('Резиденты Дома', '#residents'), link(eventSpacesLabel, '@@ROOT@@rent/house/')],
     sections: [
       { id: 'program-house', title: 'Программа Дома A–House', program: 'house', links: [link('Весь календарь A–House', '@@ROOT@@calendar/')] },
@@ -130,7 +153,10 @@ export const institutionPages = {
         id: 'inside', title: 'Внутри Дома',
         paragraphs: ['Штаб-квартира A–House занимает бывший доходный дом 1895 года. В Салоне на втором этаже проходят выставки, лекции и клубные ужины. Рядом находится Малый кабинет с архитектурными макетами.',
           'На третьем этаже — Гостиная с библиотекой и Большой кабинет. В мансарде устроен пиано-бар T–Private.'],
-        photos: [photo('01_View150000-f2b1799ea399.png', 1789, 1047, 'Светлый зал с длинными рядами столов и стульев')],
+        photos: [
+          { ...housePhotos.library, caption: `Гостиная с библиотекой. ${houseCredit}` },
+          { ...housePhotos.hall, caption: `Зал с длинным столом. ${houseCredit}` }
+        ],
         links: [link('Как устроен Дом в Большом Афанасьевском', houseStory), link(firstHouse.title, '@@ROOT@@about/#' + firstHouse.aboutSection)]
       },
       {
@@ -199,7 +225,10 @@ export const institutionPages = {
           { title: 'Люди', text: 'Предпринимательские клубы и образовательные организации становятся резидентами. Они регулярно собираются в Доме и развивают здесь собственные программы.' },
           { title: 'Программа', text: 'Приглашённые практики разбирают задачи бизнеса, а открытые лекции знакомят гостей с наукой, культурой и историей.' }
         ],
-        photos: [photo('DI_08618_2_1-9d3565bf4f43.png', 1800, 1200, 'Большой рабочий стол и стеллажи в переговорной')],
+        photos: [
+          photo('DI_08618_2_1-9d3565bf4f43.png', 1800, 1200, 'Большой рабочий стол и стеллажи в переговорной', 'Переговорная'),
+          { ...entrepreneurPhotos.cafe, caption: `Столики у окна. ${entrepreneurCredit}` }
+        ],
         links: [link('Что даёт Ключ от Дома', 'https://dompred.ru/key'), link('Кафе и меню', venues.entrepreneur.cafe.menu), link('Сайт Дома предпринимателя', 'https://dompred.ru')]
       },
       {
