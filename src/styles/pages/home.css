@@ -399,7 +399,6 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-places .home-links { margin-block-start: 1.2rem; }
 .home-place-materials { display: grid; row-gap: var(--story-gap); }
 .home-place-media img { width: 100%; aspect-ratio: 1.65; height: auto; object-fit: cover; }
-.home-place-media .home-place-facade-detail { object-position: center top; }
 .home-place-media figcaption { margin-block-start: .35rem; }
 .home-place-media[data-gallery-arrows] {
   display: flex; flex-wrap: wrap; align-items: center;

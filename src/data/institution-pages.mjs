@@ -14,22 +14,41 @@ export const pressHistory = 'За 2023–2026 годы вышли 27 газет 
 export const partnershipEmail = 'partners@ahouseproject.com';
 const partners = 'mailto:' + partnershipEmail;
 
-// Присланная папка Дома A–House, «Диана Вешкурцева». Фасад — DSCF7657_3_02.jpg.
+// Присланная папка Дома A–House, серии Дианы Вешкурцевой и Варвары Топленниковой.
 const houseCredit = 'Фото Дианы Вешкурцевой';
 const housePhotos = {
   facade: venuePhoto('house-facade', 1200, 'Красный фасад Дома A–House с двумя чёрными маркизами'),
   cafe: venuePhoto('house-cafe', 1200, 'Стойка, красные кресла и столики в кафе A–House × Finch'),
-  library: venuePhoto('house-library', 1200, 'Кресла и диваны перед книжными полками в гостиной'),
+  cafePrints: venuePhoto('house-cafe-prints', 1200, 'Столики в кафе у стены с архитектурной графикой'),
+  staircase: venuePhoto('house-red-stair', 2133, 'Лестница с тёмными перилами и люстрой в красном пролёте'),
   hall: venuePhoto('house-hall', 1200, 'Длинный стол и ряды стульев вдоль окон в светлом зале'),
+  chairs: venuePhoto('house-blue-chairs', 1200, 'Два тёмно-синих кресла в светлой комнате'),
+  library: venuePhoto('house-library', 1200, 'Кресла и диваны перед книжными полками в гостиной'),
+  books: venuePhoto('house-book-shelves', 1067, 'Книги и небольшие предметы на белых полках библиотеки'),
+  table: venuePhoto('house-table-art', 1200, 'Светлый деревянный стол перед картиной с архитектурным сюжетом'),
+  roundTable: venuePhoto('house-round-table', 2000, 'Круглый стол с тёмными креслами и зелёными полками на заднем плане'),
+  ceramics: venuePhoto('house-ceramics', 2000, 'Белая керамика на зелёных полках'),
+  pianoBar: venuePhoto('house-piano-bar', 2000, 'Диваны и столики под мансардными окнами'),
+  piano: venuePhoto('house-piano', 2000, 'Чёрное фортепиано и кресло в мансарде'),
 };
 
-// Присланная папка Дома предпринимателя, «Интерьеры / Ретушь».
+// Архив Дома предпринимателя. Общий вид — «Пресс-завтрак / dom_predprinimatelya_0009_resized.jpg».
 const entrepreneurCredit = 'Фото из архива Дома предпринимателя';
 const entrepreneurPhotos = {
-  facade: { ...venuePhoto('entrepreneur-front', 2400, 'Высокие окна на кирпичном фасаде Дома предпринимателя'), cropTop: true },
-  hall: venuePhoto('entrepreneur-hall', 1066, 'Ряды прозрачных стульев под деревянной галереей в зале'),
+  facade: venuePhoto('entrepreneur-courtyard', 1066, 'Кирпичный фасад Дома предпринимателя с высокими окнами со стороны двора'),
+  sign: venuePhoto('entrepreneur-sign', 1062, 'Табличка «Дом предпринимателя» на кирпичной стене'),
   cafe: venuePhoto('entrepreneur-cafe', 1067, 'Высокие окна, столики и длинная стойка в Доме предпринимателя'),
+  hall: venuePhoto('entrepreneur-hall', 1066, 'Ряды прозрачных стульев под деревянной галереей в зале'),
+  staircase: venuePhoto('entrepreneur-stair', 2401, 'Работа в раме на стене деревянной лестницы'),
+  workTable: venuePhoto('entrepreneur-work-table', 1067, 'Большой рабочий стол и стеллажи в переговорной'),
+  shelves: venuePhoto('entrepreneur-shelves', 1067, 'Два металлических стеллажа с книгами и макетами'),
   lounge: venuePhoto('entrepreneur-lounge', 1067, 'Светлый диван у окна и скамья с круглыми валиками'),
+  colourLounge: venuePhoto('entrepreneur-colour-lounge', 1067, 'Светлый диван с цветными подушками и низкий стол'),
+  glassRoom: venuePhoto('entrepreneur-glass-room', 1067, 'Переговорная за стеклянными стенами у лестницы'),
+  windowSeat: venuePhoto('entrepreneur-window-seat', 1067, 'Два кресла у высокого окна в глубине коридора'),
+  meetingArt: venuePhoto('entrepreneur-meeting-art', 1067, 'Длинный стол и картины в светлой переговорной'),
+  forum: venuePhoto('entrepreneur-forum', 1073, 'Выступление перед слушателями A–Forum в зале Дома'),
+  opening: venuePhoto('entrepreneur-opening', 1067, 'Интерьер Дома в цветном свете во время вечернего открытия'),
 };
 
 export const venues = {
@@ -39,7 +58,7 @@ export const venues = {
     map: 'https://yandex.ru/maps/213/moscow/house/bolshoy_afanasyevskiy_pereulok_14/Z04Ycw5nTE0CQFtvfXt1dnxmYA==/',
     hours: '10:00–20:00',
     cafe: { name: 'A–House Cafe × Finch', hours: '9:00–22:00', menu: 'https://finch.moscow/#menu' },
-    gallery: { label: 'Фотографии Дома A–House', credit: houseCredit, images: Object.values(housePhotos) }
+    gallery: { label: 'Фотографии Дома A–House', credit: 'Фото Дианы Вешкурцевой и Варвары Топленниковой', images: Object.values(housePhotos) }
   },
   entrepreneur: {
     name: 'Дом предпринимателя',
@@ -226,7 +245,7 @@ export const institutionPages = {
           { title: 'Программа', text: 'Приглашённые практики разбирают задачи бизнеса, а открытые лекции знакомят гостей с наукой, культурой и историей.' }
         ],
         photos: [
-          photo('DI_08618_2_1-9d3565bf4f43.png', 1800, 1200, 'Большой рабочий стол и стеллажи в переговорной', 'Переговорная'),
+          { ...entrepreneurPhotos.workTable, caption: 'Переговорная' },
           { ...entrepreneurPhotos.cafe, caption: `Столики у окна. ${entrepreneurCredit}` }
         ],
         links: [link('Что даёт Ключ от Дома', 'https://dompred.ru/key'), link('Кафе и меню', venues.entrepreneur.cafe.menu), link('Сайт Дома предпринимателя', 'https://dompred.ru')]
