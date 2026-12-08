@@ -641,12 +641,12 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-page #t-header[data-nav-ready] .site-navigation {
     block-size: calc(100dvh - var(--site-header-height)); padding: 0;
   }
-  .site-menu-grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding-block-start: .9rem; }
+  .header-search-inner { box-sizing: border-box; display: flex; flex-direction: column; min-block-size: min(100%, 44rem); }
+  .site-menu-grid:not([hidden]) { display: flex; flex: 1 0 auto; flex-direction: column; gap: 0; padding-block-start: .9rem; }
   .site-menu-wide-label { display: none; }
   .site-menu-compact-label { display: revert; }
-  .site-menu-details, .site-directory-guide, .site-menu-participation {
-    margin-block-end: 1rem; padding-block-end: 0;
-  }
+  .site-menu-participation { margin-block-start: 1rem; }
+  .site-directory-guide { margin-block-start: auto; padding-block-start: 1.7rem; }
   .home-page #t-header .site-menu-grid :is(.menu-sections, .menu-secondary) {
     display: grid; align-items: start; justify-items: stretch;
     grid-template-columns: var(--menu-link-columns);
@@ -658,7 +658,8 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
     align-content: start;
     padding-block: max(.18em, calc((44px - 1.3em) / 2));
   }
-  .home-page #t-header .site-menu-utilities { row-gap: .3rem; padding-block-start: .6rem; }
+  .home-page #t-header .site-guide-index-links { margin-block-start: .4rem; }
+  .home-page #t-header .site-menu-utilities { row-gap: .3rem; padding-block: .65rem 0; }
 }
 @media(min-width:48.001em) {
   .home-places { row-gap: 0; }

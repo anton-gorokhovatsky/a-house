@@ -1064,6 +1064,20 @@ async function checkEnlargedMenu(page) {
   const menu = page.locator('#site-navigation');
   assert.ok(await menu.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'All menu columns must fit on the enlarged narrow screen');
   assert.equal(await wordmark.evaluate(el => el.getBoundingClientRect().width), originalWidth);
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: viewport.width, height: 520 });
+  const menuLinks = await menu.locator('.site-menu-grid a:visible').all();
+  const previousTab = useWebKit && process.platform === 'darwin' ? 'Alt+Shift+Tab' : 'Shift+Tab';
+  await menuLinks.at(-1).focus();
+  for (const link of menuLinks.slice(0, -1).reverse()) {
+    await page.keyboard.press(previousTab);
+    assert.ok(await link.evaluate(async anchor => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const {x, y, width, height} = anchor.getBoundingClientRect();
+      return anchor === document.activeElement && anchor.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    }), `The search form must not obscure focus on ${await link.innerText()}`);
+  }
+  await page.setViewportSize(viewport);
   await menu.getByRole('link', { name: 'Контакты' }).press('Enter');
   const documents = page.getByRole('navigation', { name: 'Документы' });
   assert.equal(await documents.getByRole('link').count(), 4);
@@ -2021,7 +2035,7 @@ async function checkJournalAndSearch(page, mobile) {
   assert.ok(await disclosure.locator('.site-menu-grid').isVisible(), 'The same panel shows routes before search');
   const bureauGuide = disclosure.getByRole('region', { name: 'A–Index', exact: true });
   assert.ok(await bureauGuide.getByRole('heading', { name: 'A–Index', exact: true, level: 2 }).isVisible());
-  assert.equal(await bureauGuide.getByText('Справочник архитектурных бюро и поставщиков.', { exact: true }).isVisible(), !mobile);
+  assert.ok(await bureauGuide.getByText('Справочник архитектурных бюро и поставщиков.', { exact: true }).isVisible());
   assert.equal(await bureauGuide.getByRole('link', { name: 'Подобрать бюро', exact: true }).getAttribute('href'),
     'https://aindexproject.com/services/');
   if (mobile) {
