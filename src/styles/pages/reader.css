@@ -135,3 +135,9 @@
 .home-page .publication-reader .publication-body > * + * { margin-block-start: 1em; }
 .publication-body blockquote { padding-inline-start: 1em; border-inline-start: 2px solid var(--ah-rule); }
 .home-page .publication-reader .publication-issue { margin-block-start: 1.25rem; }
+.home-page .publication-heading .publication-issue { margin: .45rem 0 0; }
+.home-page .publication-distribution h2 {
+  margin: 0 0 .45em;
+  font-size: var(--story-size);
+}
+.publication-distribution li + li { margin-block-start: .22em; }

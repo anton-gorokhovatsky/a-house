@@ -14,7 +14,7 @@ import { renderFestivalStory } from './festival-story.mjs';
 import { renderProgram, renderVenueProgram } from './program.mjs';
 import { projectContexts, renderAIndexEntryLinks, renderFestivalEditions, renderFirstHouseCard, renderHomeProjects, renderProjectContext, renderProjectDirectory, renderProjectNavigation, renderProjectWorks } from './home-projects.mjs';
 import { renderJobs } from './jobs.mjs';
-import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
+import { renderHomeBookmarks, pdfMetadata, printArchiveFileNames, renderCurrentPrintIssues, renderFocusIssueLinks, renderFriendCovers, renderPressBookmarks, renderPressNavigation, renderPressBooks, renderPrintArchive, renderPrintFileLink, renderPrintRelease, renderPublication, renderSubscriptionEntries, subscriptionIssues } from './archive.mjs';
 import { isInstitutionPage, renderInstitutionPage } from './institution-pages.mjs';
 import { partnershipEmail, pressHistory, venues } from '../src/data/institution-pages.mjs';
 import { renderRentalPage } from './rental.mjs';
@@ -441,6 +441,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replace('<!-- A-PRIVATE FORM -->', () => renderPrivateActivationForm(privateActivation))
       .replace('<!-- A-PRIVATE CONFIRMATION -->', renderPrivateActivationConfirmation)
       .replace('<!-- PRINT ISSUES -->', () => printArchive)
+      .replace('<!-- FOCUS EDITIONS -->', () => renderFocusIssueLinks(pages))
       .replace('<!-- FRIEND EDITIONS -->', () => renderSubscriptionEntries(printEditions))
       .replace('{{featureHidden}}', program.feature ? '' : ' hidden')
       .replace('{{emptyHidden}}', program.hasEvents ? ' hidden' : '')

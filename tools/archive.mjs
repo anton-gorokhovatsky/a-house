@@ -294,10 +294,16 @@ export function renderPublication(page, original = '') {
   const issue = page.pressIssue;
   const section = issue ? `<a href="@@ROOT@@press/#${escape(issue.parent.anchor)}">${escape(issue.parent.title)}</a>`
     : (page.section ? '<span>' + escape(page.section) + '</span>' : '');
-  const cover = issue ? '<div class="publication-cover">' + printCover(issue, 'publication-print-cover') + '</div>'
+  const cover = issue?.cover
+    ? '<div class="publication-cover">' + printCover(issue, 'publication-print-cover') + '</div>'
     : publicationCover(original);
   const body = issue ? '<p>' + escape([page.description, issue.details].filter(Boolean).join(' ')) + '</p>' +
     (issue.excerpt ? '<p>' + escape(issue.excerpt) + '</p>' : '') : publicationBody(original, page.slug);
+  const videoLink = issue?.video;
+  const distribution = issue?.distribution?.length ? `<section class="publication-distribution" aria-labelledby="publication-distribution-title">
+    <h2 id="publication-distribution-title">Где взять печатный выпуск</h2>
+    <ul role="list">${issue.distribution.map(place => '<li>' + escape(place) + '</li>').join('')}</ul>
+  </section>` : '';
   const readingLink = issue?.source ?? related;
   const timestamps = [...original.matchAll(/<meta itemprop="date(?:Published|Modified)" content="[^"]+">/g)].map(([tag]) => tag).join('');
   return `<div class="home-page" id="allrecords">
@@ -308,14 +314,26 @@ export function renderPublication(page, original = '') {
         <header class="publication-heading">
           <div class="publication-meta">${dateMarkup(page.published)}${section}</div>
           <h1 itemprop="headline">${escape(page.title)}</h1>
+          ${videoLink ? `<p class="publication-issue"><a href="${escape(videoLink.href)}">${escape(videoLink.title)}</a></p>` : ''}
         </header>
         ${cover}
-        <div class="publication-body" itemprop="articleBody">${body}</div>
+        <div class="publication-body" itemprop="articleBody">${body}${distribution}</div>
         ${readingLink ? '<p class="publication-issue">' + relatedDate + '<a href="' + escape(readingLink.href) + '">' + escape(readingLink.title) + '</a></p>' : ''}
       </article>
     </main>
     <!-- FOOTER -->
   </div>`;
+}
+
+export function renderFocusIssueLinks(pages) {
+  return pages.filter(page => page.pressIssue?.parent.anchor === 'a-focus-stories')
+    .sort((a, b) => (b.published ?? '').localeCompare(a.published ?? ''))
+    .map(page => {
+      const year = page.published?.slice(0, 4);
+      const title = year ? `${page.title} (${year})` : page.title;
+      return `<li><a href="@@ROOT@@${escape(page.slug)}/">${escape(title)}</a></li>`;
+    })
+    .join('\n');
 }
 
 const pressBooksTitle = 'Книги A–Press';

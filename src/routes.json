@@ -343,6 +343,28 @@
     }
   },
   {
+    "slug": "press/a-focus-zima-moskva",
+    "title": "A–Focus «Зима. Москва»",
+    "description": "Зимний выпуск A–House и проекта «Сделано в Москве» знакомит с 50 московскими брендами и их основателями.",
+    "published": "2026-12-07",
+    "icon": "media/favicon-2-8b77dfa15dce.ico",
+    "pressIssue": {
+      "cover": { "src": "media/press/a-focus-zima-moskva.jpg", "width": 644, "height": 800, "alt": "Плакат с обложкой «Зима. Москва» на ярмарке «Обертон»" },
+      "excerpt": "В номере основатели делятся любимыми зимними маршрутами и традициями. Ещё в газете — идеи для выходных, подарков и зимнего гардероба, а также карты арт-павильонов «Сделано в Москве».",
+      "video": { "title": "Смотреть ролик в Telegram", "href": "https://t.me/ahouseproject/11016" },
+      "distribution": [
+        "Дом A–House",
+        "The Rink Fitness",
+        "Кофемания BEZ TARELOK",
+        "Бюро «МОХ»",
+        "Отель «Рихтер»",
+        "Stella Art Foundation",
+        "Фестиваль «Зима в Москве» (Болотная площадь, Москва-Сити, Парк искусств «Музеон»)"
+      ],
+      "parent": { "title": "Из выпусков A–Focus", "anchor": "a-focus-stories" }
+    }
+  },
+  {
     "slug": "press/a-focus-house-entrepreneurs",
     "title": "A–Focus «Дом предпринимателя»",
     "description": "Дарья Белякова и Андрей Завадских рассказывают, зачем A–House и Точка Банк открыли в бывшей котельной место для встреч предпринимателей.",
