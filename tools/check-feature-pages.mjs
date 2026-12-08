@@ -269,7 +269,7 @@ export async function checkPrivateActivation(page, url, activate) {
   const topics = form.locator('[name="topics"]');
   const communication = form.locator('.private-communication-fields');
   assert.deepEqual(await communication.locator('[name]').evaluateAll(fields => fields.map(field => field.name)),
-    ['phone', 'telegram', 'email', 'invitations']);
+    ['name', 'phone', 'telegram', 'email', 'invitations']);
   assert.ok(await communication.evaluate(group => Boolean(group.compareDocumentPosition(group.closest('form').querySelector('.private-extra')) & Node.DOCUMENT_POSITION_FOLLOWING)));
   const participantFields = form.locator('.private-contact-options input[name]');
   assert.deepEqual(await participantFields.evaluateAll(fields => fields.map(field => [field.name, field.required])),

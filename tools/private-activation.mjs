@@ -194,48 +194,48 @@ export function renderPrivateActivationForm(settings) {
     <fieldset class="private-answers" data-private-answers>
       <legend class="screen-reader-only">Анкета A–Private</legend>
       ${[channelQuestion, ...retainedQuestions].map(({ name }) => `<input name="${name}" hidden autocomplete="off">`).join('\n')}
-      <div class="private-contacts">
-        <div class="membership-field">
-          <label for="private-name">Имя и фамилия</label>
-          <input id="private-name" name="name" maxlength="200" autocapitalize="words" enterkeyhint="next"${live ? ' autocomplete="name"' : ''} required aria-describedby="private-name-error">
-          <p class="membership-error" id="private-name-error" aria-live="polite"></p>
-        </div>
-        <div class="private-communication-fields">
+      <div class="private-communication-fields">
+        <div class="private-contact-fields">
+          <div class="membership-field">
+            <label for="private-name">Имя и фамилия</label>
+            <input id="private-name" name="name" maxlength="200" autocapitalize="words" enterkeyhint="next"${live ? ' autocomplete="name"' : ''} required aria-describedby="private-name-error">
+            <p class="membership-error" id="private-name-error" aria-live="polite"></p>
+          </div>
           <div class="membership-field">
             <label for="private-phone">Телефон</label>
             <input id="private-phone" name="phone" type="tel" inputmode="tel" maxlength="48"${live ? ' autocomplete="tel"' : ''} required aria-describedby="private-phone-error">
             <p class="membership-error" id="private-phone-error" aria-live="polite"></p>
           </div>
-          <fieldset class="private-written-contact" aria-describedby="private-written-contact-note">
-            <legend>Куда вам написать?</legend>
-            <p class="private-form-note" id="private-written-contact-note">Укажите хотя бы один контакт. Если оставите оба, сначала напишем в Telegram.</p>
-            <div class="private-contact-fields">
-              ${[telegramQuestion, emailQuestion].map(renderQuestion).join('\n')}
-            </div>
-          </fieldset>
-          <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости&nbsp;A–House</span></label>
         </div>
-        <fieldset class="private-contact-options">
-          <legend>По желанию</legend>
+        <fieldset class="private-written-contact" aria-describedby="private-written-contact-note">
+          <legend>Куда вам написать?</legend>
+          <p class="private-form-note" id="private-written-contact-note">Укажите хотя бы один контакт. Если оставите оба, сначала напишем в Telegram.</p>
           <div class="private-contact-fields">
-            ${participantQuestions.map(renderQuestion).join('\n')}
+            ${[telegramQuestion, emailQuestion].map(renderQuestion).join('\n')}
           </div>
         </fieldset>
+        <label class="private-choice"><input type="checkbox" name="invitations" value="yes"><span>Хочу получать приглашения и новости&nbsp;A–House</span></label>
       </div>
-      <div class="private-about-you">
-        <p class="private-form-note" id="private-extra-intro">Камерный ужин, экскурсия или дискуссия? Расскажите, что вам интересно, и консьерж подскажет, с какой встречи начать. Вопросы по желанию.</p>
-        <details class="private-extra" data-private-extra>
-          <summary aria-describedby="private-extra-intro"><span class="private-expand">Дополнить анкету</span><span class="private-collapse">Свернуть вопросы</span></summary>
-          <div class="private-extra-body">
-            <a class="private-skip-questions private-document" href="#private-agreements">К отправке анкеты</a>
-            <div class="private-question-groups">
-              ${questionOrder.map(id => questionGroups.get(id)).map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
-                <div class="private-question-fields">${group.fields.filter(field => field !== channelQuestion && field !== emailQuestion).map(renderQuestion).join('\n')}</div>
-              </fieldset>`).join('\n')}
+      <fieldset class="private-optional">
+        <legend>По желанию</legend>
+        <div class="private-contact-fields private-contact-options">
+          ${participantQuestions.map(renderQuestion).join('\n')}
+        </div>
+        <div class="private-about-you">
+          <p class="private-form-note" id="private-extra-intro">Камерный ужин, экскурсия или дискуссия? Расскажите, что вам интересно, и консьерж подскажет, с какой встречи начать.</p>
+          <details class="private-extra" data-private-extra>
+            <summary aria-describedby="private-extra-intro"><span class="private-expand">Дополнить анкету</span><span class="private-collapse">Свернуть вопросы</span></summary>
+            <div class="private-extra-body">
+              <a class="private-skip-questions private-document" href="#private-agreements">К отправке анкеты</a>
+              <div class="private-question-groups">
+                ${questionOrder.map(id => questionGroups.get(id)).map(group => `<fieldset class="private-question-group"><legend>${escape(group.title)}</legend>
+                  <div class="private-question-fields">${group.fields.filter(field => field !== channelQuestion && field !== emailQuestion).map(renderQuestion).join('\n')}</div>
+                </fieldset>`).join('\n')}
+              </div>
             </div>
-          </div>
-        </details>
-      </div>
+          </details>
+        </div>
+      </fieldset>
       <fieldset class="private-agreements" id="private-agreements" tabindex="-1"${settings ? ' aria-describedby="private-agreement-note"' : ''}>
         <legend class="screen-reader-only">Подтверждения для активации</legend>
         <div class="private-check">

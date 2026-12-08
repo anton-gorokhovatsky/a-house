@@ -15,17 +15,19 @@
 .private-request .private-form { gap: 1.1rem; margin: 0; }
 .private-form fieldset { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .private-form legend { max-inline-size: 100%; padding: 0; }
-.private-contacts, .private-question-fields, .private-communication-fields {
+.private-question-fields, .private-communication-fields {
   display: grid; grid-template-columns: minmax(0, 1fr);
 }
-.private-contacts, .private-contact-fields { gap: 1.35rem; }
 .private-contact-fields {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 1.35rem;
 }
-.private-form .private-contact-options > legend {
+.private-form .private-optional { margin-block-start: 1.4rem; }
+.private-form .private-optional > legend {
   margin-block-end: .65rem; color: var(--quiet); font-size: var(--note-size);
 }
 .private-form .private-written-contact > legend { margin-block-end: .3rem; font-weight: var(--label-weight); }
+.private-form .private-communication-fields > .private-written-contact { margin-block-start: 1.2rem; }
 .private-written-contact > .private-contact-fields { margin-block-start: .65rem; }
 .private-form .membership-field { display: grid; gap: .3rem; }
 .private-form .membership-field > label,
@@ -33,10 +35,12 @@
 .home-page .private-form .membership-hint { max-inline-size: 54ch; text-wrap: pretty; }
 .private-form .membership-field > :is(input:not([type="checkbox"], [type="radio"]), textarea),
 .private-form .membership-field .form-select > select {
+  background-color: transparent; padding-inline-start: .65rem;
+}
+.private-request .private-form .membership-field > textarea {
   --private-field-edge: color-mix(in srgb, var(--ah-rule) 38%, transparent);
   border-block-start: 1px solid var(--private-field-edge);
   border-inline: 1px solid var(--private-field-edge);
-  background-color: transparent; padding-inline-start: .65rem;
 }
 .private-form .form-select > select { min-block-size: 44px; }
 .private-form .membership-field :is(input, select)[aria-invalid="true"] { border-color: var(--ah-error); }
@@ -49,7 +53,7 @@
 .private-form select:has(option[value=""]:checked) { color: var(--quiet); }
 .private-form select option { color: var(--ink); }
 .private-about-you {
-  display: grid; gap: .75rem; margin-block-start: 1.75rem;
+  display: grid; gap: .75rem; margin-block-start: 1.35rem;
 }
 .private-about-you > .private-form-note { max-inline-size: 48ch; text-wrap: pretty; }
 .private-extra { min-inline-size: 0; }
@@ -126,13 +130,13 @@
 .private-question-fields { margin-block-start: .7rem; gap: 1.6rem; }
 .private-question-fields > .membership-field > label,
 .private-form .private-options > legend { line-height: 1.35; }
-.private-communication-fields { gap: .8rem; }
+.private-communication-fields > .private-choice { margin-block-start: .45rem; font-size: var(--note-size); }
 .home-page .private-form .private-form-note {
   margin: 0; color: var(--quiet); font-size: var(--note-size);
 }
 .private-form .private-options legend { margin-block-end: .35rem; font-weight: var(--label-weight); }
 .private-choices, .private-form .private-agreements { display: grid; }
-.private-form .private-agreements { gap: .48rem; margin-block-start: .75rem; }
+.private-form .private-agreements { gap: .48rem; margin-block-start: 1.35rem; }
 .private-agreements, .private-form :is(#private-name, #private-phone) {
   scroll-margin-block-start: calc(var(--site-header-height) + .75rem);
 }
@@ -153,7 +157,7 @@
   display: inline-block; min-block-size: 44px; align-content: center;
 }
 .private-documents { display: flex; flex-wrap: wrap; column-gap: 1rem; margin-inline-start: 1.65rem; }
-.private-documents .private-document { align-content: start; }
+.home-page .private-form .private-documents .private-document { align-content: start; color: var(--quiet); }
 .private-form .membership-action { margin-block-start: .4rem; }
 .home-page .private-form :is(.private-next-step, .private-availability) { margin-block-start: .45rem; }
 .home-page .private-form [data-private-draft-note] { margin-block-start: .45rem; }
