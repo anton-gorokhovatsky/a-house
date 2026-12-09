@@ -1773,6 +1773,18 @@ async function checkHomeRoutes(page, mobile) {
   else await printArchive.press('Enter');
   await page.waitForURL(url + 'press/#print-archive');
   assert.ok(await page.locator('#print-archive .press-file').first().isVisible());
+  if (!mobile) {
+    const current = page.locator('.site-main-navigation a[aria-current]');
+    const decoration = control => control.evaluate(element => {
+      const { textDecorationLine, textDecorationThickness, textUnderlineOffset } = getComputedStyle(element);
+      return { textDecorationLine, textDecorationThickness, textUnderlineOffset };
+    });
+    await menu.press('Enter');
+    assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+    assert.deepEqual(await decoration(menu.getByText('Всё меню', { exact: true })), await decoration(current),
+      'The open menu and neighbouring current section share underline geometry');
+    await page.keyboard.press('Escape');
+  }
   await page.goBack();
   assert.equal(await page.locator('#t-header a[href="' + new URL('archive/', url).pathname +
     '"], #t-footer a[href="' + new URL('archive/', url).pathname + '"]').count(), 0);
