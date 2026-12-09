@@ -4,9 +4,11 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
   const calendar = document.querySelector('[data-calendar]');
   if (!calendar) return;
   const filters = document.getElementById('calendar-filters');
-  const months = filters.querySelector('.calendar-months');
-  const monthLinks = [...filters.querySelectorAll('[data-calendar-month]')];
-  const monthYears = [...months.querySelectorAll('.calendar-filter-year')];
+  const period = filters.querySelector('.calendar-period');
+  const yearSelect = period.querySelector('[data-calendar-year]');
+  const monthSelect = period.querySelector('[data-calendar-month]');
+  const monthField = period.querySelector('[data-calendar-month-field]');
+  const monthFormat = new Intl.DateTimeFormat('ru', { month: 'long', timeZone: 'UTC' });
   const audienceLinks = [...filters.querySelectorAll('[data-calendar-audience]')];
   const venueLinks = [...filters.querySelectorAll('[data-calendar-venue]')];
   const events = [...calendar.querySelectorAll('[data-calendar-event]')];
@@ -16,21 +18,41 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
   const archive = document.getElementById('past');
   const archiveEmpty = archive.querySelector('[data-archive-empty]');
   const empty = calendar.querySelector('[data-calendar-empty]');
-  const monthSelection = calendar.querySelector('[data-month-selection]');
-  const monthLabel = monthSelection.querySelector('[data-selected-month]');
-  const clearMonth = monthSelection.querySelector('[data-calendar-clear-month]');
+  const periodSelection = calendar.querySelector('[data-period-selection]');
+  const periodLabel = periodSelection.querySelector('[data-selected-period]');
+  const clearPeriod = periodSelection.querySelector('[data-calendar-clear-period]');
   let lastDate;
 
-  function filterURL({ month, kids, venue }) {
+  function filterURL({ year, month, kids, venue }) {
     const url = new URL(location.pathname, location.origin);
     if (month) url.searchParams.set('month', month);
+    else if (year) url.searchParams.set('year', year);
     if (kids) url.searchParams.set('audience', 'kids');
     if (venue) url.searchParams.set('venue', venue);
     return url;
   }
 
-  function inMonth(event, month) {
-    return !month || (event.dataset.start.slice(0, 7) <= month && month <= event.dataset.end.slice(0, 7));
+  function readSelection(url) {
+    const requestedMonth = url.searchParams.get('month') || '';
+    const requestedYear = url.searchParams.get('year') || '';
+    const requestedVenue = url.searchParams.get('venue');
+    const month = /^\d{4}-(?:0[1-9]|1[0-2])$/.test(requestedMonth) ? requestedMonth : '';
+    return {
+      year: month ? month.slice(0, 4) : (/^\d{4}$/.test(requestedYear) ? requestedYear : ''),
+      month,
+      kids: url.searchParams.get('audience') === 'kids',
+      venue: venueLinks.some(link => link.dataset.calendarVenue === requestedVenue) ? requestedVenue : ''
+    };
+  }
+
+  function inPeriod(event, key) {
+    const width = key.length;
+    return !key || (event.dataset.start.slice(0, width) <= key && key <= event.dataset.end.slice(0, width));
+  }
+
+  function monthName(month) {
+    const name = monthFormat.format(new Date(month + '-01T12:00:00Z'));
+    return name[0].toLocaleUpperCase('ru') + name.slice(1);
   }
 
   function matchesGroup(event, { kids, venue }) {
@@ -51,57 +73,67 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
     }
   }
 
-  function updateArchive(selection) {
-    const { month } = selection;
-    const archiveOnly = months.parentElement === archive;
-    const archiveEvents = [...past.children].filter(event => matchesGroup(event, selection));
-    for (const link of monthLinks) {
-      const key = link.dataset.calendarMonth;
-      const available = !archiveOnly || !key || month === key || archiveEvents.some(event => inMonth(event, key));
-      if (key) link.parentElement.hidden = !available;
-      const destination = filterURL({ ...selection, month: key });
-      if (archiveOnly) destination.hash = 'past';
-      syncLink(link, destination, available && month === key);
+  function setOptions(select, values, active, label = value => value) {
+    const options = [...select.options].slice(1);
+    if (options.length !== values.length || values.some((value, i) => value !== options[i].value)) {
+      select.replaceChildren(select.options[0], ...values.map(value => new Option(label(value), value)));
     }
-    for (const year of monthYears) year.hidden = !year.querySelector('li:not([hidden])');
-    months.hidden = archiveOnly && !archiveEvents.length && !month;
+    select.value = active;
+  }
 
+  function updateArchive(selection, pastEvents) {
+    const { year, month } = selection;
+    const archiveOnly = period.parentElement === archive;
+    const availableEvents = (archiveOnly ? pastEvents : events).filter(event => matchesGroup(event, selection));
+    const years = new Set(year ? [year] : []);
+    for (const event of availableEvents) {
+      const last = Number(event.dataset.end.slice(0, 4));
+      for (let value = Number(event.dataset.start.slice(0, 4)); value <= last; value++) years.add(String(value));
+    }
+    setOptions(yearSelect, [...years].sort().reverse(), year);
+    const months = [];
+    if (year) {
+      for (let value = 12; value >= 1; value--) {
+        const key = year + '-' + String(value).padStart(2, '0');
+        if (key === month || availableEvents.some(event => inPeriod(event, key))) months.push(key);
+      }
+    }
+    setOptions(monthSelect, months, month, monthName);
+    monthField.hidden = !months.length;
+    period.hidden = archiveOnly && !availableEvents.length && !year;
     const hasResults = Boolean(past.querySelector(':scope > :not([hidden])'));
-    const hasMonthPicker = archiveOnly && !months.hidden;
-    archive.hidden = !hasResults && !hasMonthPicker && (location.hash !== '#past' || !empty.hidden);
+    const hasPeriodPicker = archiveOnly && !period.hidden;
+    archive.hidden = !hasResults && !hasPeriodPicker && (location.hash !== '#past' || !empty.hidden);
     archiveEmpty.hidden = hasResults || !empty.hidden;
   }
 
-  function placeMonthPicker() {
+  function placePeriodPicker() {
     // Use the layout's container query to keep the visual and keyboard order in sync.
     const sidebar = getComputedStyle(filters).display === 'grid';
     const parent = sidebar ? filters : archive;
-    if (months.parentElement === parent) return;
-    const active = months.contains(document.activeElement) ? document.activeElement : null;
+    if (period.parentElement === parent) return;
+    const active = period.contains(document.activeElement) ? document.activeElement : null;
     const keyboardFocus = active?.matches(':focus-visible');
-    parent.insertBefore(months, sidebar ? filters.querySelector('[data-calendar-count]') : archiveEmpty);
+    parent.insertBefore(period, sidebar ? filters.querySelector('[data-calendar-count]') : archiveEmpty);
     showSelection();
     if (!active) return;
     const selectedVenue = venueLinks.find(link => link.hasAttribute('aria-current'));
-    const next = [active, monthLinks[0], selectedVenue].find(link => link?.getClientRects().length);
+    const next = [active, yearSelect, selectedVenue].find(control => control?.getClientRects().length);
     next?.focus({ preventScroll: true });
     if (keyboardFocus) next?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }
 
   function showSelection() {
     const url = new URL(location.href);
-    const requested = url.searchParams.get('month') || '';
-    const requestedVenue = url.searchParams.get('venue');
-    const selection = {
-      month: /^\d{4}-(?:0[1-9]|1[0-2])$/.test(requested) ? requested : '',
-      kids: url.searchParams.get('audience') === 'kids',
-      venue: venueLinks.some(link => link.dataset.calendarVenue === requestedVenue) ? requestedVenue : ''
-    };
+    const selection = readSelection(url);
 
     // A shared event remains reachable even with an older, conflicting set of filters.
     const target = events.find(event => '#' + event.id === url.hash);
-    if (target && (!inMonth(target, selection.month) || !matchesGroup(target, selection))) {
-      if (!inMonth(target, selection.month)) selection.month = '';
+    if (target && (!inPeriod(target, selection.month || selection.year) || !matchesGroup(target, selection))) {
+      if (!inPeriod(target, selection.month || selection.year)) {
+        selection.month = '';
+        selection.year = '';
+      }
       if (target.dataset.audience !== 'kids') selection.kids = false;
       if (target.dataset.venue !== selection.venue) selection.venue = '';
       const destination = filterURL(selection);
@@ -109,7 +141,7 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
       history.replaceState(history.state, '', destination);
     }
 
-    const { month, kids, venue } = selection;
+    const { year, month, kids, venue } = selection;
     const today = moscowDay();
     const currentEvents = [];
     const pastEvents = [];
@@ -117,7 +149,7 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
     let visiblePast = 0;
     for (const event of events) {
       const expired = event.dataset.end < today;
-      const matches = inMonth(event, month) && matchesGroup(event, selection);
+      const matches = inPeriod(event, month || year) && matchesGroup(event, selection);
       event.hidden = !matches;
       if (today !== lastDate) updateScheduleDate(event, today);
       for (const item of event.querySelectorAll('[data-calendar-booking], [data-calendar-admission]')) item.hidden = expired;
@@ -142,7 +174,7 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
       syncLink(link, filterURL({ ...selection, venue: selectedVenue }), venue === selectedVenue);
     }
     const total = visiblePast + visibleCurrent;
-    const filtered = Boolean(month || kids || venue);
+    const filtered = Boolean(year || kids || venue);
     calendar.querySelector('[data-no-upcoming]').hidden = visibleCurrent > 0;
     upcomingSection.hidden = filtered && !visibleCurrent;
     document.querySelector('[data-jump-past]').hidden = !pastEvents.length;
@@ -153,29 +185,40 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
     filters.querySelector('[data-calendar-count]').textContent = 'Количество событий — ' + total + '.';
     empty.hidden = !filtered || total > 0;
     if (!empty.hidden) {
-      const period = month ? 'В выбранном месяце' : 'В календаре пока';
+      const when = month ? 'В выбранном месяце' : year ? 'В выбранном году' : 'В календаре пока';
       const scope = (kids ? ' для детей' : '') + (venue ? ' на этой площадке' : '');
-      empty.querySelector('[data-empty-message]').textContent = period + ' нет событий' + scope + '.';
+      empty.querySelector('[data-empty-message]').textContent = when + ' нет событий' + scope + '.';
     }
-    updateArchive(selection);
-    const selectedMonth = monthLinks.find(link => link.dataset.calendarMonth === month);
-    monthSelection.hidden = !month || !visibleCurrent || months.parentElement !== archive;
-    monthLabel.textContent = selectedMonth?.getAttribute('aria-label') || month;
-    clearMonth.href = filterURL({ ...selection, month: '' }).href;
+    updateArchive(selection, pastEvents);
+    periodSelection.hidden = !year || !visibleCurrent || period.parentElement !== archive;
+    periodLabel.textContent = month ? monthName(month) + ' ' + year : year;
+    clearPeriod.href = filterURL({ ...selection, year: '', month: '' }).href;
   }
 
-  calendar.addEventListener('click', event => {
-    const link = event.target.closest('[data-calendar-month], [data-calendar-audience], [data-calendar-venue], [data-calendar-reset], [data-calendar-clear-month]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    if (link.href !== location.href) history.pushState(null, '', link.href);
+  function applyFilter(href) {
+    if (href !== location.href) history.pushState(null, '', href);
     showSelection();
     const results = calendar.querySelector('.calendar-stream');
     if (getComputedStyle(filters).position === 'sticky' && results.getBoundingClientRect().top < 0) {
       results.scrollIntoView({ block: 'start' });
     }
-    if (months.parentElement === archive && months.contains(link)) link.scrollIntoView({ block: 'nearest' });
-    if (link === clearMonth) {
+  }
+
+  period.addEventListener('change', event => {
+    const selection = readSelection(new URL(location.href));
+    selection.year = yearSelect.value;
+    selection.month = event.target === monthSelect ? monthSelect.value : '';
+    const destination = filterURL(selection);
+    if (period.parentElement === archive || location.hash === '#past') destination.hash = 'past';
+    applyFilter(destination.href);
+  });
+
+  calendar.addEventListener('click', event => {
+    const link = event.target.closest('[data-calendar-audience], [data-calendar-venue], [data-calendar-reset], [data-calendar-clear-period]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    applyFilter(link.href);
+    if (link === clearPeriod) {
       upcomingSection.focus({ preventScroll: true });
       upcomingSection.scrollIntoView({ block: 'start' });
     }
@@ -183,8 +226,8 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay, updateScheduleDat
   });
 
   filters.hidden = false;
-  placeMonthPicker();
-  new ResizeObserver(placeMonthPicker).observe(calendar);
+  placePeriodPicker();
+  new ResizeObserver(placePeriodPicker).observe(calendar);
   calendar.querySelector('[data-archive-tools]').hidden = false;
   calendar.querySelector('[data-jump-filters]').addEventListener('click', event => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;

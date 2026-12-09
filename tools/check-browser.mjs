@@ -394,9 +394,11 @@ async function checkCalendar(page, mobile) {
   const activate = locator => mobile ? locator.tap() : locator.press('Enter');
   const all = page.locator('[data-calendar-audience=""]');
   const kids = page.locator('[data-calendar-audience="kids"]');
-  const months = page.getByRole('navigation', { name: 'Месяц события' });
+  const period = page.getByRole('group', { name: 'Период событий' });
+  const yearSelect = period.getByRole('combobox', { name: 'Год' });
+  const monthSelect = page.locator('[data-calendar-month]');
   const rows = page.locator('[data-calendar-event]:visible');
-  const controlsAndResults = () => page.locator('.calendar-opening h1, [data-calendar-audience], #calendar-filters .calendar-months, .calendar-stream').evaluateAll(elements =>
+  const controlsAndResults = () => page.locator('.calendar-opening h1, [data-calendar-audience], #calendar-filters .calendar-period, .calendar-stream').evaluateAll(elements =>
     elements.map(element => {
       const { left, top } = element.getBoundingClientRect();
       return [left, top];
@@ -406,17 +408,19 @@ async function checkCalendar(page, mobile) {
   await page.waitForURL(url + 'calendar/');
   assert.ok(await page.locator('#upcoming').isVisible() && await page.locator('#past').isVisible());
   await kids.waitFor();
-  assert.equal(await months.evaluate(el => el.parentElement.id), mobile ? 'past' : 'calendar-filters');
+  assert.equal(await period.evaluate(el => el.parentElement.id), mobile ? 'past' : 'calendar-filters');
+  assert.equal(await yearSelect.inputValue(), '');
+  assert.equal(await monthSelect.isVisible(), false);
   if (mobile) {
     const firstEvent = await rows.first().boundingBox();
-    assert.ok(firstEvent.y < (await months.boundingBox()).y, 'Upcoming events precede the archive controls on a phone');
+    assert.ok(firstEvent.y < (await period.boundingBox()).y, 'Upcoming events precede the archive controls on a phone');
   }
   await page.evaluate(() => document.fonts.ready);
   const shortcut = page.locator('.calendar-results-shortcut');
   await shortcut.focus();
   const shortcutBox = await shortcut.boundingBox();
-  assert.ok(shortcutBox.height >= 44 && shortcutBox.y < (await months.boundingBox()).y,
-    'Keyboard and touch visitors must be able to skip the expanded months');
+  assert.ok(shortcutBox.height >= 44 && shortcutBox.y < (await period.boundingBox()).y,
+    'Keyboard and touch visitors must be able to skip the period controls');
   await shortcut.press('Enter');
   await page.waitForFunction(() => document.activeElement.id === 'calendar-results');
   await page.goBack();
@@ -430,9 +434,17 @@ async function checkCalendar(page, mobile) {
   assert.equal(new URL(page.url()).searchParams.get('audience'), 'kids');
   assert.ok(await rows.count() >= 2);
   assert.deepEqual(await rows.evaluateAll(items => [...new Set(items.map(item => item.dataset.audience))]), ['kids']);
-  assert.ok(await months.locator('[data-calendar-month="2024-11"]').isVisible());
-  await activate(months.locator('[data-calendar-month="2024-11"]'));
+  await yearSelect.selectOption('2024');
+  assert.equal(new URL(page.url()).searchParams.get('year'), '2024');
   const launch = page.locator('#a-kids-first-issue');
+  await activate(launch.getByRole('heading').getByRole('link'));
+  await page.waitForURL(url + 'calendar/a-kids-first-issue/');
+  await activate(page.locator('[data-event-calendar]'));
+  await page.waitForURL(url + 'calendar/?year=2024&audience=kids#a-kids-first-issue');
+  assert.equal(await yearSelect.inputValue(), '2024');
+  assert.ok(await monthSelect.isVisible());
+  assert.equal(await monthSelect.inputValue(), '');
+  await monthSelect.selectOption('2024-11');
   assert.ok(await launch.isVisible());
   assert.equal(await launch.locator('a[href="https://t.me/ahousekids/143"]').count(), 1);
   assert.match(await launch.innerText(), /2024/);
@@ -451,7 +463,8 @@ async function checkCalendar(page, mobile) {
   await page.goto(url + 'calendar/?month=2000-01&audience=kids');
   assert.equal(await rows.count(), 0);
   assert.ok(await page.locator('[data-calendar-empty]').isVisible());
-  assert.ok(await months.isVisible(), 'A visitor can choose another month after an empty result');
+  assert.equal(await yearSelect.inputValue(), '2000');
+  assert.ok(await period.isVisible(), 'A visitor can change the period after an empty result');
   await activate(page.locator('[data-jump-past]'));
   await page.waitForURL(url + 'calendar/#past');
   assert.ok(await page.locator('#past [data-calendar-event]:visible').count() > 0);
@@ -519,9 +532,11 @@ async function checkCalendar(page, mobile) {
   const houseEvent = page.locator('#longevity-starts-with-place');
   await page.goto(houseNovember);
   assert.equal(await house.getAttribute('aria-current'), 'true');
-  assert.equal(await months.locator('[data-calendar-month="2026-11"]').getAttribute('aria-current'), 'true');
+  assert.equal(await yearSelect.inputValue(), '2026');
+  assert.equal(await monthSelect.inputValue(), '2026-11');
   await activate(houseEvent.getByRole('heading').getByRole('link'));
   await page.waitForURL(calendar + 'longevity-starts-with-place/');
+  assert.equal(await page.locator('[data-event-calendar]').evaluate(link => link.href), houseNovember + '#longevity-starts-with-place');
   await page.goBack();
   await page.waitForURL(houseNovember);
   assert.ok(await houseEvent.isVisible());
@@ -530,47 +545,62 @@ async function checkCalendar(page, mobile) {
   assert.ok(await houseEvent.isVisible(), 'A conflicting venue must not hide a directly linked event');
 }
 
-async function checkArchiveMonths(page) {
-  const december = page.locator('#past [data-calendar-month="2026-12"]');
+async function checkArchivePeriod(page) {
+  const yearSelect = page.locator('#past [data-calendar-year]');
+  const monthSelect = page.locator('#past [data-calendar-month]');
   const upcoming = page.locator('#upcoming [data-calendar-event]:visible');
   const archived = page.locator('#past [data-calendar-event]:visible');
   await page.clock.setFixedTime(new Date('2026-11-26T12:00:00+03:00'));
   await page.goto(url + 'calendar/#past');
-  assert.equal(await december.isVisible(), false, 'An upcoming-only month is absent from the mobile archive');
+  assert.equal(await monthSelect.isVisible(), false);
+  await yearSelect.selectOption('2026');
+  await page.waitForURL(url + 'calendar/?year=2026#past');
+  assert.equal(await monthSelect.locator('option[value="2026-12"]').count(), 0, 'An upcoming-only month is absent from the mobile archive');
+  assert.ok(await archived.count() > 0);
+  assert.ok(await archived.evaluateAll(rows => rows.every(row =>
+    row.dataset.start <= '2026-12-31' && row.dataset.end >= '2026-01-01'
+  )), 'Choosing a year returns the whole year');
   assert.ok(await page.locator('#upcoming [data-start^="2026-12"]:visible').count() > 0,
     'Upcoming December events remain in the program');
-  await page.locator('#past [data-calendar-month="2026-11"]').tap();
+  await monthSelect.selectOption('2026-11');
   await page.waitForURL(url + 'calendar/?month=2026-11#past');
   assert.ok(await archived.count() > 0);
   assert.ok(await archived.evaluateAll(rows => rows.every(row =>
     row.dataset.end >= '2026-11-01' && row.dataset.end < '2026-11-26'
   )));
   await page.goBack();
+  await page.waitForURL(url + 'calendar/?year=2026#past');
+  assert.equal(await yearSelect.inputValue(), '2026');
+  assert.equal(await monthSelect.inputValue(), '');
+  await page.goBack();
   await page.waitForURL(url + 'calendar/#past');
-  assert.equal(await page.locator('#past [data-calendar-month=""]').getAttribute('aria-current'), 'true');
+  assert.equal(await yearSelect.inputValue(), '');
+  assert.equal(await monthSelect.isVisible(), false);
 
   await page.goto(url + 'calendar/?month=2026-12');
   await page.waitForURL(url + 'calendar/?month=2026-12');
   assert.ok(await upcoming.count() > 0, 'Existing upcoming month links still open the program');
   assert.equal(await archived.count(), 0);
-  assert.equal(await page.locator('[data-selected-month]').innerText(), 'Декабрь 2026');
-  await page.getByRole('link', {name: 'Сбросить фильтр месяца'}).tap();
+  assert.equal(await page.locator('[data-selected-period]').innerText(), 'Декабрь 2026');
+  await page.getByRole('link', {name: 'Сбросить период'}).tap();
   await page.waitForURL(url + 'calendar/');
   assert.ok(await page.locator('#upcoming [data-start^="2026-11"]:visible').count() > 0);
-  assert.equal(await page.locator('[data-month-selection]').isVisible(), false);
+  assert.equal(await page.locator('[data-period-selection]').isVisible(), false);
   await page.goBack();
   await page.waitForURL(url + 'calendar/?month=2026-12');
-  assert.ok(await page.locator('[data-month-selection]').isVisible());
+  assert.ok(await page.locator('[data-period-selection]').isVisible());
 
   await page.clock.setFixedTime(new Date('2026-12-02T00:00:00+03:00'));
   await page.goto(url + 'calendar/#past');
-  await december.tap();
+  await yearSelect.selectOption('2026');
+  await monthSelect.selectOption('2026-12');
   await page.waitForURL(url + 'calendar/?month=2026-12#past');
   assert.ok(await page.locator('#past [data-start="2026-12-01"]:visible').count() > 0);
   assert.ok(await upcoming.count() > 0);
 
   await page.goto(url + 'calendar/?venue=entrepreneur#past');
-  await page.locator('#past [data-calendar-month="2026-11"]').tap();
+  await yearSelect.selectOption('2026');
+  await monthSelect.selectOption('2026-11');
   await page.waitForURL(url + 'calendar/?month=2026-11&venue=entrepreneur#past');
   assert.ok(await page.locator('#past #a-forum-2026').isVisible());
   assert.deepEqual(await archived.evaluateAll(items => [...new Set(items.map(item => item.dataset.venue))]), ['entrepreneur']);
@@ -2238,7 +2268,7 @@ async function checkWebKit() {
   await checkSectionHeadingScroll(phone, true);
   await phone.goto(url + '#visit');
   await checkSkipLink(phone, 'visit', nextTab);
-  await checkArchiveMonths(phone);
+  await checkArchivePeriod(phone);
   await checkRentalRequest(phone);
   await checkFeaturePages(phone, url, {mobile: true, nextTab});
   await phone.close();
@@ -2307,7 +2337,7 @@ async function checkChrome(launchOptions) {
       assert.ok(![...requested].some(src => /\.gif(?:\?|$)/i.test(src)), 'An animated GIF loaded in reduced motion');
       const futurePage = await browserPage({ ...pageOptions, reducedMotion: 'reduce' });
       await checkExpiredProgram(futurePage);
-      await checkArchiveMonths(futurePage);
+      await checkArchivePeriod(futurePage);
       await futurePage.close();
     }
     await checkPublicationReading(page, mobile);

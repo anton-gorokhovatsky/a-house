@@ -2,7 +2,6 @@ import { compareEventStarts, compareUpcomingEvents, moscowDay } from '../src/js/
 import { venues } from '../src/data/institution-pages.mjs';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-const monthFormat = new Intl.DateTimeFormat('ru-RU', { month: 'long', timeZone: 'UTC' });
 
 function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -71,31 +70,7 @@ export function routesWithEvents(routes, events) {
   return [...routes, ...pages];
 }
 
-function monthsInProgram(events) {
-  const months = new Set();
-  for (const event of events) {
-    const cursor = new Date(event.start.slice(0, 7) + '-01T12:00:00Z');
-    const last = (event.end || event.start).slice(0, 7);
-    for (let key = cursor.toISOString().slice(0, 7); key <= last; key = cursor.toISOString().slice(0, 7)) {
-      months.add(key);
-      cursor.setUTCMonth(cursor.getUTCMonth() + 1);
-    }
-  }
-  return [...months].sort().reverse();
-}
-
-function renderFilters(events, calendar) {
-  const years = new Map();
-  for (const key of monthsInProgram(events)) {
-    const year = key.slice(0, 4);
-    if (!years.has(year)) years.set(year, []);
-    const name = monthFormat.format(new Date(key + '-01T12:00:00Z'));
-    const month = name[0].toLocaleUpperCase('ru') + name.slice(1);
-    years.get(year).push('<li><a data-calendar-month="' + key + '" href="' + calendar + '?month=' + key + '" aria-label="' + month + ' ' + year + '">' + month + '</a></li>');
-  }
-  const choices = [...years].map(([year, items]) =>
-    '<div class="calendar-filter-year"><p>' + year + '</p><ul>' + items.join('') + '</ul></div>'
-  ).join('');
+function renderFilters(calendar) {
   const places = Object.entries(venues).map(([id, venue]) =>
     `<a href="${calendar}?venue=${encodeURIComponent(id)}" data-calendar-venue="${escape(id)}">${escape(venue.name)}</a>`
   ).join('\n      ');
@@ -109,9 +84,14 @@ function renderFilters(events, calendar) {
       <a href="${calendar}" data-calendar-venue="" aria-current="true">Все площадки</a>
       <div class="calendar-venue-options">${places}</div>
     </nav>
-    <nav class="calendar-months" aria-label="Месяц события">
-      <a href="${calendar}" data-calendar-month="" aria-current="true">Все месяцы</a>${choices}
-    </nav>
+    <div class="calendar-period" role="group" aria-label="Период событий">
+      <div class="calendar-period-field">
+        <select data-calendar-year aria-label="Год"><option value="">Все годы</option></select>
+      </div>
+      <div class="calendar-period-field" data-calendar-month-field hidden>
+        <select data-calendar-month aria-label="Месяц"><option value="">Все месяцы</option></select>
+      </div>
+    </div>
     <span data-calendar-count class="calendar-sr" role="status"></span>
   </aside>`;
 }
@@ -206,15 +186,15 @@ export function renderCalendar(events, base, now = new Date()) {
     </nav>
   </header>
   <div class="calendar-layout" data-calendar>
-    ${renderFilters(scheduled, calendar)}
+    ${renderFilters(calendar)}
     <div class="calendar-stream" id="calendar-results" tabindex="-1">
       ${entries(notices)}
       <div data-calendar-empty hidden><p data-empty-message></p><a href="${calendar}" data-calendar-reset>Сбросить фильтры</a></div>
       <section id="upcoming" aria-labelledby="calendar-upcoming-heading" tabindex="-1">
         <h2 id="calendar-upcoming-heading">Сейчас и скоро</h2>
-        <div class="calendar-selection" data-month-selection hidden>
-          <span data-selected-month></span>
-          <a href="${calendar}" data-calendar-clear-month>Сбросить фильтр месяца</a>
+        <div class="calendar-selection" data-period-selection hidden>
+          <span data-selected-period></span>
+          <a href="${calendar}" data-calendar-clear-period>Сбросить период</a>
         </div>
         <p data-no-upcoming${current.length ? ' hidden' : ''}>Новые даты пока не объявлены.</p>
         <div class="calendar-list" data-upcoming-list>${entries(current)}</div>

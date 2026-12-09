@@ -5,12 +5,7 @@
   if (document.referrer) {
     const from = new URL(document.referrer);
     if (from.origin === location.origin && from.pathname === calendar.pathname) {
-      const params = new URLSearchParams();
-      for (const name of ['month', 'audience']) {
-        const value = from.searchParams.get(name);
-        if (value) params.set(name, value);
-      }
-      calendar.search = params.toString();
+      calendar.search = from.search;
     }
   }
 

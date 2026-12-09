@@ -7,15 +7,15 @@
   container: event-calendar / inline-size;
 }
 .calendar-opening h1 { margin: 0; }
-.home-page .calendar-page :is(.calendar-entry-links a, #calendar-filters a, .calendar-months a, .calendar-event-links a, .calendar-archive-tools a, .calendar-family-source, [data-calendar-reset], [data-calendar-clear-month]) {
+.home-page .calendar-page :is(.calendar-entry-links a, #calendar-filters a, .calendar-event-links a, .calendar-archive-tools a, .calendar-family-source, [data-calendar-reset], [data-calendar-clear-period]) {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: var(--link-underline-thickness, 1px);
   text-underline-offset: var(--link-underline-offset);
   text-decoration-color: var(--link-underline-color);
 }
-.calendar-entry-links a, .calendar-months a, :is(.calendar-audience, .calendar-venues) a,
-.calendar-family-source, .calendar-event-links a, .calendar-archive-tools a, [data-calendar-reset], [data-calendar-clear-month] {
+.calendar-entry-links a, :is(.calendar-audience, .calendar-venues) a,
+.calendar-family-source, .calendar-event-links a, .calendar-archive-tools a, [data-calendar-reset], [data-calendar-clear-period] {
   display: inline-block;
   min-height: 44px;
   align-content: center;
@@ -23,7 +23,7 @@
 }
 .calendar-entry-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.3rem; margin-top: .3rem; }
 .calendar-layout { margin-top: clamp(1.2rem, 3.8vw, 4rem); }
-:is(#calendar-filters, .calendar-months) {
+:is(#calendar-filters, .calendar-period) {
   color: var(--quiet);
   font: var(--label-weight) var(--type-ui)/1.4 var(--text);
 }
@@ -37,16 +37,16 @@
 :is(.calendar-audience, .calendar-venue-options) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45rem; }
 .calendar-venues { display: grid; flex-basis: 100%; justify-items: start; margin-block-start: .4rem; overflow-wrap: anywhere; }
 .calendar-venue-options { min-inline-size: 0; max-inline-size: 100%; }
-.home-page .calendar-page :is(#calendar-filters, .calendar-months) a {
+.home-page .calendar-page #calendar-filters a {
   position: relative;
   isolation: isolate;
   padding-inline: .45em;
   text-decoration-line: none;
 }
-.home-page .calendar-page :is(#calendar-filters, .calendar-months) a[aria-current="true"] {
+.home-page .calendar-page #calendar-filters a[aria-current="true"] {
   color: var(--ink);
 }
-.home-page .calendar-page :is(#calendar-filters, .calendar-months) a[aria-current="true"]::after {
+.home-page .calendar-page #calendar-filters a[aria-current="true"]::after {
   content: '';
   position: absolute;
   z-index: -1;
@@ -64,19 +64,33 @@
   background-color: #a4cd47;
   vertical-align: .06em;
 }
-.calendar-months { flex-basis: 100%; inline-size: 100%; }
-.calendar-months a { scroll-margin-block: 6px; }
-.calendar-filter-year { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: .85rem; }
-.calendar-filter-year p { font-size: var(--type-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.calendar-filter-year ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.5em), 1fr));
-  justify-items: start;
-  column-gap: .2rem;
+.calendar-period { display: flex; flex-wrap: wrap; gap: .45rem; inline-size: 100%; }
+.calendar-period-field { position: relative; inline-size: min(100%, 8.5em); }
+.calendar-period-field::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: .8em;
+  inline-size: .45em;
+  block-size: .45em;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
 }
-@container event-calendar (max-width: 18rem) {
-  .calendar-filter-year { display: block; margin-top: .45rem; }
+.calendar-period select {
+  appearance: none;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: .4em 2em .4em .45em;
+  border: 0;
+  border-radius: .25em;
+  background-color: var(--ah-surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
 }
+.calendar-period select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .calendar-family-source { margin-block-start: 1.6rem; }
 .calendar-stream { margin-top: var(--group); scroll-margin-block-start: 1.2rem; }
 .home-page .calendar-stream h2 { font-size: var(--type-subsection); }
@@ -86,7 +100,7 @@
 .calendar-selection { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.2em; }
 .calendar-list { display: grid; gap: clamp(2.35rem, 4.5vw, 4.5rem); margin-top: var(--group); }
 .calendar-past-heading { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: baseline; }
-.calendar-stream .calendar-months, .home-page .calendar-stream .calendar-archive-empty { margin-block-start: .75rem; }
+.calendar-stream .calendar-period, .home-page .calendar-stream .calendar-archive-empty { margin-block-start: .75rem; }
 .calendar-archive-tools { display: none; }
 #past:target .calendar-archive-tools { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
 .calendar-event { min-width: 0; scroll-margin-block-start: 1.25rem; }
@@ -118,7 +132,7 @@
   .calendar-opening { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem var(--story-gap); }
   .calendar-layout { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 3.15fr); gap: var(--group); align-items: start; }
   #calendar-filters { display: grid; justify-items: start; gap: .4rem; }
-  .calendar-filter-year { display: block; margin-top: .45rem; }
+  .calendar-period { flex-direction: column; }
   :is(.calendar-audience, .calendar-venue-options) { display: grid; justify-items: start; }
   .calendar-venues { margin-block: .4rem; }
   .calendar-entry-links .calendar-results-shortcut:not(:focus) {
@@ -144,14 +158,16 @@
   .home-page .calendar-page a:hover {
     text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: var(--link-underline-offset);
   }
-  .home-page .calendar-page :is(#calendar-filters, .calendar-months) a:not([aria-current="true"]):hover {
+  .home-page .calendar-page #calendar-filters a:not([aria-current="true"]):hover {
     color: var(--ink);
     text-decoration-line: underline;
   }
 }
 @media (forced-colors: active) {
   .calendar-kids::before { border: 1px solid currentColor; }
-  .home-page .calendar-page :is(#calendar-filters, .calendar-months) a[aria-current="true"]::after { border: 1px solid Highlight; }
+  .home-page .calendar-page #calendar-filters a[aria-current="true"]::after { border: 1px solid Highlight; }
+  .calendar-period-field::after { display: none; }
+  .calendar-period select { appearance: auto; border: 1px solid ButtonText; padding-inline-end: .45em; }
 }
 
 .event-page { max-inline-size: 77rem; padding-block-start: var(--page-entry-with-back-link); }
