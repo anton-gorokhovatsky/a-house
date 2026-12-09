@@ -765,7 +765,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-ways.home-overview-only { display: none; }
 }
 @media(max-width:48em) {
-  .home-program-head { align-items: center; margin-bottom: .65rem; gap: .1rem 1rem; }
+  .home-program-head { margin-bottom: .65rem; gap: .1rem 1rem; }
   .home-feature-slot .home-feature {
     grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "heading" "visit" "report"; gap: 0;
   }
