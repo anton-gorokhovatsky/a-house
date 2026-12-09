@@ -1,4 +1,5 @@
 import { compareEventStarts, compareUpcomingEvents, moscowDay } from '../src/js/schedule-dates.js';
+import { eventFormats, eventTopics } from '../src/data/calendar-taxonomy.mjs';
 import { venues } from '../src/data/institution-pages.mjs';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -37,8 +38,8 @@ export function eventDate({ start, end = start }) {
   return time(start, first, year(start) !== year(end)) + (sameMonth ? '–' : ' — ') + time(end, full(end), true);
 }
 
-export function scheduleAttributes({ start, end = start, time = '', kind = '' }) {
-  return `data-start="${escape(start)}" data-end="${escape(end)}" data-time="${escape(time)}" data-kind="${escape(kind)}"`;
+export function scheduleAttributes({ start, end = start, time = '', kind = '', format }) {
+  return `data-start="${escape(start)}" data-end="${escape(end)}" data-time="${escape(time)}" data-kind="${escape(eventFormats[format] || kind)}"`;
 }
 
 export function scheduleDate(event, absolute) {
@@ -61,6 +62,14 @@ export function routesWithEvents(routes, events) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(event.id) || ids.has(event.id)) {
       throw new Error('Invalid or repeated event ID: ' + event.id);
     }
+    if (!Object.hasOwn(eventFormats, event.format)) {
+      throw new Error('Unknown calendar format for ' + event.id + ': ' + event.format);
+    }
+    if (!Array.isArray(event.topics) || !event.topics.length ||
+        event.topics.some(topic => !Object.hasOwn(eventTopics, topic)) ||
+        new Set(event.topics).size !== event.topics.length) {
+      throw new Error('Invalid calendar topics for ' + event.id);
+    }
     ids.add(event.id);
     if (!eventPageLink(event)) {
       pages.push({ ...calendar, slug: calendar.slug + '/' + event.id, event,
@@ -70,7 +79,17 @@ export function routesWithEvents(routes, events) {
   return [...routes, ...pages];
 }
 
-function renderFilters(calendar) {
+function renderSelect(key, label, all, labels = {}, values = []) {
+  const options = Object.entries(labels).filter(([id]) => values.includes(id))
+    .map(([id, name]) => '<option value="' + escape(id) + '">' + escape(name) + '</option>').join('');
+  return '<select data-calendar-' + key + ' aria-label="' + label + '"><option value="">' + all + '</option>' + options + '</select>';
+}
+
+function eventFormatLabel(event) {
+  return [eventFormats[event.format], event.programme].filter(Boolean).join(' · ');
+}
+
+function renderFilters(calendar, scheduled) {
   const places = Object.entries(venues).map(([id, venue]) =>
     `<a href="${calendar}?venue=${encodeURIComponent(id)}" data-calendar-venue="${escape(id)}">${escape(venue.name)}</a>`
   ).join('\n      ');
@@ -84,12 +103,18 @@ function renderFilters(calendar) {
       <a href="${calendar}" data-calendar-venue="" aria-current="true">Все площадки</a>
       <div class="calendar-venue-options">${places}</div>
     </nav>
-    <div class="calendar-period" role="group" aria-label="Период событий">
-      <div class="calendar-period-field">
-        <select data-calendar-year aria-label="Год"><option value="">Все годы</option></select>
+    <div class="calendar-filter-selects calendar-taxonomy" role="group" aria-label="Формат и тема">
+      <div class="calendar-select-field">
+        ${renderSelect('format', 'Формат', 'Все форматы', eventFormats, scheduled.map(event => event.format))}
       </div>
-      <div class="calendar-period-field" data-calendar-month-field hidden>
-        <select data-calendar-month aria-label="Месяц"><option value="">Все месяцы</option></select>
+      <div class="calendar-select-field">
+        ${renderSelect('topic', 'Тема', 'Все темы', eventTopics, scheduled.flatMap(event => event.topics))}
+      </div>
+    </div>
+    <div class="calendar-filter-selects calendar-period" role="group" aria-label="Период событий">
+      <div class="calendar-select-field">${renderSelect('year', 'Год', 'Все годы')}</div>
+      <div class="calendar-select-field" data-calendar-month-field hidden>
+        ${renderSelect('month', 'Месяц', 'Все месяцы')}
       </div>
     </div>
     <span data-calendar-count class="calendar-sr" role="status"></span>
@@ -99,6 +124,7 @@ function renderFilters(calendar) {
 function renderEvent(event, calendar, today) {
   const scheduled = isScheduledEvent(event);
   const name = escape(event.title);
+  const format = eventFormatLabel(event);
   const time = event.time ? '<time class="calendar-time" datetime="' + escape(event.start + 'T' + event.time + '+03:00') + '">' + escape(event.time) + '</time>' : '';
   const children = event.audience === 'kids'
     ? '<span class="calendar-kids">Для детей' + (event.age ? ' · ' + escape(event.age) : '') + '</span>' : '';
@@ -109,10 +135,10 @@ function renderEvent(event, calendar, today) {
   );
   if (event.booking) links.unshift('<a data-calendar-booking href="' + escape(event.booking.url) + '" hidden>' + bookingLabel(event) + '</a>');
   const admission = event.booking ? '' : [event.access, event.price].filter(Boolean).map(escape).join(' · ');
-  return `<article class="calendar-event" id="${escape(event.id)}" ${scheduled ? 'data-calendar-event' : 'data-calendar-notice'} ${scheduleAttributes(event)} data-audience="${escape(event.audience || '')}" data-venue="${escape(event.venueId || '')}" tabindex="-1" aria-labelledby="${escape(event.id)}-title">
+  return `<article class="calendar-event" id="${escape(event.id)}" ${scheduled ? 'data-calendar-event' : 'data-calendar-notice'} ${scheduleAttributes(event)} data-format="${escape(event.format)}" data-topics="${escape(event.topics.join(' '))}" data-audience="${escape(event.audience || '')}" data-venue="${escape(event.venueId || '')}" tabindex="-1" aria-labelledby="${escape(event.id)}-title">
     <div class="calendar-date">${scheduled ? scheduleDate(event, eventDate(event) + time) : 'Дата не подтверждена'}</div>
     <div class="calendar-event-copy">
-      <div class="calendar-event-meta">${event.kind ? '<span>' + escape(event.kind) + '</span>' : ''}${children}</div>
+      <div class="calendar-event-meta">${format ? '<span>' + escape(format) + '</span>' : ''}${children}</div>
       <h3 id="${escape(event.id)}-title"><a href="${escape(destination)}"${eventPageLink(event) ? '' : ' referrerpolicy="same-origin"'}>${name}</a></h3>
       ${venue ? '<p class="calendar-venue">' + venue + '</p>' : ''}
       ${event.summary ? '<p class="calendar-description">' + escape(event.summary) + '</p>' : ''}
@@ -147,7 +173,7 @@ export function renderEventPage(event, base, now = new Date()) {
   return `<article class="event-article" data-event-detail data-end="${escape(end)}">
     <a class="event-calendar-link" data-event-calendar href="${escape(calendar + '#' + event.id)}">Календарь событий</a>
     <header class="event-opening">
-      <p class="event-kind"><span>${escape(event.kind || '')}</span>${audience}</p>
+      <p class="event-kind"><span>${escape(eventFormatLabel(event))}</span>${audience}</p>
       <h1>${escape(event.title)}</h1>
     </header>
     <div class="event-body">
@@ -186,7 +212,7 @@ export function renderCalendar(events, base, now = new Date()) {
     </nav>
   </header>
   <div class="calendar-layout" data-calendar>
-    ${renderFilters(calendar)}
+    ${renderFilters(calendar, scheduled)}
     <div class="calendar-stream" id="calendar-results" tabindex="-1">
       ${entries(notices)}
       <div data-calendar-empty hidden><p data-empty-message></p><a href="${calendar}" data-calendar-reset>Сбросить фильтры</a></div>

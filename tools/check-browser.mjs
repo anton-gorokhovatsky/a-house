@@ -416,7 +416,7 @@ async function checkCalendar(page, mobile) {
     assert.ok(firstEvent.y < (await period.boundingBox()).y, 'Upcoming events precede the archive controls on a phone');
   }
   await page.evaluate(() => document.fonts.ready);
-  const surfaces = await page.locator('[data-calendar-audience=""], [data-calendar-venue=""], [data-calendar-year]').evaluateAll(controls => controls.map(control => {
+  const surfaces = await page.locator('[data-calendar-audience=""], [data-calendar-venue=""], [data-calendar-year], [data-calendar-format], [data-calendar-topic]').evaluateAll(controls => controls.map(control => {
     const surface = control.matches('select') ? control.parentElement : control;
     const style = getComputedStyle(surface, '::after');
     const box = surface.getBoundingClientRect();
@@ -429,12 +429,12 @@ async function checkCalendar(page, mobile) {
       surfaceFitsTarget: Math.abs(box.width - target.width) < 1
     };
   }));
-  assert.equal(surfaces.length, 3);
+  assert.equal(surfaces.length, 5);
   const {height, fill, radius} = surfaces[0];
   assert.ok(height > 0 && height < 44);
   assert.ok(surfaces.every(item => item.height === height && item.fill === fill && item.radius === radius &&
     item.targetHeight >= 44 && item.surfaceFitsTarget),
-    'Audience, venue and year controls share the visible surface and keep a 44px target');
+    'Calendar filters share the visible surface and keep a 44px target');
   const shortcut = page.locator('.calendar-results-shortcut');
   await shortcut.focus();
   const shortcutBox = await shortcut.boundingBox();
@@ -562,6 +562,24 @@ async function checkCalendar(page, mobile) {
   await page.goto(calendar + '?month=2026-11&venue=entrepreneur#longevity-starts-with-place');
   await page.waitForURL(calendar + '?month=2026-11#longevity-starts-with-place');
   assert.ok(await houseEvent.isVisible(), 'A conflicting venue must not hide a directly linked event');
+
+  const format = page.getByRole('combobox', { name: 'Формат', exact: true });
+  const topic = page.getByRole('combobox', { name: 'Тема', exact: true });
+  await page.goto(houseNovember);
+  await format.selectOption('talk');
+  assert.ok(await page.locator('#becoming-a-habit').isVisible());
+  await topic.selectOption('health');
+  const healthTalks = houseNovember + '&format=talk&topic=health';
+  await page.waitForURL(healthTalks);
+  assert.ok(await houseEvent.isVisible());
+  assert.equal(await page.locator('#becoming-a-habit').isVisible(), false);
+  await activate(houseEvent.getByRole('heading').getByRole('link'));
+  await page.waitForURL(calendar + 'longevity-starts-with-place/');
+  await activate(page.locator('[data-event-calendar]'));
+  await page.waitForURL(healthTalks + '#longevity-starts-with-place');
+  assert.equal(await format.inputValue(), 'talk');
+  assert.equal(await topic.inputValue(), 'health');
+  assert.ok(await houseEvent.isVisible());
 }
 
 async function checkArchivePeriod(page) {

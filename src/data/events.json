@@ -1,6 +1,7 @@
 [
   {
     "id": "longevity-starts-with-place",
+    "format": "talk", "topics": ["architecture", "health"],
     "title": "Longevity начинается со среды",
     "start": "2026-11-03", "end": "2026-11-03",
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -10,6 +11,7 @@
   },
   {
     "id": "becoming-a-habit",
+    "format": "talk", "topics": ["business"],
     "title": "Стать своим. Как бизнес занимает место в жизни людей",
     "start": "2026-11-11", "end": "2026-11-11",
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -19,6 +21,7 @@
   },
   {
     "id": "light-of-time-vernissage",
+    "format": "opening", "topics": ["art"],
     "title": "Вернисаж выставки «Здесь и сейчас. Свет времени»",
     "start": "2026-11-16", "end": "2026-11-16",
     "kind": "Вернисаж", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -31,6 +34,7 @@
   },
   {
     "id": "light-of-time",
+    "format": "exhibition", "topics": ["art"],
     "title": "Здесь и сейчас. Свет времени",
     "start": "2026-11-17", "end": "2026-11-29",
     "kind": "Выставка мобильной фотографии",
@@ -53,6 +57,7 @@
   },
   {
     "id": "ground-floor-business",
+    "format": "talk", "topics": ["architecture", "business"],
     "title": "Первые этажи новостроек: как выбрать арендаторов и сервисы",
     "start": "2026-11-20", "end": "2026-11-20",
     "kind": "Бизнес-завтрак", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -62,6 +67,7 @@
   },
   {
     "id": "anatomy-of-returns",
+    "format": "talk", "topics": ["business"],
     "title": "Анатомия доходности: от пассивных вкладов к умным сделкам",
     "start": "2026-11-24", "end": "2026-11-24",
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -71,6 +77,7 @@
   },
   {
     "id": "marketing-mastermind",
+    "format": "workshop", "topics": ["business"],
     "title": "Маркетинг на разбор",
     "start": "2026-11-26", "end": "2026-11-26", "time": "19:00", "endTime": "21:00",
     "kind": "Мастермайнд", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
@@ -81,6 +88,7 @@
   },
   {
     "id": "technopark-owner-discussion-2026-11-26",
+    "format": "talk", "topics": ["architecture", "business"],
     "title": "Технопарк глазами собственника: зачем девелоперу этот формат",
     "start": "2026-11-26", "end": "2026-11-26",
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -90,6 +98,7 @@
   },
   {
     "id": "business-decisions-galper",
+    "format": "talk", "topics": ["business"],
     "title": "Развилки большого бизнеса: решения, которые определяют будущее",
     "start": "2026-11-27", "end": "2026-11-27", "time": "19:30", "endTime": "21:00",
     "kind": "Встреча с амбассадором", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
@@ -101,6 +110,7 @@
   },
   {
     "id": "a-sport-equilibrium-presentation",
+    "format": "presentation", "topics": ["health", "media"],
     "title": "Презентация A–Sport «Равновесие»",
     "start": "2026-11-27", "end": "2026-11-27",
     "kind": "Презентация", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -110,6 +120,7 @@
   },
   {
     "id": "eliseev-gastronomy",
+    "format": "lecture", "topics": ["food", "business"],
     "title": "Жить со вкусом: империя Елисеевых",
     "start": "2026-11-28", "end": "2026-11-28", "time": "13:00", "endTime": "15:00",
     "kind": "Лекция", "venueId": "entrepreneur", "address": "Зал Мамонтова, Малый Каретный пер., 11, стр. 10",
@@ -121,6 +132,7 @@
   },
   {
     "id": "industrial-architecture-technoparks",
+    "format": "talk", "topics": ["architecture", "business"],
     "title": "Архитектура индустриальных объектов: как спроектировать технопарк, который нужен резидентам",
     "start": "2026-11-30", "end": "2026-11-30",
     "kind": "Бизнес-завтрак",
@@ -130,6 +142,7 @@
   },
   {
     "id": "architectural-photography",
+    "format": "talk", "topics": ["architecture", "art"],
     "title": "Архитектурная фотография",
     "start": "2026-11-30", "end": "2026-11-30", "time": "18:00",
     "kind": "Паблик-ток", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
@@ -149,6 +162,7 @@
   },
   {
     "id": "construction-innovation-pilots",
+    "format": "talk", "topics": ["architecture", "business"],
     "moscowBusiness": {
       "anchor": "meeting-1", "image": "Rectangle_26-3ff2195a3632.webp",
       "imageAlt": "Люди у высоких окон с видом на Москву",
@@ -167,6 +181,7 @@
   },
   {
     "id": "business-improvisation",
+    "format": "workshop", "topics": ["business"],
     "title": "Без сценария: как действовать, когда план уже не работает",
     "start": "2026-12-01", "end": "2026-12-01", "time": "19:30", "endTime": "21:00",
     "kind": "Практикум", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
@@ -183,6 +198,7 @@
   },
   {
     "id": "moscow-food-trade",
+    "format": "lecture", "topics": ["food", "business"],
     "title": "Москва на вкус. Шоколад, конфеты, водка и бизнес",
     "start": "2026-12-05", "end": "2026-12-05", "listing": "unconfirmed",
     "kind": "Лекция", "venueId": "entrepreneur", "address": "Зал Мамонтова, Малый Каретный пер., 11, стр. 10",
@@ -193,6 +209,7 @@
   },
   {
     "id": "ai-adoption-in-business",
+    "format": "talk", "topics": ["business"],
     "title": "Внедрение ИИ в бизнес: как преодолеть сопротивление команды, повысить эффективность и продолжать расти без роста ФОТ",
     "start": "2026-12-07", "end": "2026-12-07", "listing": "unconfirmed",
     "kind": "Встреча", "venueId": "entrepreneur", "address": "Зал Мамонтова, Малый Каретный пер., 11, стр. 10",
@@ -203,6 +220,7 @@
   },
   {
     "id": "entrepreneur-growth-capital",
+    "format": "lecture", "topics": ["business"],
     "title": "Топливо для роста: где бизнесу искать капитал",
     "start": "2026-12-09", "end": "2026-12-09", "time": "19:30", "endTime": "21:00",
     "kind": "Встреча с амбассадором", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
@@ -214,6 +232,7 @@
   },
   {
     "id": "entrepreneur-tea-trade",
+    "format": "tasting", "topics": ["food"],
     "title": "Чайное дело. От купцов первой гильдии до наших дней",
     "start": "2026-12-12", "end": "2026-12-12", "time": "12:00", "endTime": "14:00",
     "kind": "Встреча чайного клуба", "venueId": "entrepreneur", "address": "Библиотека предпринимателя, Малый Каретный пер., 11, стр. 10",
@@ -230,6 +249,7 @@
   },
   {
     "id": "entrepreneur-cinema-business",
+    "format": "lecture", "topics": ["business", "media"],
     "title": "Кино как бизнес: как индустрия переизобретает себя каждые 20 лет",
     "start": "2026-12-13", "end": "2026-12-13", "time": "13:00", "endTime": "15:00",
     "kind": "Лекция", "venueId": "entrepreneur", "address": "Зал Мамонтова, Малый Каретный пер., 11, стр. 10",
@@ -241,6 +261,7 @@
   },
   {
     "id": "international-talent-moscow",
+    "format": "talk", "topics": ["business"],
     "moscowBusiness": { "anchor": "meeting-2", "image": "Rectangle_25-095858c89629.webp", "imageAlt": "Два собеседника в креслах напротив друг друга" },
     "title": "Иностранные таланты в Москве: как привлекать лучших специалистов",
     "start": "2026-12-11", "end": "2026-12-11", "time": "18:30", "endTime": "20:00",
@@ -251,6 +272,7 @@
   },
   {
     "id": "retail-robotics",
+    "format": "talk", "topics": ["business"],
     "moscowBusiness": { "anchor": "meeting-3", "image": "Rectangle_24-72c8fb2f637d.png", "imageAlt": "Ювелирные украшения в изгибающейся стеклянной витрине" },
     "title": "Ритейл будущего: как роботы меняют магазины, склады и клиентский опыт",
     "start": "2026-12-14", "end": "2026-12-14", "time": "18:30", "endTime": "20:00",
@@ -261,6 +283,7 @@
   },
   {
     "id": "entrepreneur-partnership-skills",
+    "format": "talk", "topics": ["business"],
     "title": "«Партнёроспособность»: компетенция, которой нужно учиться",
     "start": "2026-12-16", "end": "2026-12-16", "time": "19:30",
     "kind": "Встреча с амбассадором", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
@@ -272,6 +295,7 @@
   },
   {
     "id": "entrepreneur-mastermind-2027",
+    "format": "workshop", "topics": ["business"],
     "title": "Мастермайнд «2027 без сахара»",
     "start": "2026-12-17", "end": "2026-12-17", "time": "19:00",
     "kind": "Мастермайнд", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
@@ -283,6 +307,7 @@
   },
   {
     "id": "retail-shelf-space",
+    "format": "lecture", "topics": ["business"],
     "moscowBusiness": { "anchor": "meeting-4", "image": "Rectangle_23-7453d33b68be.png", "imageAlt": "Вазы и книги на тёмных полках с подсветкой" },
     "title": "За место на полке: как бренду попасть в большой ритейл",
     "start": "2026-12-18", "end": "2026-12-18", "time": "18:30", "endTime": "21:00",
@@ -294,6 +319,7 @@
   },
   {
     "id": "longevity-business",
+    "format": "lecture", "topics": ["business", "health"],
     "moscowBusiness": { "anchor": "meeting-5", "image": "Rectangle_22-83f8d12d6327.png", "imageAlt": "Архитектурная визуализация здания с сеткой квадратных окон среди деревьев" },
     "title": "Лонжевити: как на самом деле продлить жизнь и построить бизнес будущего",
     "start": "2026-12-23", "end": "2026-12-23", "time": "18:30", "endTime": "21:00",
@@ -305,6 +331,7 @@
   },
   {
     "id": "entrepreneur-new-year-quiz",
+    "format": "quiz", "topics": ["business"],
     "title": "Новогодняя вечеринка и предпринимательский квиз",
     "start": "2026-12-23", "end": "2026-12-23", "time": "19:30",
     "kind": "Квиз", "venueId": "entrepreneur", "address": "Зал Строгановых, Малый Каретный пер., 11, стр. 10",
@@ -315,6 +342,7 @@
   },
   {
     "id": "a-forum-2026", "projectId": "a-forum", "title": "Первый A–Forum о гостиничной индустрии",
+    "format": "forum", "topics": ["architecture", "business"],
     "photos": [{"file": "media/home/a-forum-room-1200-3729d151a092.webp", "width": 1200, "height": 629, "alt": "Кровать, зеркало и фиолетовый диван в выставочном номере A–Room"}],
     "start": "2026-11-12", "end": "2026-11-12", "kind": "Форум",
     "venueId": "entrepreneur", "address": "Малый Каретный пер., 11, стр. 10",
@@ -328,6 +356,7 @@
   },
   {
     "id": "rbc-visionaries-second-life", "title": "Вторая жизнь — всему",
+    "format": "talk", "topics": ["architecture", "nature"],
     "start": "2026-10-22", "end": "2026-10-22", "kind": "Паблик-ток",
     "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "На встрече «РБК Визионеры» и A–House обсудили, как продлить жизнь зданиям, сократить отходы в ресторанах и вернуть ненужную одежду в оборот.",
@@ -336,6 +365,7 @@
   },
   {
     "id": "dom-predprinimatelya-opening", "title": "Открытие Дома предпринимателя",
+    "format": "opening", "topics": ["architecture"],
     "start": "2026-10-21", "end": "2026-10-21", "kind": "Открытие",
     "venueId": "entrepreneur", "address": "Малый Каретный пер., 11, стр. 10",
     "summary": "A–House и Точка Банк представили новый Дом в Малом Каретном. Вечер открытия прошёл 21 октября, а на следующий день Дом принял первых посетителей.",
@@ -344,6 +374,7 @@
   },
   {
     "id": "designing-comfort", "title": "Проектируя удобство",
+    "format": "talk", "topics": ["design", "business"],
     "start": "2026-09-25", "end": "2026-09-25", "kind": "Паблик-ток",
     "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "На первой встрече A–House и Т–Бизнеса предприниматели обсуждали, как по привычкам гостей понять, удобно ли им в городе, ресторане или мастерской.",
@@ -352,6 +383,7 @@
   },
   {
     "id": "blazar-kids-workshops", "title": "Детские мастерские на ярмарке blazar",
+    "format": "master-class", "topics": ["architecture", "design"],
     "start": "2026-09-24", "end": "2026-09-27", "audience": "kids",
     "kind": "Мастерские A–Kids", "venue": "Музей Москвы", "address": "Зубовский бул., 2",
     "summary": "На программе A–Kids и PIONEER дети строили город будущего с бюро Arch(e)type, создавали сад с FRESH.GLASS и миниатюрную мебель с figura A.",
@@ -360,6 +392,7 @@
   },
   {
     "id": "cosmoscow-architecture-run", "title": "Архитектурная пробежка с Cosmoscow",
+    "format": "run", "topics": ["architecture", "health"],
     "start": "2026-08-31", "end": "2026-08-31", "kind": "Пробежка",
     "venue": "Центр Москвы",
     "summary": "Команды A–House и Cosmoscow пробежали семь километров вместе с Маргаритой Пушкиной и тренерами ProTrener. Маршрут сняла фотограф Диана Вешкурцева.",
@@ -368,6 +401,7 @@
   },
   {
     "id": "afanasievsky-opening", "title": "Открытие Дома в Большом Афанасьевском",
+    "format": "opening", "topics": ["architecture"],
     "start": "2026-07-23", "end": "2026-07-23", "kind": "Открытие",
     "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "A–House открыл пятиэтажный Дом после реконструкции. Редакция A–News рассказала об истории здания, его мастерских и резидентах.",
@@ -377,6 +411,7 @@
   },
   {
     "id": "a-fest-2024", "projectId": "a-fest", "title": "Первый архитектурный A–Fest",
+    "format": "festival", "topics": ["architecture"],
     "start": "2024-03-16", "end": "2024-05-19", "kind": "Фестиваль",
     "venue": "Первый Дом A–House и площадки Москвы",
     "summary": "В первом Доме A–House на выставке «Архитектура 1.0» представили справочник A–Index. Вокруг него собрали пять разделов — о книгах, фотографии, общественных интерьерах, свете и ландшафте.",
@@ -409,6 +444,7 @@
   },
   {
     "id": "a-fest-2026", "projectId": "a-fest", "title": "Второй архитектурный A–Fest",
+    "format": "festival", "topics": ["architecture"],
     "searchExactQuery": "Архитектура 2.0",
     "photos": [{"file": "media/home/a-fest-architecture-1200-a9a9cab29e25.webp", "width": 1200, "height": 1200, "alt": "Стеклянные полусферы с растениями расположены ярусами на каркасе макета оранжереи", "caption": "«Переосмысление оранжереи», Manuel Herz Architects, 2026. Из архива A–Fest"}],
     "start": "2026-05-21", "end": "2026-06-14", "kind": "Фестиваль",
@@ -442,6 +478,7 @@
   },
   {
     "id": "a-kids-family-picnic", "title": "Семейный пикник A–Kids",
+    "format": "picnic", "topics": ["nature"],
     "start": "2025-06-07", "end": "2025-06-07", "audience": "kids",
     "kind": "Презентация A–Kids № 3", "venue": "Мещерский парк, Яблоневая роща",
     "summary": "К выходу третьего номера A–Kids семьи собрались в Мещерском парке. Дети исследовали лес, рисовали полевые цветы и собирали сад на бумаге.",
@@ -450,6 +487,7 @@
   },
   {
     "id": "a-kids-city-l", "title": "Квест «История города L»",
+    "format": "quest", "topics": ["architecture"],
     "start": "2025-03-01", "end": "2025-03-01", "audience": "kids",
     "kind": "Презентация A–Kids № 2", "venue": "Школа «Алгоритм», Москва",
     "summary": "На презентации второго выпуска A–Kids дети прошли квест и участвовали в мастер-классах. В это время родители встретились с архитекторами и дизайнерами.",
@@ -458,6 +496,7 @@
   },
   {
     "id": "a-kids-first-issue", "title": "Первый номер A–Kids в архитектурном бюро",
+    "format": "master-class", "topics": ["architecture"],
     "start": "2024-11-10", "end": "2024-11-10", "audience": "kids",
     "kind": "Презентация", "venue": "Бюро Arch(e)type и Saga, Москва",
     "summary": "A–House и LEGENDA познакомили детей с работой архитектора. Участники прошли квест в двух бюро и собрали макеты собственных проектов.",

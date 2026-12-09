@@ -26,7 +26,7 @@
 }
 .calendar-entry-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.3rem; margin-top: .3rem; }
 .calendar-layout { margin-top: clamp(1.2rem, 3.8vw, 4rem); }
-:is(#calendar-filters, .calendar-period) {
+:is(#calendar-filters, .calendar-filter-selects) {
   color: var(--quiet);
   font: var(--label-weight) var(--type-ui)/1.4 var(--text);
 }
@@ -40,11 +40,11 @@
 :is(.calendar-audience, .calendar-venue-options) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45rem; }
 .calendar-venues { display: grid; flex-basis: 100%; justify-items: start; margin-block-start: .4rem; overflow-wrap: anywhere; }
 .calendar-venue-options { min-inline-size: 0; max-inline-size: 100%; }
-.home-page .calendar-page :is(#calendar-filters a, .calendar-period-field) {
+.home-page .calendar-page :is(#calendar-filters a, .calendar-select-field) {
   position: relative;
   isolation: isolate;
 }
-.calendar-page :is(#calendar-filters a, .calendar-period select) {
+.calendar-page :is(#calendar-filters a, .calendar-filter-selects select) {
   min-block-size: 44px;
   padding-block: calc(var(--calendar-filter-block-padding) + var(--calendar-filter-label-offset))
     calc(var(--calendar-filter-block-padding) - var(--calendar-filter-label-offset));
@@ -60,7 +60,7 @@
 .home-page .calendar-page #calendar-filters a[aria-current="true"] {
   color: var(--ink);
 }
-.home-page .calendar-page :is(#calendar-filters a[aria-current="true"], .calendar-period-field)::after {
+.home-page .calendar-page :is(#calendar-filters a[aria-current="true"], .calendar-select-field)::after {
   content: '';
   position: absolute;
   z-index: -1;
@@ -78,9 +78,9 @@
   background-color: #a4cd47;
   vertical-align: .06em;
 }
-.calendar-period { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem; inline-size: 100%; }
-.calendar-period-field { min-inline-size: 0; max-inline-size: 100%; }
-.calendar-period-field::before {
+.calendar-filter-selects { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: flex-start; gap: .45rem; inline-size: 100%; }
+.calendar-select-field { min-inline-size: 0; max-inline-size: 100%; }
+.calendar-select-field::before {
   content: '';
   position: absolute;
   inset-block-start: 50%;
@@ -92,7 +92,7 @@
   transform: translateY(-80%) rotate(45deg);
   pointer-events: none;
 }
-.calendar-period select {
+.calendar-filter-selects select {
   appearance: none;
   display: block;
   max-inline-size: 100%;
@@ -103,7 +103,8 @@
   font: inherit;
   cursor: pointer;
 }
-.calendar-period select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.calendar-taxonomy select { field-sizing: content; }
+.calendar-filter-selects select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .calendar-family-source { margin-block-start: 1.6rem; }
 .calendar-stream { margin-top: var(--group); scroll-margin-block-start: 1.2rem; }
 .home-page .calendar-stream h2 { font-size: var(--type-subsection); }
@@ -145,7 +146,7 @@
   .calendar-opening { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem var(--story-gap); }
   .calendar-layout { display: grid; grid-template-columns: minmax(11rem, 1fr) minmax(0, 3.15fr); gap: var(--group); align-items: start; }
   #calendar-filters { display: grid; justify-items: start; gap: .4rem; }
-  .calendar-period { flex-direction: column; }
+  .calendar-filter-selects { flex-direction: column; }
   :is(.calendar-audience, .calendar-venue-options) { display: grid; justify-items: start; }
   .calendar-venues { margin-block: .4rem; }
   .calendar-entry-links .calendar-results-shortcut:not(:focus) {
@@ -179,8 +180,8 @@
 @media (forced-colors: active) {
   .calendar-kids::before { border: 1px solid currentColor; }
   .home-page .calendar-page #calendar-filters a[aria-current="true"]::after { border: 1px solid Highlight; }
-  .calendar-period-field::before { display: none; }
-  .calendar-period select { appearance: auto; border: 1px solid ButtonText; padding-inline-end: .45em; }
+  .calendar-select-field::before { display: none; }
+  .calendar-filter-selects select { appearance: auto; border: 1px solid ButtonText; padding-inline-end: .45em; }
 }
 
 .event-page { max-inline-size: 77rem; padding-block-start: var(--page-entry-with-back-link); }
