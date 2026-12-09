@@ -416,6 +416,25 @@ async function checkCalendar(page, mobile) {
     assert.ok(firstEvent.y < (await period.boundingBox()).y, 'Upcoming events precede the archive controls on a phone');
   }
   await page.evaluate(() => document.fonts.ready);
+  const surfaces = await page.locator('[data-calendar-audience=""], [data-calendar-venue=""], [data-calendar-year]').evaluateAll(controls => controls.map(control => {
+    const surface = control.matches('select') ? control.parentElement : control;
+    const style = getComputedStyle(surface, '::after');
+    const box = surface.getBoundingClientRect();
+    const target = control.getBoundingClientRect();
+    return {
+      height: Math.round(box.height - parseFloat(style.insetBlockStart) - parseFloat(style.insetBlockEnd)),
+      fill: style.backgroundColor,
+      radius: style.borderRadius,
+      targetHeight: target.height,
+      surfaceFitsTarget: Math.abs(box.width - target.width) < 1
+    };
+  }));
+  assert.equal(surfaces.length, 3);
+  const {height, fill, radius} = surfaces[0];
+  assert.ok(height > 0 && height < 44);
+  assert.ok(surfaces.every(item => item.height === height && item.fill === fill && item.radius === radius &&
+    item.targetHeight >= 44 && item.surfaceFitsTarget),
+    'Audience, venue and year controls share the visible surface and keep a 44px target');
   const shortcut = page.locator('.calendar-results-shortcut');
   await shortcut.focus();
   const shortcutBox = await shortcut.boundingBox();
