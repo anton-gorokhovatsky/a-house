@@ -1723,8 +1723,10 @@ async function checkHomeRoutes(page, mobile) {
     await track.press('Home');
     assert.ok(await play.isVisible());
     const first = await controlsSize();
-    const {width, height} = await picker.boundingBox();
-    await picker[mobile ? 'tap' : 'click']({position:{x:1.5 * width / total, y:height / 2}});
+    const reel = gallery.locator('.archive-gallery-window');
+    const {width, height} = await reel.boundingBox();
+    const step = (await picker.boundingBox()).width / total;
+    await reel[mobile ? 'tap' : 'click']({position:{x:width / 2 + step, y:height / 2}});
     await status.filter({hasText: '2 из ' + total}).waitFor();
     await track.press('End');
     await status.filter({hasText: total + ' из ' + total}).waitFor();

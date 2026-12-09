@@ -455,15 +455,17 @@ function galleryPlayback(track, slides, status, show) {
   const picker = document.createElement('div');
   picker.className = 'archive-gallery-picker';
   picker.style.setProperty('--gallery-count', count);
+  const viewport = document.createElement('div');
+  viewport.className = 'archive-gallery-window';
   const markers = document.createElement('span');
   markers.className = 'archive-gallery-markers';
   markers.setAttribute('aria-hidden', 'true');
   for (let index = 0; index < count; index += 1) markers.append(document.createElement('span'));
   const progress = document.createElement('span');
   progress.className = 'archive-gallery-progress';
+  progress.setAttribute('aria-hidden', 'true');
   const fill = document.createElement('span');
   progress.append(fill);
-  markers.append(progress);
 
   const range = document.createElement('input');
   range.type = 'range';
@@ -472,7 +474,8 @@ function galleryPlayback(track, slides, status, show) {
   range.value = '1';
   range.setAttribute('aria-label', 'Выбрать фото');
   range.setAttribute('aria-controls', track.id);
-  picker.append(markers, range);
+  viewport.append(markers, progress, range);
+  picker.append(viewport);
 
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -481,6 +484,8 @@ function galleryPlayback(track, slides, status, show) {
   status.classList.add('screen-reader-only');
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const menuToggle = document.querySelector('#t-header .site-menu-toggle');
+  const menuIsOpen = () => menuToggle?.getAttribute('aria-expanded') === 'true';
   const timer = fill.animate(
     [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
     { duration: 6000, fill: 'both' }
@@ -488,7 +493,8 @@ function galleryPlayback(track, slides, status, show) {
   let playing = !reduceMotion.matches;
   let visible = false;
   let frame = 0;
-  const isRunning = () => playing && visible && !document.hidden;
+  let scrubPointer = null;
+  const isRunning = () => playing && visible && !document.hidden && !menuIsOpen();
 
   function sync() {
     const running = isRunning();
@@ -512,9 +518,26 @@ function galleryPlayback(track, slides, status, show) {
     timer.currentTime = 0;
     sync();
   }
-  const pause = () => setPlaying(false);
+  function pause() {
+    if (!playing) return;
+    setPlaying(false);
+    show(frame);
+  }
+  function finishScrubbing(event) {
+    if (event.pointerId !== scrubPointer) return;
+    scrubPointer = null;
+    picker.style.removeProperty('--gallery-scrub-frame');
+  }
 
   range.addEventListener('focus', pause);
+  range.addEventListener('pointerdown', event => {
+    pause();
+    scrubPointer = event.pointerId;
+    // Keep the native slider's coordinate system fixed until the pointer is released.
+    picker.style.setProperty('--gallery-scrub-frame', frame);
+  });
+  window.addEventListener('pointerup', finishScrubbing);
+  window.addEventListener('pointercancel', finishScrubbing);
   range.addEventListener('input', () => {
     pause();
     show(Number(range.value) - 1);
@@ -524,9 +547,18 @@ function galleryPlayback(track, slides, status, show) {
   track.addEventListener('wheel', event => {
     if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) pause();
   }, { passive: true });
-  toggle.addEventListener('click', () => setPlaying(!playing));
+  toggle.addEventListener('click', () => {
+    if (playing) pause();
+    else setPlaying(true);
+  });
   reduceMotion.addEventListener('change', event => { if (event.matches) pause(); });
   document.addEventListener('visibilitychange', sync);
+  if (menuToggle) {
+    new MutationObserver(() => {
+      sync();
+      if (menuIsOpen()) show(frame);
+    }).observe(menuToggle, { attributeFilter: ['aria-expanded'] });
+  }
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .5;
     sync();

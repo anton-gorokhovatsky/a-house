@@ -428,26 +428,40 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   margin-block-start: .18rem; margin-inline-start: auto;
 }
 .archive-gallery-picker {
-  --gallery-step: min(12px, calc(176px / var(--gallery-count)));
+  --gallery-step: 16px;
   --gallery-inset: 8px;
   position: relative; display: grid; align-items: center; min-block-size: 44px;
-}
-.archive-gallery-markers {
-  position: relative; display: grid; grid-auto-flow: column;
-  grid-auto-columns: var(--gallery-step); place-items: center;
-  block-size: 30px; padding-inline: var(--gallery-inset);
-  border-radius: 100vw; background: var(--ah-surface);
+  inline-size: calc(min(5, var(--gallery-count)) * var(--gallery-step) + 2 * var(--gallery-inset));
   color: var(--ink);
 }
-.archive-gallery-markers > span:not(.archive-gallery-progress) {
-  inline-size: min(4px, 55%); block-size: 4px; border-radius: 50%;
+.archive-gallery-picker::before {
+  content: ''; grid-area: 1 / 1; block-size: 30px;
+  border-radius: 100vw; background: var(--ah-surface);
+}
+.archive-gallery-window {
+  position: relative; grid-area: 1 / 1; overflow: clip;
+  block-size: 44px; margin-inline: var(--gallery-inset);
+  mask-image: linear-gradient(90deg, transparent, #000 21%, #000 79%, transparent);
+}
+.archive-gallery-markers {
+  position: absolute; inset-block: 0; inset-inline-start: 50%;
+  translate: calc((-.5 - var(--gallery-frame, 0)) * var(--gallery-step)) 0;
+  display: grid; grid-auto-flow: column;
+  grid-auto-columns: var(--gallery-step); place-items: center;
+}
+.archive-gallery-markers > span {
+  inline-size: 4px; block-size: 4px; border-radius: 50%;
   background: currentColor; opacity: .46;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .archive-gallery-picker:not(:has(input:active)) .archive-gallery-markers {
+    transition: translate .22s ease-out;
+  }
+}
 .archive-gallery-progress {
-  position: absolute;
-  inset-inline-start: calc(var(--gallery-inset) + (var(--gallery-frame, 0) + .5) * var(--gallery-step));
+  position: absolute; inset-inline-start: 50%;
   inset-block-start: 50%; translate: -50% -50%;
-  inline-size: min(18px, calc(var(--gallery-step) * 1.45)); block-size: 5px;
+  inline-size: 18px; block-size: 5px;
   border-radius: 100vw; overflow: hidden;
   background: color-mix(in srgb, var(--ink) 45%, var(--ah-surface));
 }
@@ -456,8 +470,9 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   background: currentColor; transform: scaleX(0); transform-origin: left center;
 }
 .archive-gallery-picker input {
-  appearance: none; position: absolute; inset-block: 0; inset-inline: var(--gallery-inset);
-  inline-size: calc(100% - 2 * var(--gallery-inset)); block-size: 100%; margin: 0;
+  appearance: none; position: absolute; inset-block: 0; inset-inline-start: 50%;
+  translate: calc((-.5 - var(--gallery-scrub-frame, var(--gallery-frame, 0))) * var(--gallery-step)) 0;
+  inline-size: calc(var(--gallery-count) * var(--gallery-step)); block-size: 100%; margin: 0;
   opacity: 0; cursor: pointer;
 }
 .archive-gallery-picker input::-webkit-slider-thumb {
@@ -466,7 +481,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .archive-gallery-picker input::-moz-range-thumb {
   inline-size: var(--gallery-step); block-size: 44px; border: 0;
 }
-.archive-gallery-picker:has(input:focus-visible) .archive-gallery-markers,
+.archive-gallery-picker:has(input:focus-visible)::before,
 .archive-gallery-playback:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .archive-gallery-playback {
   display: grid; place-items: center; inline-size: 44px; block-size: 44px;
