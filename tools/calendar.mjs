@@ -107,7 +107,7 @@ function renderFilters(events, calendar) {
     </nav>
     <nav class="calendar-venues" aria-label="Площадка события">
       <a href="${calendar}" data-calendar-venue="" aria-current="true">Все площадки</a>
-      ${places}
+      <div class="calendar-venue-options">${places}</div>
     </nav>
     <nav class="calendar-months" aria-label="Месяц события">
       <a href="${calendar}" data-calendar-month="" aria-current="true">Все месяцы</a>${choices}
