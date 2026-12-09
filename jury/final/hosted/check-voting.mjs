@@ -941,15 +941,26 @@ try {
       await reminder.waitFor({ state: 'visible' });
       const workUrl = page.url();
       const requestsBeforeJump = fault.saveRequests;
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const latePreview = await reminder.evaluateHandle(element => {
+        const spacer = document.createElement('div');
+        spacer.style.height = '680px';
+        element.querySelector('button').addEventListener('click', () => {
+          setTimeout(() => element.closest('form').before(spacer), 100);
+        }, { once: true });
+        return spacer;
+      });
       await act(reminder.getByRole('button', { name: 'К кнопке сохранения' }));
       assert.equal(page.url(), workUrl);
       assert.equal(fault.saveRequests, requestsBeforeJump);
-      await page.waitForFunction(() => {
+      await page.waitForFunction(preview => {
         const button = document.activeElement;
-        if (!button?.matches('.save-ballot')) return false;
+        if (!preview.isConnected || !button?.matches('.save-ballot')) return false;
         const bounds = button.getBoundingClientRect();
         return bounds.top >= 0 && bounds.bottom <= innerHeight;
-      });
+      }, latePreview);
+      await latePreview.evaluate(preview => preview.remove());
+      await latePreview.dispose();
       const retryGuide = page.locator('.criterion-final summary');
       const retryNominations = page.getByRole('button', { name:'Критерии номинаций' });
       await act(retryGuide);

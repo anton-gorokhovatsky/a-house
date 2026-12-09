@@ -220,6 +220,32 @@ function updateSaveReminder(form, draft, saved, criteria) {
   reminder.hidden = !form.querySelector('.save-ballot') || draft.conflict || !hasScores || sameBallot(draft, saved, criteria);
 }
 
+function scrollToSave(button) {
+  const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const reveal = () => button.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'instant' });
+  button.focus({ preventScroll: true });
+  reveal();
+  if (!smooth) return;
+
+  // PDF previews above the form can finish loading during a native scroll.
+  let position = button.getBoundingClientRect().top + scrollY;
+  const interaction = new AbortController();
+  const stop = () => interaction.abort();
+  const layout = new ResizeObserver(() => {
+    if (document.activeElement !== button) return stop();
+    const current = button.getBoundingClientRect().top + scrollY;
+    if (Math.abs(position - current) < 1) return;
+    position = current;
+    reveal();
+  });
+  interaction.signal.addEventListener('abort', () => layout.disconnect(), { once: true });
+  button.addEventListener('blur', stop, { once: true, signal: interaction.signal });
+  for (const type of ['pointerdown', 'wheel', 'touchmove', 'keydown', 'hashchange']) {
+    window.addEventListener(type, stop, { once: true, passive: true, signal: interaction.signal });
+  }
+  layout.observe(document.body);
+}
+
 function answersFor(answers, criteria) {
   return Object.fromEntries(criteria.filter(({ key }) => Object.hasOwn(answers, key)).map(({ key }) => [key, answers[key]]));
 }
@@ -394,9 +420,7 @@ export class FinalVoting {
     form.querySelector('.ballot-save-jump')?.addEventListener('click', () => {
       const button = form.querySelector('.save-ballot');
       if (!button || button.disabled) return;
-      const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches;
-      button.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'instant' });
-      button.focus({ preventScroll: true });
+      scrollToSave(button);
     });
     form.addEventListener('input', event => {
       const input = event.target;
