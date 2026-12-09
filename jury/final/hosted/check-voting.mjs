@@ -944,10 +944,12 @@ try {
       await act(reminder.getByRole('button', { name: 'К кнопке сохранения' }));
       assert.equal(page.url(), workUrl);
       assert.equal(fault.saveRequests, requestsBeforeJump);
-      assert.ok(await submit.evaluate(button => {
+      await page.waitForFunction(() => {
+        const button = document.activeElement;
+        if (!button?.matches('.save-ballot')) return false;
         const bounds = button.getBoundingClientRect();
-        return document.activeElement === button && bounds.top >= 0 && bounds.bottom <= innerHeight;
-      }));
+        return bounds.top >= 0 && bounds.bottom <= innerHeight;
+      });
       const retryGuide = page.locator('.criterion-final summary');
       const retryNominations = page.getByRole('button', { name:'Критерии номинаций' });
       await act(retryGuide);

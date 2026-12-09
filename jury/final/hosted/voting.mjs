@@ -394,7 +394,8 @@ export class FinalVoting {
     form.querySelector('.ballot-save-jump')?.addEventListener('click', () => {
       const button = form.querySelector('.save-ballot');
       if (!button || button.disabled) return;
-      button.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      button.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'instant' });
       button.focus({ preventScroll: true });
     });
     form.addEventListener('input', event => {
