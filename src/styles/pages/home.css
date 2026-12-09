@@ -40,14 +40,18 @@
 .home-page #t-header.home-masthead[data-nav-ready] { position: sticky; inset-block-start: 0; }
 html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; }
 .home-header-inner {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
   gap: .25rem clamp(1.25rem, 3.2vw, 3.5rem); max-inline-size: var(--measure);
   margin-inline: auto; padding: .6rem var(--edge);
 }
 .home-page #t-header .home-wordmark { min-inline-size: 0; margin: 0; line-height: 0; }
 .home-page #t-header .site-header-brand { max-inline-size: 100%; }
 .home-wordmark img { display: block; width: clamp(96px, 9vw, 154px); height: auto; filter: invert(1); }
-.home-navigation-group { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem var(--menu-link-gap); }
+.home-navigation-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem var(--menu-link-gap); }
+.home-header-inner > :is(.home-navigation-group, .home-index-link) {
+  /* The smaller labels need a slight lift against the edge of the SVG lettering. */
+  position: relative; inset-block-start: -.1em;
+}
 .home-page #t-header :is(.site-menu-toggle, .home-index-link) {
   min-inline-size: 44px; min-block-size: 44px; place-items: center;
   inline-size: auto; block-size: auto; padding: 0;
@@ -126,6 +130,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page #t-header :is(.site-main-navigation, .site-menu-grid) ul {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--menu-link-gap);
 }
+.home-page #t-header .site-main-navigation ul { align-items: baseline; }
 .site-menu-columns {
   display: grid; align-items: start; row-gap: .85rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8em, 42%)), 1fr));
