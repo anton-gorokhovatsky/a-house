@@ -99,9 +99,7 @@ const questionnaire = [
 ];
 
 const questionGroups = new Map(questionnaire.map(group => [group.id, group]));
-const questionOrder = ['interests', 'participation', 'profile', 'contact', 'introductions'];
-// Retain previous answers for drafts and retries. Text controls reset with the rest of the form.
-const retainedQuestions = questionGroups.get('about').fields;
+const questionOrder = ['interests', 'participation', 'about', 'profile', 'contact', 'introductions'];
 
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
@@ -193,7 +191,7 @@ export function renderPrivateActivationForm(settings) {
   return `<form class="membership-form private-form" method="dialog" novalidate autocomplete="${live ? 'on' : 'off'}" data-private-form data-receiver="${escape(settings?.action ?? '')}" data-mode="${live ? 'live' : settings?.test ? 'test' : 'preview'}" data-messages="${messageData}" aria-labelledby="activation-title">
     <fieldset class="private-answers" data-private-answers>
       <legend class="screen-reader-only">Анкета A–Private</legend>
-      ${[channelQuestion, ...retainedQuestions].map(({ name }) => `<input name="${name}" hidden autocomplete="off">`).join('\n')}
+      <input name="${channelQuestion.name}" hidden autocomplete="off">
       <div class="private-communication-fields">
         <div class="private-contact-fields">
           <div class="membership-field">

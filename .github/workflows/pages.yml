@@ -40,15 +40,23 @@ jobs:
           node-version: 22
       - uses: actions/configure-pages@v5
       - run: npm ci --ignore-scripts
-      - run: node_modules/.bin/playwright-core install --with-deps webkit
-      - run: npm run build
-      - run: npm run check
-      - run: npm run check:browser
-      - run: npm run check:browser:webkit
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-          include-hidden-files: true
+      - parallel:
+          - name: Install WebKit
+            run: node_modules/.bin/playwright-core install --with-deps webkit
+          - name: Build and check the static site
+            run: |
+              npm run build
+              npm run check
+      - parallel:
+          - name: Check in Chromium
+            run: npm run check:browser
+          - name: Check in WebKit
+            run: npm run check:browser:webkit
+          - name: Upload Pages artifact
+            uses: actions/upload-pages-artifact@v5
+            with:
+              path: dist
+              include-hidden-files: true
   publish:
     needs: build
     runs-on: ubuntu-latest

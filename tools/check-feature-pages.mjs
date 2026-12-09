@@ -267,6 +267,9 @@ export async function checkPrivateActivation(page, url, activate) {
   const telegram = form.locator('[name="telegram"]');
   const email = form.locator('[name="email"]');
   const topics = form.locator('[name="topics"]');
+  const referral = form.locator('input[name="referral"]');
+  const membership = form.locator('select[name="membership"]');
+  assert.ok(await referral.isHidden() && await membership.isHidden());
   const communication = form.locator('.private-communication-fields');
   assert.deepEqual(await communication.locator('[name]').evaluateAll(fields => fields.map(field => field.name)),
     ['name', 'phone', 'telegram', 'email', 'invitations']);
@@ -280,15 +283,24 @@ export async function checkPrivateActivation(page, url, activate) {
   assert.ok(await email.isVisible() && await telegram.isVisible());
   await activate(disclosure);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The expanded disclosure must keep a transparent fill');
-  assert.match(await form.locator('.private-question-group > legend').first().innerText(), /Интерес к\s+A–House/u);
-  assert.equal(await form.locator('.private-question-group > legend').filter({ hasText: /^О вас$/u }).count(), 0);
-  assert.equal(await form.locator('input[hidden][name="referral"], input[hidden][name="membership"]').count(), 2);
+  const legends = await form.locator('.private-question-group > legend').allTextContents();
+  assert.deepEqual(legends.map(text => text.replace(/\s+/gu, ' ').trim()), [
+    'Интерес к A–House и программе', 'Участие в сообществе', 'О вас',
+    'Профессиональный профиль', 'Связь', 'Знакомство с участниками'
+  ]);
+  assert.ok(await referral.isVisible() && await membership.isVisible());
+  assert.equal(await form.locator('[name="referral"], [name="membership"]').count(), 2);
+  assert.ok(await referral.evaluate(field => !field.required) && await membership.evaluate(field => !field.required));
   await topics.fill('Архитектурные выставки');
+  await referral.fill('Резидент для проверки');
+  await membership.selectOption('A–Private');
   await activate(disclosure);
   assert.ok(await topics.isHidden());
   await page.reload();
   await activate(disclosure);
   assert.equal(await topics.inputValue(), 'Архитектурные выставки');
+  assert.equal(await referral.inputValue(), 'Резидент для проверки');
+  assert.equal(await membership.inputValue(), 'A–Private');
   await activate(disclosure);
   const receiver = await form.getAttribute('data-receiver');
   const agreementNote = form.locator('#private-agreement-note');
@@ -360,11 +372,6 @@ export async function checkPrivateActivation(page, url, activate) {
     assert.equal(submissions.length, 0);
     await email.fill('form-check@example.org');
     await invitations.check();
-    const retainedReferral = form.locator('input[hidden][name="referral"]');
-    await retainedReferral.evaluate(field => {
-      field.value = 'Ответ из предыдущей версии анкеты';
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-    });
     const unconfirmed = form.locator('[data-private-result]').filter({ hasText: 'Отправку не удалось подтвердить.' });
     await activate(submit);
     await unconfirmed.waitFor();
@@ -377,7 +384,8 @@ export async function checkPrivateActivation(page, url, activate) {
     assert.ok(await form.locator('[name="rules"]').isChecked());
     assert.ok(await invitations.isChecked());
     assert.equal(await channel.inputValue(), 'Telegram');
-    assert.equal(await retainedReferral.inputValue(), 'Ответ из предыдущей версии анкеты');
+    assert.equal(await referral.inputValue(), 'Резидент для проверки');
+    assert.equal(await membership.inputValue(), 'A–Private');
     for (const [field, value] of Object.entries(additionalContacts)) {
       assert.equal(await form.locator(`[name="${field}"]`).inputValue(), value);
     }
@@ -385,7 +393,8 @@ export async function checkPrivateActivation(page, url, activate) {
 
     const heading = confirmation.getByRole('heading', { name: 'Анкета получена', exact: true });
     await heading.waitFor();
-    assert.equal(await retainedReferral.inputValue(), '');
+    assert.equal(await referral.inputValue(), '');
+    assert.equal(await membership.inputValue(), '');
     assert.equal(submissions.length, 2);
     assert.equal(submissions[0], submissions[1], 'A retry must send the same reference, revision and answers after a lost response');
     const submitted = new URLSearchParams(submissions[1]);
@@ -399,7 +408,8 @@ export async function checkPrivateActivation(page, url, activate) {
       for (const [field, value] of Object.entries(additionalContacts)) assert.equal(submitted.get(field), value);
       assert.equal(submitted.get('email'), 'form-check@example.org');
       assert.equal(submitted.get('topics'), 'Архитектурные выставки');
-      assert.equal(submitted.get('referral'), 'Ответ из предыдущей версии анкеты');
+      assert.equal(submitted.get('referral'), 'Резидент для проверки');
+      assert.equal(submitted.get('membership'), 'A–Private');
     }
     await verifyFocus(page, heading);
     assert.ok(await confirmation.getByText('До встречи в A–House.', { exact: true }).isVisible());
