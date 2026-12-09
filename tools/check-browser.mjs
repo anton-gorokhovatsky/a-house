@@ -1707,25 +1707,29 @@ async function checkHomeRoutes(page, mobile) {
       Math.abs(firstHouse.left - house.left) < 1 && Math.abs(firstHouse.width - house.width) < 1,
       'The first house occupies the left column on the next row');
   }
-  const galleries = section('visit').locator('[data-gallery-arrows]');
+  const galleries = section('visit').locator('[data-gallery-playback]');
   assert.equal(await galleries.count(), 2);
   for (const gallery of await galleries.all()) {
     const track = gallery.locator('.archive-gallery-track');
     const total = await track.getByRole('img').count();
     const status = gallery.getByRole('status');
-    const previous = gallery.getByRole('button', {name:'Предыдущее фото'});
-    const next = gallery.getByRole('button', {name:'Следующее фото'});
+    const picker = gallery.getByRole('slider', {name:'Выбрать фото'});
+    const play = gallery.getByRole('button', {name:'Запустить автоперелистывание'});
+    const controlsSize = () => gallery.locator('.archive-gallery-controls').evaluate(el => {
+      const {x, width} = el.getBoundingClientRect();
+      return [x, width];
+    });
     assert.ok(total > 2);
-    assert.equal(await previous.getAttribute('aria-disabled'), 'true');
-    await next[mobile ? 'tap' : 'click']();
+    await track.press('Home');
+    assert.ok(await play.isVisible());
+    const first = await controlsSize();
+    const {width, height} = await picker.boundingBox();
+    await picker[mobile ? 'tap' : 'click']({position:{x:1.5 * width / total, y:height / 2}});
     await status.filter({hasText: '2 из ' + total}).waitFor();
-    if (mobile) await previous.tap();
-    else {
-      await track.press('End');
-      await status.filter({hasText: total + ' из ' + total}).waitFor();
-      assert.equal(await next.getAttribute('aria-disabled'), 'true');
-      await track.press('Home');
-    }
+    await track.press('End');
+    await status.filter({hasText: total + ' из ' + total}).waitFor();
+    assert.deepEqual(await controlsSize(), first, 'The gallery controls keep their position on two-digit frames');
+    await track.press('Home');
     await status.filter({hasText: '1 из ' + total}).waitFor();
   }
   const visitHeadingStyle = await headingStyle('#visit-heading');

@@ -450,6 +450,96 @@ if (partnerProjects) {
   });
 }
 
+function galleryPlayback(track, slides, status, show) {
+  const count = slides.length;
+  const picker = document.createElement('div');
+  picker.className = 'archive-gallery-picker';
+  picker.style.setProperty('--gallery-count', count);
+  const markers = document.createElement('span');
+  markers.className = 'archive-gallery-markers';
+  markers.setAttribute('aria-hidden', 'true');
+  for (let index = 0; index < count; index += 1) markers.append(document.createElement('span'));
+  const progress = document.createElement('span');
+  progress.className = 'archive-gallery-progress';
+  const fill = document.createElement('span');
+  progress.append(fill);
+  markers.append(progress);
+
+  const range = document.createElement('input');
+  range.type = 'range';
+  range.min = '1';
+  range.max = String(count);
+  range.value = '1';
+  range.setAttribute('aria-label', 'Выбрать фото');
+  range.setAttribute('aria-controls', track.id);
+  picker.append(markers, range);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'archive-gallery-playback';
+  toggle.setAttribute('aria-controls', track.id);
+  status.classList.add('screen-reader-only');
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const timer = fill.animate(
+    [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+    { duration: 6000, fill: 'both' }
+  );
+  let playing = !reduceMotion.matches;
+  let visible = false;
+  let frame = 0;
+  const isRunning = () => playing && visible && !document.hidden;
+
+  function sync() {
+    const running = isRunning();
+    if (running) {
+      slides[(frame + 1) % count].loading = 'eager';
+      timer.play();
+    } else timer.pause();
+    status.setAttribute('aria-live', running ? 'off' : 'polite');
+  }
+  function setPlaying(value) {
+    playing = value;
+    toggle.dataset.playing = String(playing);
+    toggle.setAttribute('aria-label', playing ? 'Пауза' : 'Запустить автоперелистывание');
+    sync();
+  }
+  function update(position) {
+    frame = position;
+    picker.style.setProperty('--gallery-frame', frame);
+    range.value = String(frame + 1);
+    range.setAttribute('aria-valuetext', status.textContent);
+    timer.currentTime = 0;
+    sync();
+  }
+  const pause = () => setPlaying(false);
+
+  range.addEventListener('focus', pause);
+  range.addEventListener('input', () => {
+    pause();
+    show(Number(range.value) - 1);
+  });
+  track.addEventListener('focus', pause);
+  track.addEventListener('pointerdown', pause, { passive: true });
+  track.addEventListener('wheel', event => {
+    if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) pause();
+  }, { passive: true });
+  toggle.addEventListener('click', () => setPlaying(!playing));
+  reduceMotion.addEventListener('change', event => { if (event.matches) pause(); });
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .5;
+    sync();
+  }, { threshold: .5 }).observe(track);
+  timer.onfinish = () => {
+    if (!isRunning()) return;
+    const next = (frame + 1) % count;
+    show(next, next !== 0 && !reduceMotion.matches ? 'smooth' : 'instant');
+  };
+  setPlaying(playing);
+  return { picker, toggle, update, pause };
+}
+
 for (const gallery of document.querySelectorAll('.archive-gallery')) {
   const track = gallery.querySelector('.archive-gallery-track');
   if (!track) continue;
@@ -462,7 +552,6 @@ for (const gallery of document.querySelectorAll('.archive-gallery')) {
   if (!track.hasAttribute('aria-label')) track.setAttribute('aria-label', 'Просмотр изображений');
   const controls = document.createElement('div');
   controls.className = 'archive-gallery-controls';
-  const useArrows = gallery.hasAttribute('data-gallery-arrows');
   const strip = document.createElement('div');
   strip.className = 'archive-gallery-thumbs';
   strip.setAttribute('role', 'group');
@@ -470,7 +559,10 @@ for (const gallery of document.querySelectorAll('.archive-gallery')) {
   const status = document.createElement('span');
   status.dataset.galleryStatus = '';
   status.setAttribute('role', 'status');
-  const thumbnails = useArrows ? [] : slides.map((slide, index) => {
+  const playback = gallery.hasAttribute('data-gallery-playback')
+    ? galleryPlayback(track, slides, status, show)
+    : null;
+  const thumbnails = playback ? [] : slides.map((slide, index) => {
     const pick = document.createElement('button');
     pick.type = 'button';
     pick.tabIndex = -1;
@@ -487,36 +579,23 @@ for (const gallery of document.querySelectorAll('.archive-gallery')) {
     strip.append(pick);
     return pick;
   });
-  const arrows = useArrows ? [
-    ['←', 'Предыдущее фото', -1],
-    ['→', 'Следующее фото', 1],
-  ].map(([icon, label, step]) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', label);
-    button.setAttribute('aria-controls', track.id);
-    button.textContent = icon;
-    button.addEventListener('click', () => show(current + step));
-    return button;
-  }) : [];
-  if (useArrows) controls.append(arrows[0], status, arrows[1]);
+  if (playback) controls.append(playback.picker, playback.toggle, status);
   else controls.append(strip, status);
   gallery.append(controls);
   let current = -1;
-  function show(index) {
+  function show(index, behavior = 'instant') {
     const position = Math.max(0, Math.min(slides.length - 1, index));
-    track.scrollTo({ left: position * track.clientWidth, behavior: 'instant' });
-    update();
+    track.scrollTo({ left: position * track.clientWidth, behavior });
+    if (behavior === 'instant') update();
   }
   const update = () => {
     if (!track.clientWidth) return;
     const position = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
     if (position === current) return;
     status.textContent = (position + 1) + ' из ' + slides.length;
-    if (useArrows) {
+    if (playback) {
       current = position;
-      arrows[0].setAttribute('aria-disabled', String(current === 0));
-      arrows[1].setAttribute('aria-disabled', String(current === slides.length - 1));
+      playback.update(position);
       return;
     }
     if (current >= 0) {
@@ -534,11 +613,12 @@ for (const gallery of document.querySelectorAll('.archive-gallery')) {
   };
   gallery.addEventListener('keydown', event => {
     const origin = thumbnails.indexOf(event.target);
-    if (event.target !== track && origin < 0 && !arrows.includes(event.target)) return;
+    if (event.target !== track && origin < 0) return;
     const start = origin < 0 ? current : origin;
     const next = { ArrowLeft: start - 1, ArrowRight: start + 1, Home: 0, End: slides.length - 1 }[event.key];
     if (next === undefined) return;
     event.preventDefault();
+    playback?.pause();
     const index = Math.max(0, Math.min(slides.length - 1, next));
     show(index);
     if (origin >= 0) thumbnails[index].focus({ preventScroll: true });

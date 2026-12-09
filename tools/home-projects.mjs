@@ -17,7 +17,7 @@ export function renderVenueHours({ name, hours, cafe }) {
 }
 
 export function renderVenueGallery(key, { label, credit, images }) {
-  return `<figure class="home-place-media archive-gallery" data-gallery-arrows>
+  return `<figure class="home-place-media archive-gallery" data-gallery-playback>
     <div class="archive-gallery-track" id="visit-${escape(key)}-photos" role="group" aria-label="${escape(label)}" tabindex="0">
       ${images.map(({ file, small, width, height, alt }) => `<img
         src="@@ROOT@@media/${escape(small)}"
