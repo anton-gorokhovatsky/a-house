@@ -937,6 +937,17 @@ try {
       assert.equal(await page.locator(onlyCriterion + ':checked').inputValue(), String(answers[criterionKey]));
       assert.equal((await sheet(login)).ballots.some(b => b.work_id === id), false);
       const submit = page.locator('.save-ballot');
+      const reminder = page.locator('.ballot-save-reminder');
+      await reminder.waitFor({ state: 'visible' });
+      const workUrl = page.url();
+      const requestsBeforeJump = fault.saveRequests;
+      await act(reminder.getByRole('button', { name: 'К кнопке сохранения' }));
+      assert.equal(page.url(), workUrl);
+      assert.equal(fault.saveRequests, requestsBeforeJump);
+      assert.ok(await submit.evaluate(button => {
+        const bounds = button.getBoundingClientRect();
+        return document.activeElement === button && bounds.top >= 0 && bounds.bottom <= innerHeight;
+      }));
       const retryGuide = page.locator('.criterion-final summary');
       const retryNominations = page.getByRole('button', { name:'Критерии номинаций' });
       await act(retryGuide);
@@ -952,6 +963,7 @@ try {
       if (mobile) await submit.tap();
       else await page.keyboard.press('Enter');
       await failed();
+      assert.ok(await reminder.isVisible());
       assert.equal((await sheet(login)).ballots.some(b => b.work_id === id), false);
       assert.ok(await originalForm.evaluate(form => form === document.querySelector('#voting form')));
       await originalForm.dispose();
@@ -976,6 +988,7 @@ try {
       await act(submit);
       await page.getByText('Оценка сохранена.', { exact:true }).waitFor();
       assert.equal(fault.saveRequests, requestsBeforeLostReply + 1, 'A lost reply is confirmed by reading, without another write');
+      assert.ok(await reminder.isHidden());
       const savedBallot = (await sheet(login)).ballots.find(b => b.work_id === id);
       assert.equal(savedBallot.revision, 1);
       assert.deepEqual(savedBallot.nomination_keys, ['statement','scale']);

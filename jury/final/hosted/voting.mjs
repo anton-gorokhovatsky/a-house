@@ -181,13 +181,15 @@ function field(criterion, position, answers, standardScale, updated, regulations
     : criterion.key === 'concept' ? conceptGuide(weightNote) : '';
   const controls = '<div class="score-choices">' + choices + '</div>' + site;
   if (updated) {
+    const reminder = position === 1 ? '<p class="ballot-save-reminder" hidden>Оценка ещё не сохранена. ' +
+      '<button class="ballot-save-jump" type="button">К кнопке сохранения</button></p>' : '';
     const number = String(position).padStart(2, '0');
     const title = technical ? technicalTitle : criterion.key === 'concept' ? criterionTitles.concept : criterion.label;
     const headingId = 'criterion-' + key;
     return '<fieldset class="criterion criterion-final" aria-labelledby="' + headingId + '"><div class="criterion-layout">' +
       '<span class="criterion-number" data-edges aria-hidden="true">' + escape(number) + '</span>' +
       '<div class="criterion-main"><h3 id="' + headingId + '"><criterion-title>' + escape(title) + '</criterion-title></h3>' +
-      (technical ? '<p class="criterion-scope">' + escape(technicalScope) + '</p>' : '') + specialScale + controls +
+      (technical ? '<p class="criterion-scope">' + escape(technicalScope) + '</p>' : '') + specialScale + controls + reminder +
       '<div class="score-scale">' + scaleValues(scale, { name: feasibility ? 'Шкала реализуемости' : 'Шкала оценки концепции' }) +
       '</div></div></div></fieldset>';
   }
@@ -209,6 +211,13 @@ function sameBallot(a, b, criteria) {
   return b && a.comment === b.comment && Array.isArray(submitted) && Array.isArray(saved) &&
     submitted.length === saved.length && submitted.every((key, index) => key === saved[index]) &&
     criteria.every(({ key }) => a.answers[key] === b.answers[key]);
+}
+
+function updateSaveReminder(form, draft, saved, criteria) {
+  const reminder = form.querySelector('.ballot-save-reminder');
+  if (!reminder) return;
+  const hasScores = criteria.every(({ key }) => Object.hasOwn(draft.answers, key));
+  reminder.hidden = !form.querySelector('.save-ballot') || draft.conflict || !hasScores || sameBallot(draft, saved, criteria);
 }
 
 function answersFor(answers, criteria) {
@@ -381,6 +390,13 @@ export class FinalVoting {
     const form = region.querySelector('form');
     const feedback = form.querySelector('[role="status"]');
     feedback.textContent = displayText(message);
+    updateSaveReminder(form, draft, saved, this.data.criteria);
+    form.querySelector('.ballot-save-jump')?.addEventListener('click', () => {
+      const button = form.querySelector('.save-ballot');
+      if (!button || button.disabled) return;
+      button.scrollIntoView({ block: 'center', behavior: 'instant' });
+      button.focus({ preventScroll: true });
+    });
     form.addEventListener('input', event => {
       const input = event.target;
       if (input.name === 'comment') draft.comment = input.value;
@@ -402,6 +418,7 @@ export class FinalVoting {
         draft.message = message;
         feedback.textContent = displayText(message);
       }
+      updateSaveReminder(form, draft, latest, this.data.criteria);
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
@@ -510,8 +527,10 @@ export class FinalVoting {
         } else {
           target.querySelector('.ballot-fields').disabled = false;
           save.disabled = false;
-          save.textContent = saveLabel(this.saved.has(id));
+          const saved = this.saved.get(id);
+          save.textContent = saveLabel(saved);
           save.style.removeProperty('min-block-size');
+          updateSaveReminder(save.form, draft, saved, this.data.criteria);
         }
         const feedback = target.querySelector('.ballot-feedback');
         if (feedback) {

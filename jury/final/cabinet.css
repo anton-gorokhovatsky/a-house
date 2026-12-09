@@ -222,7 +222,7 @@ h1, h2 { font-family: var(--display-face); font-weight: 400; letter-spacing: nor
 .ballot small { font-size: .9rem; font-weight: normal; }
 .ballot .scale { margin: .5rem 0; }
 .ballot .scale[open] { margin-block-end: 1.65em; }
-:is(.scale > summary, .ballot-rules, .ballot-reference-toggle) { padding-block: .65rem; cursor: pointer; width: fit-content; min-height: 2.75rem; }
+:is(.scale > summary, .ballot-rules, .ballot-reference-toggle, .ballot-save-jump) { padding-block: .65rem; cursor: pointer; width: fit-content; min-height: 2.75rem; }
 .scale > summary {
   display: grid;
   grid-template-columns: .55em minmax(0, 1fr);
@@ -297,7 +297,7 @@ criterion-title .whole-word { white-space: nowrap; }
 .score-choice input, .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .score-choice span { --control-inset: .45rem; --label-shift: .045em; display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding-inline: var(--control-inset); color: #161722; background: #fff; border: 1px solid #747b8d; }
 .score-choice input:checked + span { color: #fff; background: #20263a; border-color: #20263a; }
-.score-choice input:focus-visible + span, .ballot :is(summary, .ballot-reference-toggle):focus-visible, .ballot textarea:focus-visible { outline: .18rem solid #315cc0; outline-offset: .15rem; }
+.score-choice input:focus-visible + span, .ballot :is(summary, .ballot-reference-toggle, .ballot-save-jump):focus-visible, .ballot textarea:focus-visible { outline: .18rem solid #315cc0; outline-offset: .15rem; }
 .no-site { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; width: fit-content; line-height: 1.4; }
 .no-site input { margin: 0; }
 .comment-label { display: block; margin-bottom: .5rem; }
@@ -545,7 +545,7 @@ body:has(.sheet-dialog[open]) { overflow: hidden; }
 
 @media (hover: hover) and (pointer: fine) {
   .primary:not(:disabled):hover { background-color: #32374d; }
-  :is(.return, .work-link, .ranking a, .ballot a, .ballot summary, .ballot-reference-toggle):hover {
+  :is(.return, .work-link, .ranking a, .ballot a, .ballot summary, .ballot-reference-toggle, .ballot-save-jump):hover {
     color: #273e72;
     text-decoration: underline;
     text-decoration-thickness: .1em;
@@ -903,7 +903,7 @@ body:has(.sheet-dialog[open]) { overflow: hidden; }
 .criterion-scope { margin-block-start: var(--ballot-field-gap); font-size: var(--ballot-meta-size); line-height: 1.35; }
 .criterion-main .scale { margin-block: var(--ballot-field-gap) 0; }
 .ballot-final .scale[open] { margin-block-end: 0; }
-.ballot-final :is(.scale > summary, .ballot-rules, .ballot-reference-toggle) {
+.ballot-final :is(.scale > summary, .ballot-rules, .ballot-reference-toggle, .ballot-save-jump) {
   text-decoration: underline;
   text-underline-offset: .14em;
   border-radius: var(--control-corner);
@@ -994,7 +994,13 @@ body:has(.sheet-dialog[open]) { overflow: hidden; }
 .ballot-references .ballot-rules { display: inline-flex; align-items: center; }
 .nomination-reference { margin-block-start: var(--work-group-gap); }
 #nomination-instruction { margin-block-end: var(--ballot-field-gap); color: #414859; }
-.ballot-reference-toggle {
+.ballot-save-reminder:not([hidden]) {
+  color: #414859;
+  font-size: var(--ballot-meta-size);
+  line-height: 1.35;
+  margin-block-start: var(--ballot-field-gap);
+}
+:is(.ballot-reference-toggle, .ballot-save-jump) {
   border: 0;
   background: none;
   color: inherit;
