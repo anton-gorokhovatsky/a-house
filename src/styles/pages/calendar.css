@@ -1,5 +1,6 @@
 .calendar-page {
   --calendar-filter-block-padding: .4em;
+  --calendar-filter-label-offset: .055em;
   --calendar-filter-radius: .25em;
   width: 100%;
   min-width: 0;
@@ -45,7 +46,8 @@
 }
 .calendar-page :is(#calendar-filters a, .calendar-period select) {
   min-block-size: 44px;
-  padding-block: var(--calendar-filter-block-padding);
+  padding-block: calc(var(--calendar-filter-block-padding) + var(--calendar-filter-label-offset))
+    calc(var(--calendar-filter-block-padding) - var(--calendar-filter-label-offset));
   padding-inline-start: .45em;
   border-radius: var(--calendar-filter-radius);
 }
@@ -87,7 +89,7 @@
   block-size: .45em;
   border: solid currentColor;
   border-width: 0 1px 1px 0;
-  transform: translateY(-70%) rotate(45deg);
+  transform: translateY(-80%) rotate(45deg);
   pointer-events: none;
 }
 .calendar-period select {
