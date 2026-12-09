@@ -69,12 +69,12 @@ function eventCard(event, today, base, featured) {
       <p class="home-meta"><span>${scheduleDate(event, dateLine(event, today))}</span> <span class="home-event-venue">${esc(event.shortVenue || event.venue)}</span></p>
       <div class="home-event-info">
         <h3 id="${esc(heading)}"><a class="home-event-link" href="${esc(href)}">${esc(event.title)}</a></h3>
+        ${eventPhoto(event.homeCover, base, featured)}
         <p>${esc(event.summary)}</p>
       </div>
     </div>
     ${event.address ? '<p class="home-detail">' + esc(event.address) + '.</p>' : ''}
     ${admission ? '<p class="home-event-price">' + admission + '</p>' : ''}
-    ${eventPhoto(event.homeCover, base, featured)}
   </article>`;
 }
 

@@ -71,7 +71,6 @@
         <div class="site-menu-utilities">
           <ul class="home-menu-about">
             <li><a href="@@ROOT@@about/">Об A–House</a></li>
-            <li><a href="#t-footer">Контакты</a></li>
           </ul>
           <section class="menu-visit site-menu-wide-label" aria-labelledby="site-menu-visit-label">
             <h2 id="site-menu-visit-label">Как добраться</h2>
@@ -80,6 +79,16 @@
               <li><a href="{{venue.entrepreneur.map}}"><span>{{venue.entrepreneur.name}}</span> <span>{{venue.entrepreneur.address}}</span></a></li>
             </ul>
           </section>
+          <div class="menu-contact-row">
+            <section class="menu-email" aria-labelledby="menu-email-label">
+              <h2 id="menu-email-label">Как связаться</h2>
+              <a href="mailto:{{contactEmail}}"><span>{{menuEmailLabel}}</span> <span>Написать на почту</span></a>
+            </section>
+            <section class="menu-telegram" aria-labelledby="menu-telegram-label">
+              <h2 id="menu-telegram-label">Наши Telegram‑каналы</h2>
+              <ul><!-- MENU TELEGRAM LINKS --></ul>
+            </section>
+          </div>
         </div>
       </div>
     </div>

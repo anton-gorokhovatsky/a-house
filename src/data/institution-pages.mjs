@@ -14,6 +14,15 @@ export const pressHistory = 'За 2023–2026 годы вышли 27 газет 
 export const partnershipEmail = 'partners@ahouseproject.com';
 const partners = 'mailto:' + partnershipEmail;
 
+export const publicContacts = {
+  officeEmail: 'hello@ahouseproject.com',
+  telegramChannels: [
+    link('A–House', 'https://t.me/ahouseproject'),
+    link('A–House On Air', 'https://t.me/ahouseonair'),
+    link('A–House Kids', 'https://t.me/ahousekids')
+  ]
+};
+
 // Присланная папка Дома A–House, серии Дианы Вешкурцевой и Варвары Топленниковой.
 const houseCredit = 'Фото Дианы Вешкурцевой';
 const housePhotos = {

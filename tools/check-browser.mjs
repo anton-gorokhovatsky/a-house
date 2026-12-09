@@ -1114,7 +1114,7 @@ async function checkSiteMapMarkAlignment(toggle) {
         for (let x = left; x < right; x++) {
           const index = 4 * (y * canvas.width + x);
           const red = pixels[index], green = pixels[index + 1], blue = pixels[index + 2];
-          // Measure the neutral letter and mark independently of the blue underline.
+          // Measure only the neutral ink of the label and indicator.
           if (Math.max(red, green, blue) - Math.min(red, green, blue) > 24 || Math.abs(red - pixels[0]) < 96) continue;
           first = Math.min(first, y);
           last = y;
@@ -1160,8 +1160,12 @@ async function checkEnlargedMenu(page) {
     }), `The search form must not obscure focus on ${await link.innerText()}`);
   }
   await page.setViewportSize(viewport);
-  await menu.getByRole('link', { name: 'Контакты' }).press('Enter');
+  const officeLink = menu.getByRole('link', { name: /Написать на почту/ });
+  assert.ok(await officeLink.isVisible());
+  assert.equal(await officeLink.getAttribute('href'), await page.locator('.home-footer-office a').getAttribute('href'));
+  await page.keyboard.press('Escape');
   const documents = page.getByRole('navigation', { name: 'Документы' });
+  await documents.scrollIntoViewIfNeeded();
   assert.equal(await documents.getByRole('link').count(), 4);
   assert.ok(await documents.getByRole('link').last().isVisible());
   const numbersFit = await page.locator('.footer-registration dd').evaluateAll(async values => {
@@ -1775,15 +1779,13 @@ async function checkHomeRoutes(page, mobile) {
   assert.ok(await page.locator('#print-archive .press-file').first().isVisible());
   if (!mobile) {
     const current = page.locator('.site-main-navigation a[aria-current]');
-    const decoration = control => control.evaluate(element => {
-      const { textDecorationLine, textDecorationThickness, textUnderlineOffset } = getComputedStyle(element);
-      return { textDecorationLine, textDecorationThickness, textUnderlineOffset };
-    });
     await menu.press('Enter');
     assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-    assert.deepEqual(await decoration(menu.getByText('Всё меню', { exact: true })), await decoration(current),
-      'The open menu and neighbouring current section share underline geometry');
+    assert.equal(await current.evaluate(link => getComputedStyle(link).textDecorationLine), 'underline');
+    assert.equal(await menu.evaluate(toggle => getComputedStyle(toggle).textDecorationLine), 'none');
     await page.keyboard.press('Escape');
+    assert.ok(await menu.evaluate(toggle => toggle.matches(':focus-visible') && getComputedStyle(toggle).outlineStyle !== 'none'),
+      'Closing the map returns visible keyboard focus to the toggle');
   }
   await page.goBack();
   assert.equal(await page.locator('#t-header a[href="' + new URL('archive/', url).pathname +
@@ -1818,11 +1820,8 @@ async function checkHomeRoutes(page, mobile) {
   assert.ok(await menuLabel.isVisible() && await indicator.isVisible());
   assert.deepEqual(await menuLabel.boundingBox(), menuLabelClosed, 'Opening the menu keeps its visible name in place');
   assert.deepEqual(await indicator.boundingBox(), indicatorClosed, 'The close mark occupies the original disclosure indicator');
-  const menuEdge = await indexRoutes.evaluate(element => getComputedStyle(element).borderBlockEndColor);
-  assert.deepEqual(await menuLabel.evaluate(label => {
-    const style = getComputedStyle(label);
-    return [style.textDecorationLine, style.textDecorationColor];
-  }), ['underline', menuEdge], 'The expanded menu label uses the panel’s line color');
+  assert.equal(await menuLabel.evaluate(label => getComputedStyle(label).textDecorationLine), 'none',
+    'The expanded menu label relies on the close mark');
   assert.equal(await page.getByRole('button', {name:'Всё меню', exact:true, expanded:true}).count(), 1);
   assert.equal(await secondary.count(), 5);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
@@ -1835,6 +1834,9 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await mapCalendar.getAttribute('href'), base + 'calendar/');
   assert.equal(await indexRoutes.locator('.site-index-navigation').isVisible(), !mobile);
   assert.equal(await indexRoutes.locator('.menu-visit a:visible').count(), mobile ? 0 : 2);
+  const destinations = links => links.evaluateAll(anchors => anchors.map(link => link.getAttribute('href')));
+  assert.deepEqual(await destinations(indexRoutes.locator('.menu-telegram a')),
+    await destinations(page.locator('#t-footer .footer-channels a')));
   if (mobile) {
     const firstRoutes = await indexRoutes.evaluate(map => {
       const field = map.querySelector('input[type="search"]');
@@ -1890,7 +1892,7 @@ async function checkHomeRoutes(page, mobile) {
     assert.ok(await menu.evaluate(el => el === document.activeElement), 'Escape must return focus to the menu toggle');
     assert.equal(await page.locator('#site-content').evaluate(el => el.inert), false);
     await menu.press('Enter');
-    await indexRoutes.getByRole('link', { name: 'Контакты', exact: true }).focus();
+    await indexRoutes.locator('.menu-telegram a:visible').last().focus();
     await page.keyboard.press('Tab');
     assert.ok(await page.locator('#site-content').evaluate(el => el.contains(document.activeElement)),
       'Tab past the last map control must continue into the page');
