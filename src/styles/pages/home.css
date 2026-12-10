@@ -92,7 +92,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-page #t-header[data-nav-ready] .site-navigation {
   position: absolute; inset: 100% 0 auto; z-index: 1;
   max-block-size: calc(100dvh - var(--site-header-height));
-  box-sizing: border-box; border-block-end: 2px solid var(--ah-accent-line);
+  box-sizing: border-box;
   overflow: auto; overscroll-behavior: contain;
 }
 .home-page #t-header.home-masthead .site-menu-toggle[aria-expanded="true"] { text-decoration: none; }
@@ -279,6 +279,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   text-decoration-color: var(--link-underline-color);
 }
 
+.home-program { --home-program-columns: repeat(2, minmax(0, 1fr)); }
 .home-program-head { margin-bottom: clamp(1rem, 2.1vw, 2rem); }
 .home-feature {
   display: grid; grid-template-columns: minmax(0,1.85fr) minmax(0,1fr); grid-template-areas: 'heading heading' 'photo visit';
@@ -312,7 +313,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 .home-feature-slot:not([hidden]) + .home-season { margin-top: var(--group); }
 .home-program-links { display: flex; flex-wrap: wrap; gap: 0 1.45rem; margin-top: clamp(.85rem, 1.8vw, 1.65rem); }
 .home-program-links a { display: inline-block; align-content: center; min-height: 44px; }
-.home-events { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: var(--group); }
+.home-events { display: grid; grid-template-columns: var(--home-program-columns); align-items: start; gap: var(--group); }
 /* Count the feature among the five events and preserve direct links to other events. */
 [data-home-events] > article:nth-child(n + 6 of :not([hidden])):not(:target, :has(:target)),
 .home-feature-slot:not([hidden]) + .home-season [data-home-events] > article:nth-child(n + 5 of :not([hidden])):not(:target, :has(:target)) {
@@ -361,6 +362,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-feature-slot .home-event-photo { grid-column: 1 / -1; }
   .home-feature-slot .home-event-photo { order: 1; }
   .home-feature-slot .home-event:has(.home-event-photo-contained) {
+    grid-template-columns: var(--home-program-columns);
     grid-template-areas: "when photo" "title photo" "summary photo" "detail photo" "admission photo";
     grid-template-rows: repeat(4, min-content) auto;
   }
@@ -373,7 +375,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-page .home-feature-slot .home-event-photo { margin-block: .72rem .8rem; }
   .home-feature-slot .home-event-photo img { aspect-ratio: 1.6; max-block-size: 34svh; }
 }
-.home-feature-slot .home-event-photo-contained { inline-size: min(100%, 40rem, var(--home-photo-max-width)); }
+.home-feature-slot .home-event-photo-contained { inline-size: min(100%, var(--home-photo-max-width)); }
 .home-feature-slot .home-event-photo-contained img { aspect-ratio: auto; max-block-size: none; object-fit: contain; }
 
 .home-friend-promo-inner {
@@ -889,6 +891,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-ways.home-overview-only { display: none; }
 }
 @media(max-width:48em) {
+  .home-program { --home-program-columns: minmax(0, 1fr); }
   .home-program-head { margin-bottom: .65rem; gap: .1rem 1rem; }
   .home-feature-slot .home-feature {
     grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "heading" "visit" "report"; gap: 0;
@@ -909,7 +912,6 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   .home-page .home-feature-slot a.home-action { --action-block-space: .54em; margin-block-start: .58rem; }
   .home-places, .home-ways { grid-template-columns: minmax(0,1fr); }
   .home-season { container: home-season / inline-size; }
-  .home-events { grid-template-columns: minmax(0,1fr); }
   .home-ways ul { display: grid; align-items: start; gap: .15rem; }
 }
 @container home-season (max-width: 13em) {

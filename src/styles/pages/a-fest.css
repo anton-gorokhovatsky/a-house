@@ -12,9 +12,9 @@
 }
 .fest-opening { gap: var(--story-gap) var(--group); }
 .fest-intro h1 { margin: 0; }
+.fest-intro :is(.fest-lede, .section-lead) { max-inline-size: 41ch; }
 .home-page .fest-intro .fest-lede {
   margin-block-start: .55em;
-  max-inline-size: 41ch;
   font: var(--reading-weight) var(--type-lead)/1.38 var(--pro-text);
   text-wrap: pretty;
 }

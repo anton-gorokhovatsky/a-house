@@ -29,6 +29,12 @@
   hyphens: manual;
   overflow-wrap: break-word;
 }
+.home-page .home-editorial .section-title:has(+ .section-lead) { margin-block-end: 0; }
+.home-page .home-editorial .section-title + .section-lead {
+  margin-block-start: clamp(.75rem, 1.1vw, 1.25rem);
+  font: var(--reading-weight) var(--type-lead)/var(--leading-lead) var(--pro-text);
+  text-wrap: pretty;
+}
 .home-editorial:not(.editorial-document) :is(.home-meta, .home-kicker, .home-section-head > a, .home-links, .home-section-tail, .home-action, figcaption, .press-page-links, .institution-links, .book-preview),
 .publication-reader :is(.publication-meta, figcaption, .publication-issue) {
   font-family: var(--text);

@@ -49,8 +49,10 @@
   text-decoration-color: var(--link-underline-color);
 }
 .home-page :is(.press-page,.partnership-stories) header > p, .editorial-missing p {
-  max-width: 64ch; font-size: var(--type-lead);
-  line-height: var(--leading-lead); text-wrap: pretty;
+  max-width: 64ch;
+}
+.home-page :is(.press-page,.partnership-stories) header > p:not(.section-lead), .editorial-missing p {
+  font-size: var(--type-lead); line-height: var(--leading-lead); text-wrap: pretty;
 }
 .press-page section, .partnership-stories section { margin-block-start: var(--chapter); }
 .press-page :is(#books, #books-heading, #periodicals, #distribution, #print-archive, #a-focus-stories, #press-interview) { scroll-margin-block-start: 1rem; }

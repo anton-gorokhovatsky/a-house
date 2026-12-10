@@ -157,7 +157,7 @@ async function renderListing(listing, { printEditions, getPrintFileSize }) {
   else content = `<p class="journal-no-results">Пока нет публикаций в рубрике «${escape(title)}».</p>`;
   return `<main id="site-content" class="home-editorial journal-page" tabindex="-1" data-restore-fragment>
     <header class="journal-masthead">
-      <div><h1 class="section-title">A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>
+      <div><h1 class="section-title">A–News</h1><p class="section-lead">Журнал A–House об архитектуре, дизайне и культуре.</p></div>
     </header>
     ${listingNavigation(listing)}
     ${cover ? frontCover(cover) : ''}

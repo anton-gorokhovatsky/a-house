@@ -14,11 +14,7 @@
 }
 .index-intro { grid-area: intro; }
 .index-intro h1 { margin: 0; }
-.home-page .index-intro p {
-  max-inline-size: 41ch;
-  margin-block-start: .55em;
-  font: var(--reading-weight) var(--type-lead)/1.38 var(--pro-text);
-}
+.home-page .index-intro p { max-inline-size: 41ch; }
 .index-destinations {
   grid-area: destinations;
   display: grid;

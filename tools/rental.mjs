@@ -37,7 +37,7 @@ function rentalOverview() {
   return `<header class="rental-opening">
     <a class="rental-parent" href="@@ROOT@@partnership/#rent">Сотрудничество</a>
     <h1 class="section-title">Аренда пространств</h1>
-    <p>В двух московских Домах проходят лекции, рабочие встречи и ужины. Посмотрите фотографии, оснащение и условия аренды или сразу <a href="#request">запросите дату</a>.</p>
+    <p class="section-lead">В двух московских Домах проходят лекции, рабочие встречи и ужины. Посмотрите фотографии, оснащение и условия аренды или сразу <a href="#request">запросите дату</a>.</p>
   </header>
   <div class="rental-houses">${houses.map(housePreview).join('\n')}</div>
   ${requestForm.replace('{{rentalOptions}}', () => options).replace('{{rentalContacts}}', () => contacts)}`;

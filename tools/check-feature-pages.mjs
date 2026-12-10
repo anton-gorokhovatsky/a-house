@@ -238,28 +238,29 @@ export async function checkPrivateActivation(page, url, activate) {
   assert.ok(await disclosure.getByText('Дополнить анкету', { exact: true }).isVisible());
   const disclosureFill = () => disclosure.evaluate(element => getComputedStyle(element).backgroundColor);
   assert.equal(await disclosureFill(), 'rgba(0, 0, 0, 0)', 'The disclosure has no fill at rest');
-  const menuLine = await page.locator('#site-navigation').evaluate(element => getComputedStyle(element).borderBlockEndColor);
+  const { accentLine, neutralSurface } = await disclosure.evaluate(element => {
+    const sample = document.createElement('span');
+    sample.hidden = true;
+    sample.style.color = 'var(--ah-accent-line)';
+    sample.style.backgroundColor = 'var(--ah-surface)';
+    element.append(sample);
+    const style = getComputedStyle(sample);
+    const colors = { accentLine: style.color, neutralSurface: style.backgroundColor };
+    sample.remove();
+    return colors;
+  });
   const disclosureBorder = () => disclosure.evaluate(element => getComputedStyle(element).borderBlockEndColor);
   const disclosureLine = () => disclosure.evaluate(element => getComputedStyle(element).boxShadow);
   const restingLine = await disclosureLine();
-  assert.equal(await disclosureBorder(), menuLine, 'The single resting border uses the same line color as the site menu');
+  assert.equal(await disclosureBorder(), accentLine, 'The single resting border uses the site accent');
   assert.equal(restingLine, 'none', 'There is no second outline at rest');
   assert.equal(await disclosure.evaluate(element => getComputedStyle(element).webkitTapHighlightColor),
     'rgba(0, 0, 0, 0)', 'A touch must highlight the border alone');
   if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
-    const neutralSurface = await disclosure.evaluate(element => {
-      const sample = document.createElement('span');
-      sample.hidden = true;
-      sample.style.backgroundColor = 'var(--ah-surface)';
-      element.append(sample);
-      const color = getComputedStyle(sample).backgroundColor;
-      sample.remove();
-      return color;
-    });
     await disclosure.hover();
     assert.equal(await disclosureFill(), neutralSurface, 'Hover uses the site’s neutral surface');
-    assert.equal(await disclosureBorder(), menuLine);
-    assert.ok((await disclosureLine()).includes(menuLine), 'Hover strengthens the same blue line');
+    assert.equal(await disclosureBorder(), accentLine);
+    assert.ok((await disclosureLine()).includes(accentLine), 'Hover strengthens the same blue line');
     await page.mouse.move(0, 0);
   }
   const invitations = form.locator('[name="invitations"]');

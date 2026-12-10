@@ -6,7 +6,6 @@
 }
 .journal-page .journal-masthead { margin-block-end: var(--story-gap); }
 .journal-masthead h1 { margin: 0; }
-.journal-page .journal-masthead p { margin-block-start: .55rem; font-size: var(--type-lead); }
 .journal-list-controls { margin-block-end: var(--story-gap); }
 .journal-control-toggle { display: none; }
 html:has(.journal-control-toggle:not([hidden])) {

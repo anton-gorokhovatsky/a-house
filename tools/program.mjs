@@ -30,12 +30,13 @@ function eventPhoto(photo, base, featured) {
   if (!photo) return '';
   const source = esc(base + photo.file);
   const contained = photo.preserveFrame ?? photo.width <= photo.height * 4 / 3;
-  const desktopSize = contained ? 'min(43vw, 40rem)' : 'min(90vw, 1328px)';
+  const photoLimit = Math.floor(photo.width / 2) + 'px';
+  const desktopSize = contained ? `min(43vw, 41rem, ${photoLimit})` : 'min(90vw, 1328px)';
   const responsive = photo.small ? ` srcset="${esc(base + photo.small.file)} ${photo.small.width}w, ${source} ${photo.width}w" sizes="(max-width: 48em) 90vw, ${desktopSize}"` : '';
   const loading = featured ? 'fetchpriority="high"' : 'loading="lazy"';
   const caption = photo.caption ? '<figcaption>' + esc(photo.caption) + '</figcaption>' : '';
   const classes = contained ? 'home-event-photo home-event-photo-contained' : 'home-event-photo';
-  const maxWidth = contained ? ` style="--home-photo-max-width: ${Math.floor(photo.width / 2)}px"` : '';
+  const maxWidth = contained ? ` style="--home-photo-max-width: ${photoLimit}"` : '';
   return `<figure class="${classes}"${maxWidth}><img src="${source}"${responsive} width="${photo.width}" height="${photo.height}" alt="${esc(photo.alt)}" ${loading} decoding="async">${caption}</figure>`;
 }
 

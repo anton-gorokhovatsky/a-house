@@ -40,16 +40,14 @@
   text-wrap: pretty;
 }
 
-.home-page .institution-intro > p {
+.home-page .institution-intro > p:not(.section-lead) {
   margin-top: .85rem;
 }
 
 .institution-opening-details > .section-contents { margin-block-start: .45rem; }
 
 .home-page .institution-intro .institution-lead {
-  margin-top: 1.25rem;
   max-width: 46ch;
-  font: var(--reading-weight) var(--type-lead)/var(--leading-lead) var(--pro-text);
   hyphens: manual;
   overflow-wrap: break-word;
 }

@@ -13,8 +13,9 @@
   font: var(--label-weight) var(--note-size)/1.4 var(--text);
 }
 .rental-opening h1 { margin: .1em 0 0; }
-.home-page .rental-opening > p:not(.home-meta) {
-  max-inline-size: 47ch; margin-block-start: .75em;
+.home-page .rental-opening > p:not(.home-meta) { max-inline-size: 47ch; }
+.home-page .rental-opening > p:not(.home-meta, .section-lead) {
+  margin-block-start: .75em;
   font: var(--reading-weight) var(--type-lead)/var(--leading-lead) var(--pro-text);
 }
 .home-page .rental-opening > :is(.home-meta,.home-links) { margin-block-start: .65em; }

@@ -93,7 +93,7 @@ export function renderInstitutionPage(slug, firstForum, jobCatalog) {
       <header class="institution-opening${page.photo ? ' institution-opening-photo editorial-pair' : ''}${page.photoAfterLead ? ' institution-photo-after-lead' : ''}">
         <div class="institution-intro">
           <h1 class="editorial-pair-title section-title">${title}</h1>
-          <p class="institution-lead">${escape(page.lead).replace('предпринимателей', 'пред&shy;при&shy;ни&shy;ма&shy;те&shy;лей')}</p>
+          <p class="section-lead institution-lead">${escape(page.lead).replace('предпринимателей', 'пред&shy;при&shy;ни&shy;ма&shy;те&shy;лей')}</p>
           ${page.event ? `<p class="home-meta">${eventDate(page.event)} · ${escape(page.event.venue)}</p>` : ''}
           ${page.photoAfterLead ? '' : openingDetails}
         </div>

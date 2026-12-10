@@ -128,20 +128,28 @@ async function checkHomeProgramFeature(page, mobile = true) {
   await page.clock.setFixedTime(new Date('2026-12-10T12:00:00+03:00'));
   await page.goto(url);
   const international = featured.locator('#international-talent-moscow');
-  const composition = await international.locator('img').evaluate(async img => {
+  const composition = await international.locator('img').evaluate(async (img, mobile) => {
     await img.decode();
     const photo = img.getBoundingClientRect();
     const event = img.closest('article');
     const summary = event.querySelector('.home-event-info > p').getBoundingClientRect();
-    const sourceRatio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'));
+    const caption = event.querySelector('figcaption').getBoundingClientRect();
+    const cards = [...event.closest('.home-program').querySelectorAll('.home-events > article')]
+      .filter(card => card.getClientRects().length);
+    const column = cards[mobile ? 0 : 1].getBoundingClientRect();
+    const sourceWidth = Number(img.getAttribute('width'));
+    const sourceRatio = sourceWidth / Number(img.getAttribute('height'));
     return {
       completeFrame: Math.abs(photo.width / photo.height - sourceRatio) < .02 && photo.width <= img.naturalWidth,
       aboveCopy: photo.bottom <= summary.top,
       besideCopy: photo.left >= summary.right && photo.top <= summary.top && photo.bottom >= summary.bottom,
+      sameColumn: Math.abs(photo.left - column.left) < 1 && Math.abs(caption.left - column.left) < 1 &&
+        Math.abs(photo.width - Math.min(column.width, Math.floor(sourceWidth / 2))) < 1,
     };
-  });
+  }, mobile);
   assert.ok(composition.completeFrame, 'The official photograph of the announcement keeps its full frame within the source width');
   assert.ok(mobile ? composition.aboveCopy : composition.besideCopy, 'The compact photograph sits with its copy at each width');
+  assert.ok(composition.sameColumn, 'The compact photograph and its caption align with the following event cards');
   assert.equal(await international.locator('[data-event-booking]').count(), 0, 'The source link belongs to the event page');
   const title = international.getByRole('link', { name: /Иностранные таланты в Москве/u });
   if (mobile) await title.tap();
@@ -2324,9 +2332,9 @@ async function checkJournalAndSearch(page, mobile) {
     return [field.placeholder.trim(), field.value,
       inputStyle.borderBlockStartWidth, inputStyle.borderBlockEndWidth,
       inputStyle.boxShadow !== 'none', inputStyle.caretColor === inputStyle.color,
-      field.getBoundingClientRect().right < submit.getBoundingClientRect().left, panel.borderBlockEndColor];
-  }), ['Поиск по\u00a0A–House', '', '0px', '1px', true, true, true, 'rgb(152, 217, 255)'],
-  'The focused input has its own underline next to the button and the blue line marks the panel edge');
+      field.getBoundingClientRect().right < submit.getBoundingClientRect().left, panel.borderBlockEndWidth];
+  }), ['Поиск по\u00a0A–House', '', '0px', '1px', true, true, true, '0px'],
+  'The underline belongs to the focused search input');
   const first = panel.locator('.search-results h2 a').first();
   const index = panel.getByRole('link', { name: 'Искать тот же запрос в A–Index' });
   for (const [query, destination] of [
