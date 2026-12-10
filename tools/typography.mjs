@@ -46,6 +46,35 @@ function wrapNames(text, pattern) {
       '<span class="legal-name"><span>«$1</span>&shy;$2&shy;$3&shy;$4»$5</span>');
 }
 
+const quotePairs = new Map([['«', '»'], ['„', '“'], ['“', '”']]);
+const quoteMarks = /[«»„“”]/g;
+
+function typesetNestedQuotes(text) {
+  const stack = [];
+  const nested = [];
+  const replacements = new Map();
+  for (const { 0: mark, index } of text.matchAll(quoteMarks)) {
+    const opening = stack.at(-1);
+    if (opening?.closing === mark) {
+      stack.pop();
+      if (stack.length === 1 && stack[0].mark === '«') nested.push([opening.index, index]);
+      if (!stack.length) {
+        for (const [left, right] of nested) {
+          replacements.set(left, '„');
+          replacements.set(right, '“');
+        }
+        nested.length = 0;
+      }
+    } else if (quotePairs.has(mark)) {
+      stack.push({ mark, index, closing: quotePairs.get(mark) });
+    } else {
+      stack.length = 0;
+      nested.length = 0;
+    }
+  }
+  return text.replace(quoteMarks, (mark, index) => replacements.get(index) ?? mark);
+}
+
 export function typesetPlainText(text) {
   // Each replacement changes one space in place. The break after a date's
   // comma, after a punctuation dash, or between quantities stays available.
@@ -115,7 +144,7 @@ function cleanLinkUnderlines(tokens) {
 // Join a paragraph's text across inline tags, including links and <time>,
 // then put its characters back in the original text nodes. This keeps both
 // sides of a link and its complete opening tag exactly where the author put them.
-export function typesetText(html, { formText = false } = {}) {
+export function typesetText(html, { formText = false, russianNestedQuotes = false } = {}) {
   const tokens = html.match(htmlTokens) ?? [];
   const preservedElements = new Set(['dialog', 'pre', 'code']);
   if (!formText) preservedElements.add('form');
@@ -128,7 +157,8 @@ export function typesetText(html, { formText = false } = {}) {
     // A source newline and its indentation render as a single ordinary space.
     const parts = run.map(index => tokens[index].replace(/[\t\r\n ]+/g, ' ')
       .replace(/&(?:nbsp|#160|#xa0);/gi, '\u00a0').replace(/&#(?:8239|x202f);/gi, '\u202f'));
-    const formatted = typesetPlainText(parts.join(''));
+    const text = parts.join('');
+    const formatted = typesetPlainText(russianNestedQuotes ? typesetNestedQuotes(text) : text);
     let offset = 0;
     for (const [part, index] of run.entries()) {
       const end = offset + parts[part].length;

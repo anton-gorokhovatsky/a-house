@@ -34,26 +34,30 @@ export function pdfMetadata(bytes) {
   return 'PDF · ' + fileSizeFormat.format(bytes / 1e6) + ' МБ';
 }
 
+export async function renderPrintIssue(edition, issue, getFileSize, { heading = 'h4', download = false } = {}) {
+  const id = escape(issue.id);
+  const name = edition.edition + ' № ' + issue.number;
+  const month = archiveMonth.format(new Date(issue.published.slice(0, 7) + '-01T12:00:00Z')).replace(/\s*г\.$/, '');
+  const files = await Promise.all(issue.files.map(async file => {
+    const metadata = pdfMetadata(await getFileSize(file.name));
+    let label = file.label;
+    if (download) label = file.label === 'Читать номер' ? 'Скачать номер' : `Скачать ${file.label.toLocaleLowerCase('ru')}`;
+    return renderPrintFileLink('@@ROOT@@media/print/' + file.name, label, metadata, name, { download });
+  }));
+  return `<article id="${id}" class="print-issue" tabindex="-1" aria-labelledby="${id}-title">
+    <img src="@@ROOT@@media/print/${id}.jpg" alt="Обложка ${escape(name)}" width="${issue.coverWidth}" height="${issue.coverHeight || 780}" loading="lazy" decoding="async">
+    <div><p class="home-kicker">№ ${issue.number} · <time datetime="${escape(issue.published)}">${escape(month)}</time></p>
+    <${heading} id="${id}-title">${escape(issue.title)}<span class="screen-reader-only"> · ${escape(name)}</span></${heading}>
+    <p>${escape(issue.description)}</p><div class="press-page-links">${files.join('')}</div></div></article>`;
+}
+
 export async function renderPrintArchive(editions, getFileSize) {
   const navigation = editions.map(edition =>
     `<a href="#${escape(edition.archiveAnchor || edition.seriesId)}">${escape(edition.archiveLabel || edition.edition)}</a>`
   ).join('');
   const groups = await Promise.all(editions.map(async edition => {
     const anchor = escape(edition.archiveAnchor || edition.seriesId);
-    const cards = await Promise.all(edition.issues.map(async issue => {
-      const id = escape(issue.id);
-      const name = edition.edition + ' № ' + issue.number;
-      const month = archiveMonth.format(new Date(issue.published.slice(0, 7) + '-01T12:00:00Z')).replace(/\s*г\.$/, '');
-      const files = await Promise.all(issue.files.map(async file => {
-        const metadata = pdfMetadata(await getFileSize(file.name));
-        return renderPrintFileLink('@@ROOT@@media/print/' + file.name, file.label, metadata, name);
-      }));
-      return `<article id="${id}" class="print-issue" tabindex="-1" aria-labelledby="${id}-title">
-        <img src="@@ROOT@@media/print/${id}.jpg" alt="Обложка ${escape(name)}" width="${issue.coverWidth}" height="${issue.coverHeight || 780}" loading="lazy" decoding="async">
-        <div><p class="home-kicker">№ ${issue.number} · <time datetime="${escape(issue.published)}">${escape(month)}</time></p>
-        <h4 id="${id}-title">${escape(issue.title)}<span class="screen-reader-only"> · ${escape(name)}</span></h4>
-        <p>${escape(issue.description)}</p><div class="press-page-links">${files.join('')}</div></div></article>`;
-    }));
+    const cards = await Promise.all(edition.issues.map(issue => renderPrintIssue(edition, issue, getFileSize)));
     return `<section id="${anchor}" class="print-series" tabindex="-1" aria-labelledby="${anchor}-heading">
       <h3 id="${anchor}-heading">${escape(edition.archiveLabel || edition.edition)}</h3>
       ${edition.archiveNote ? '<p>' + escape(edition.archiveNote) + '</p>' : ''}

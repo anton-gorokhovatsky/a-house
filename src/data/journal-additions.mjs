@@ -1,6 +1,7 @@
 export const journalAdditions = [
   {
     "slug": "badaevsky-design",
+    "rubrics": ["design/objects", "design/lighting"],
     "title": "Предметный дизайн по мотивам «Бадаевского»",
     "series": "Дизайн",
     "date": "2026-11-30",
@@ -24,8 +25,8 @@ export const journalAdditions = [
   },
   {
     "slug": "vyksa-residency",
+    "rubrics": ["architecture/buildings", "lifestyle/art"],
     "title": "От промышленного производства к культуре: арт-резиденция «Выкса»",
-    "compactTitle": true,
     "series": "Архитектура",
     "date": "2026-11-27",
     "lead": "Архитектор бюро «Новое» Сергей Неботов рассказывает, как устроена арт-резиденция и как она связана с городом.",
@@ -48,6 +49,7 @@ export const journalAdditions = [
   },
   {
     "slug": "archetype-argentina",
+    "rubrics": ["architecture/buildings", "architecture/landscape"],
     "title": "Проект Arch(e)type стал финалистом конкурса в Аргентине",
     "series": "Архитектура",
     "date": "2026-11-30",
@@ -71,6 +73,7 @@ export const journalAdditions = [
   },
   {
     "slug": "zha-africa",
+    "rubrics": ["architecture/buildings"],
     "title": "ZHA построили свое первое здание в Африке",
     "series": "Архитектура",
     "date": "2026-11-26",
@@ -94,6 +97,7 @@ export const journalAdditions = [
   },
   {
     "slug": "lumarch",
+    "rubrics": ["design/lighting"],
     "title": "Конструктор света: модульная линейка и авторский дизайн «Люмарх»",
     "series": "Дизайн",
     "date": "2026-11-25",
@@ -117,6 +121,7 @@ export const journalAdditions = [
   },
   {
     "slug": "liaigre",
+    "rubrics": ["design/objects"],
     "title": "Liaigre представил три предмета интерьера, обратившись к своему наследию",
     "series": "Дизайн",
     "date": "2026-11-24",
@@ -140,6 +145,7 @@ export const journalAdditions = [
   },
   {
     "slug": "madrid-triangle",
+    "rubrics": ["lifestyle/art"],
     "title": "В центре Мадрида появился гигантский черный треугольник",
     "series": "Искусство",
     "date": "2026-11-24",
@@ -163,6 +169,7 @@ export const journalAdditions = [
   },
   {
     "slug": "coffee-omsk",
+    "rubrics": ["architecture/interiors"],
     "title": "Кофейная лаборатория от DA BUREAU в Омске",
     "series": "Архитектура",
     "date": "2026-11-24",
@@ -186,6 +193,7 @@ export const journalAdditions = [
   },
   {
     "slug": "interior-design-30",
+    "rubrics": ["lifestyle/art", "design/objects"],
     "title": "Манифест вместо ретроспективы: 30 лет INTERIOR+DESIGN",
     "series": "Дизайн",
     "date": "2026-11-20",
@@ -203,12 +211,13 @@ export const journalAdditions = [
     "searchKeywords": "интерьер дизайн Сцена Дом Богдан Кочуров",
     "time": "13:20",
     "next": {
-      "slug": "catalog",
-      "note": "У спектакля «Сцена:Дом» и ярмарки |catalog| общая задача — собрать публику вокруг искусства. Алина Крюкова рассказывает, как ярмарка выбирает участников."
+      "slug": "badaevsky-design",
+      "note": "В юбилейный проект INTERIOR+DESIGN вошла коллекция Future 3.0. Предметы коллекции для «Бадаевского» обращаются к архитектуре и промышленной истории места."
     }
   },
   {
     "slug": "it-office-1904",
+    "rubrics": ["architecture/interiors", "development/offices"],
     "title": "IT-офис в доходном доме 1904 года",
     "series": "Архитектура",
     "date": "2026-11-17",
@@ -232,6 +241,7 @@ export const journalAdditions = [
   },
   {
     "slug": "akme-flower-shop",
+    "rubrics": ["architecture/interiors", "development/retail"],
     "title": "Стены-букеты: цветочный магазин от студии AKME",
     "series": "Архитектура",
     "date": "2026-11-16",
@@ -255,6 +265,7 @@ export const journalAdditions = [
   },
   {
     "slug": "ekonika-lokastova",
+    "rubrics": ["architecture/interiors", "development/retail"],
     "title": "Приватная гостиная: «Ekonika» от Елены Локастовой",
     "series": "Дизайн",
     "date": "2026-11-06",
@@ -278,7 +289,8 @@ export const journalAdditions = [
   },
   {
     "slug": "tr-warszawa",
-    "title": "ТЕАТР TR WARSZAWA от THOMAS PHIFER AND PARTNERS",
+    "rubrics": ["architecture/buildings", "architecture/urbanism"],
+    "title": "Театр TR Warszawa от Thomas Phifer and Partners",
     "series": "Архитектура",
     "date": "2026-11-06",
     "lead": "Бюро Thomas Phifer and Partners предложило новый светоотражающий фасад для театра на Парадной площади.",
@@ -301,6 +313,7 @@ export const journalAdditions = [
   },
   {
     "slug": "jan-schlegel",
+    "rubrics": ["lifestyle/photography"],
     "title": "Ян Шлегель в МАММ: «Я решил превратить здания в портреты»",
     "series": "Интервью",
     "date": "2026-10-31",
@@ -324,7 +337,7 @@ export const journalAdditions = [
   },
   {
     "slug": "dom-predprinimatelya",
-    "compactTitle": true,
+    "rubrics": ["architecture/buildings", "architecture/interiors"],
     "title": "Дом предпринимателя: интервью Дарьи Беляковой и Андрея Завадских",
     "series": "Интервью",
     "date": "2026-10-21",

@@ -20,6 +20,11 @@ const typesetSample = '<p>В\u00a0' + linkTag + 'Доме</a> до\u00a0<time>29
 if (typesetText(sample) !== typesetSample || typesetText('<p>(п. 2.4.1)</p>') !== '<p>(п.\u00a02.4.1)</p>') {
   errors.push('Typography must preserve inline markup, clause references and form values');
 }
+const quoteSample = '<p>«Слово «чистым», “<em>хвост</em>”».</p><p>«Уже „правильно“».</p><p>«Цитата “оборвалась”</p>';
+const formattedQuote = '<p>«Слово „чистым“, „<em>хвост</em>“».</p><p>«Уже „правильно“».</p><p>«Цитата “оборвалась”</p>';
+if (typesetText(quoteSample, { russianNestedQuotes: true }) !== formattedQuote) {
+  errors.push('Nested Russian quotations must use „лапки“ inside «ёлочки» without changing markup');
+}
 const countSample = '<p>19 <em>архитектурных</em> бюро и 10 экскурсий. 2 000 участников. Глубина — 101 метр. № 7 о дизайне. См. п. 2 статьи 6.</p>' +
   '<p>135 опубликованных вакансий. 27 газет и 3 книги. 3 000–5 000 экземпляров.</p>';
 const countExpected = '<p>19\u00a0<em>архитектурных</em> бюро и\u00a010\u00a0экскурсий. 2\u202f000\u00a0участников. Глубина\u00a0— 101\u00a0метр. №\u202f7 о\u00a0дизайне. См. п.\u00a02 статьи 6.</p>' +

@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, devices, webkit } from 'playwright-core';
-import { journalStories, recentJournalLinks } from '../src/data/journal.mjs';
+import { journalStories } from '../src/data/journal.mjs';
 import { membershipSettings, projectRoot, readEventCatalog, siteBase } from './build.mjs';
 import { eventDestination } from './calendar.mjs';
 import { previewServer } from './preview.mjs';
@@ -2005,18 +2005,21 @@ async function checkJournalAndSearch(page, mobile) {
   assert.equal(await header.locator('.site-main-navigation a[href="' + base + 'news/"]').getAttribute('aria-current'), 'page');
   const latest = page.getByRole('region', { name: 'Последние публикации', exact: true });
   await latest.waitFor();
-  const orderedStories = [...journalStories.slice(1), ...recentJournalLinks].sort((left, right) =>
+  const orderedStories = journalStories.slice(1).sort((left, right) =>
     (right.date + (right.time ?? '')).localeCompare(left.date + (left.time ?? '')));
   const expectedLatest = orderedStories.slice(0, 3);
   assert.deepEqual(await latest.locator('li').evaluateAll(items => items.map(item =>
     [item.querySelector('a').href, item.querySelector('time').dateTime])),
-  expectedLatest.map(story => [story.slug ? url + 'news/' + story.slug + '/' : story.source, story.date]));
+  expectedLatest.map(story => [url + 'news/' + story.slug + '/', story.date]));
   const publicationLinks = await page.locator('.journal-page :is(.journal-lead, .journal-latest, .journal-stories) a')
     .evaluateAll(links => links.map(link => link.href));
-  const publicationCount = journalStories.length + expectedLatest.filter(story => !story.slug).length;
+  const publicationCount = Math.min(24, journalStories.length);
+  assert.ok(publicationLinks.every(href => href.startsWith(url + 'news/')), 'Every A–News listing links to its local article');
   assert.equal(new Set(publicationLinks).size, publicationCount, 'Every listed publication appears once on the journal homepage');
   assert.equal(publicationLinks.length, publicationCount);
   const featureBox = await page.locator('.journal-lead').boundingBox();
+  const masthead = page.locator('.journal-masthead');
+  const mastheadX = (await masthead.boundingBox()).x;
   const latestBox = await latest.boundingBox();
   assert.ok(mobile ? latestBox.y > featureBox.y + featureBox.height && Math.abs(latestBox.x - featureBox.x) < 1
     : latestBox.x > featureBox.x + featureBox.width && Math.abs(latestBox.y - featureBox.y) < 1,
@@ -2035,6 +2038,35 @@ async function checkJournalAndSearch(page, mobile) {
   });
   assert.ok(spacing[0] < spacing[1] && spacing[2] > 0 && spacing[3] > spacing[4] && spacing[5],
     'The photo and its credit, the editorial copy and the next story retain distinct spacing');
+
+  const rubrics = page.getByRole('navigation', { name: 'Разделы A–News' });
+  await activate(rubrics.getByRole('link', { name: 'Архитектура', exact: true }));
+  const interiors = page.getByRole('link', { name: 'Интерьеры', exact: true });
+  await activate(interiors);
+  const interiorsURL = url + 'news/rubrics/architecture/interiors/';
+  await page.waitForURL(interiorsURL);
+  assert.equal(await interiors.getAttribute('aria-current'), 'page');
+  const interiorStories = page.locator('.journal-stories h3 a');
+  assert.ok((await interiorStories.evaluateAll(links => links.map(link => link.href))).includes(url + 'news/it-office-1904/'));
+  assert.equal(await interiorStories.filter({ hasText: 'Гуггенхайма' }).count(), 0);
+  await activate(interiorStories.first());
+  await page.waitForURL(address => address.href !== interiorsURL);
+  await page.goBack();
+  assert.equal(page.url(), interiorsURL);
+  assert.equal(await interiors.getAttribute('aria-current'), 'page');
+
+  await activate(rubrics.getByRole('link', { name: 'Все материалы', exact: true }));
+  await activate(page.getByRole('link', { name: 'По дате', exact: true }));
+  await page.waitForURL(url + 'news/chronology/');
+  assert.ok(Math.abs((await masthead.boundingBox()).x - mastheadX) < 1);
+  const chronologicalDates = await page.locator('.journal-chronology time').evaluateAll(items => items.map(item => item.dateTime));
+  assert.deepEqual(chronologicalDates, [...chronologicalDates].sort().reverse());
+  assert.equal(chronologicalDates.length, publicationCount);
+  assert.ok(await page.locator('.journal-chronology h3 a').evaluateAll(links => links.every(link =>
+    link.origin === location.origin && getComputedStyle(link).textDecorationLine === 'none')));
+  await activate(page.getByRole('link', { name: 'Подборка', exact: true }));
+  await latest.waitFor();
+
   const earlierStory = orderedStories.slice(expectedLatest.length).find(story => story.slug);
   await activate(page.locator('.journal-stories').getByRole('link', {name: earlierStory.title, exact: true}));
   await page.waitForURL(url + 'news/' + earlierStory.slug + '/');
@@ -2054,6 +2086,8 @@ async function checkJournalAndSearch(page, mobile) {
     return {
       leadSize: getComputedStyle(lead).fontSize,
       textSize: getComputedStyle(body).fontSize,
+      bodyFont: getComputedStyle(body).fontFamily,
+      titleCase: getComputedStyle(heading).textTransform,
       captionAlignment: getComputedStyle(body.querySelector('figcaption')).textAlign,
       order: Boolean(heading.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING) &&
         Boolean(date.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING) &&
@@ -2068,7 +2102,23 @@ async function checkJournalAndSearch(page, mobile) {
   }, mobile);
   assert.ok(opening.order && opening.centred && opening.noCoverBeforeLead && opening.creditAfterBody);
   assert.ok(opening.mediaWidth > opening.bodyWidth);
-  assert.deepEqual([parseFloat(opening.leadSize).toFixed(1), opening.textSize, opening.captionAlignment], ['30.4', '24px', 'center']);
+  assert.ok(/^"?Apercu Pro\b/.test(opening.bodyFont) && parseFloat(opening.leadSize) > parseFloat(opening.textSize));
+  assert.deepEqual([opening.titleCase, opening.captionAlignment], ['none', 'center']);
+  const firstQuote = articleBody.locator('.journal-quote blockquote').first();
+  assert.match(await firstQuote.innerText(), /„чистым“.*„хвост“/su);
+  assert.ok(await firstQuote.evaluate(quote => {
+    const style = getComputedStyle(quote);
+    return style.fontFamily.includes('Times New Roman Cyr Condensed') && style.fontStyle === 'normal' &&
+      style.borderInlineStartWidth === '0px' && quote.nextElementSibling.matches('.journal-quote-source');
+  }));
+  assert.match(await page.locator('.publication-heading .journal-article-date').innerText(), /\d+\sмин чтения/u);
+  await articleBody.evaluate(body => window.scrollBy(0, body.getBoundingClientRect().top + body.offsetHeight / 2));
+  await page.waitForFunction(() => {
+    const [current, next] = document.querySelectorAll('.journal-progress');
+    return current.value > 0 && current.value < 100 && next.value === 0;
+  });
+  assert.equal(await page.getByRole('link', { name: '#Большая архитектура', exact: true }).getAttribute('href'),
+    base + 'news/rubrics/architecture/buildings/');
   assert.equal(opening.sideBySide, !mobile, 'Photographs in a pair stack on a phone and share a row on a wide screen');
 
   const related = page.locator('.journal-related');
@@ -2079,10 +2129,10 @@ async function checkJournalAndSearch(page, mobile) {
   assert.equal(await related.locator(':scope > details').count(), 0);
   assert.ok((await related.locator('.journal-connection').innerText()).includes('Саша Ким'));
   assert.equal(await nextLink.evaluate(link => link.href), url + 'news/ges-2/');
-  assert.ok(await related.evaluate(article =>
-    article.previousElementSibling.matches('.journal-all') &&
-    getComputedStyle(article.querySelector('header')).borderBlockStartWidth !== '0px'),
-  'The journal exit and dividing line precede the start of the next article');
+  assert.ok(await related.evaluate(article => {
+    const exit = article.previousElementSibling;
+    return exit.matches('.journal-all') && article.getBoundingClientRect().top > exit.getBoundingClientRect().bottom;
+  }), 'The journal exit and a visible gap precede the next article');
   const nextOpening = await nextBody.locator('.journal-standfirst').textContent();
   assert.ok(await nextBody.isVisible());
   const nextPhotos = nextBody.locator('img');

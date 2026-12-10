@@ -213,7 +213,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const pressBooks = JSON.parse(await source('data/press-books.json'));
   const printDirectory = file('media/print');
   const publicPrintFiles = printArchiveFileNames(printEditions);
-  const printArchive = await renderPrintArchive(printEditions, async name => (await stat(path.join(printDirectory, name))).size);
+  const getPrintFileSize = async name => (await stat(path.join(printDirectory, name))).size;
+  const printArchive = await renderPrintArchive(printEditions, getPrintFileSize);
   const mediaKitPath = 'media/press/a-press-media-kit.pdf';
   const focusMediaKitPath = 'media/press/a-focus-media-kit.pdf';
   const pressInterviewPath = 'media/press/a-news-01-daria-belyakova.pdf';
@@ -226,7 +227,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     { href: '@@ROOT@@partnership/', label: 'Сотрудничество' },
     { href: '@@ROOT@@special_projects/#partner-stories', label: 'Совместные проекты' }
   ];
-  const contextFor = page => page.partnerProject ? partnerContext : catalogueContexts.get(page.slug);
+  const contextFor = page => page.partnerProject ? partnerContext : catalogueContexts.get(page.journalListing ? 'news' : page.slug);
   const projectContextStyle = 'styles/project-context.css';
   const searchCatalogue = renderSearchCatalogue(routes, directoryProject, base);
   const aBuild = pages.find(page => page.slug === 'press/a-build');
@@ -319,6 +320,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (page.slug === 'a-private/activate') return [...scripts, 'js/private-activation.js'];
     if (page.slug === 'press') return [...scripts, 'js/press.js'];
     if (page.slug === 'calendar') return [...scripts, 'js/calendar.js'];
+    if (page.journal && !page.journalListing) return [...scripts, 'js/journal.js'];
     if (page.rental === 'overview') return [...scripts, 'js/rental.js'];
     if (page.event) return [...scripts, 'js/event.js'];
     return scripts;
@@ -381,7 +383,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     let pageContent = page.pressIssue ? ''
       : page.pressBook ? renderPressBook(page.pressBook)
       : page.festivalEdition ? renderFestivalStory(page.festivalEdition, festivalStory, events)
-      : page.journal ? await renderJournal(page, source)
+      : page.journal ? await renderJournal(page, source, { printEditions, getPrintFileSize })
       : page.rental ? await renderRentalPage(page.rental, name => stat(file('media', name)).then(info => info.size))
       : (isInstitutionPage(page.slug) ? renderInstitutionPage(page.slug, firstForum, jobCatalog) : await source('pages/' + template + '.html'));
     if (readerPage(page)) pageContent = renderPublication(page, pageContent);
@@ -484,7 +486,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     else themedBody = body + '<footer class="theme-footer">' + footerTheme + '</footer>';
     const pageBody = prepareConsentDocuments(linkJournalArticles(themedBody));
     const typeset = typesetText(documents.has(page.slug) ? formatDocumentTables(pageBody) : pageBody, {
-      formText: page.slug === 'a-private/activate'
+      formText: page.slug === 'a-private/activate',
+      russianNestedQuotes: page.journal && !page.journalListing
     });
     const contentBody = delivery.rewriteHTML(markDeferredBackgrounds(typeset), { base, slug: page.slug });
     const scriptTags = scriptsFor(page).map(name => {

@@ -1,8 +1,11 @@
-import { journalArchive, journalStories, recentJournalLinks } from '../src/data/journal.mjs';
+import { journalStories } from '../src/data/journal.mjs';
+import { journalListSlug, journalPress, journalRubrics, journalTopicsFor } from '../src/data/journal-taxonomy.mjs';
+import { renderPrintIssue } from './archive.mjs';
 
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const storyURL = story => story.slug ? '@@ROOT@@news/' + story.slug + '/' : story.source;
+const words = new Intl.Segmenter('ru', { granularity: 'word' });
+const storyURL = story => '@@ROOT@@news/' + story.slug + '/';
 const articleDestinations = new Map(journalStories.map(story => [story.source, storyURL(story)]));
 
 export function linkJournalArticles(html) {
@@ -17,14 +20,19 @@ function publicationDay(date) {
 }
 
 function metadata({ series, date }) {
-  return `<p class="home-meta">${escape(series)} · ${publicationDay(date)}</p>`;
+  return `<p class="home-meta">${series ? `${escape(series)} · ` : ''}${publicationDay(date)}</p>`;
 }
 
-function articleDate({ date, time }) {
+function articleDate({ date, time }, body) {
   const [year, month, day] = date.split('-');
   const stamp = time ? date + 'T' + time : date;
   const label = [day + '.' + month + '.' + year, time].filter(Boolean).join(', ');
-  return `<p class="journal-article-date home-meta"><time datetime="${stamp}">${label}</time></p>`;
+  const prose = body.replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi, ' ')
+    .replace(/<[^>]+>|&(?:#\d+|#x[\da-f]+|[a-z]+);/gi, ' ');
+  let count = 0;
+  for (const word of words.segment(prose)) if (word.isWordLike) count += 1;
+  const minutes = Math.max(1, Math.ceil(count / 200));
+  return `<p class="journal-article-date home-meta"><time datetime="${stamp}">${label}</time><span>${minutes} мин чтения</span></p>`;
 }
 
 function picture(image, eager) {
@@ -37,15 +45,122 @@ function picture(image, eager) {
 
 function storyCard(story, lead = false) {
   const heading = lead ? 'h2' : 'h3';
-  return `<article class="${lead ? 'journal-lead' : 'journal-card'}">
-    ${picture(story.image, lead)}
+  const className = lead ? 'journal-lead' : 'journal-card';
+  return `<article class="${className}">
+    ${story.image ? picture(story.image, lead) : ''}
     <div class="journal-card-copy">
-      <${heading}><a href="${storyURL(story)}">${escape(story.title)}</a></${heading}>
-      <p class="journal-summary">${escape(story.lead)}</p>
+      <${heading}><a href="${escape(storyURL(story))}">${escape(story.title)}</a></${heading}>
+      ${story.lead ? `<p class="journal-summary">${escape(story.lead)}</p>` : ''}
       ${metadata(story)}
     </div>
   </article>`;
 }
+
+const listURL = selection => '@@ROOT@@' + journalListSlug(selection) + '/';
+
+function journalNav(className, label, entries) {
+  return `<nav class="${className}" aria-label="${escape(label)}"><ul role="list">${entries.map(entry =>
+    `<li><a href="${listURL(entry)}"${entry.current ? ` aria-current="${entry.current}"` : ''}>${escape(entry.label)}</a></li>`
+  ).join('')}</ul></nav>`;
+}
+
+function listingNavigation({ section, topic, view, number }) {
+  const location = topic || view || number > 1 ? 'location' : 'page';
+  const rubrics = journalNav('journal-rubrics', 'Разделы A–News', [
+    { label: 'Все материалы', current: !section && location },
+    ...journalRubrics.map(entry => ({ label: entry.label, section: entry, current: entry === section && location }))
+  ]);
+  if (!section) return rubrics + journalNav('journal-filters journal-views', 'Вид ленты A–News', [
+    { label: 'Подборка', current: !view && location },
+    { label: 'По дате', view: 'chronology', current: view && (number === 1 ? 'page' : 'location') }
+  ]);
+  const press = section === journalPress;
+  return rubrics + journalNav('journal-filters', press ? 'Издания A–H Press' : `Темы раздела «${section.label}»`, [
+    { label: press ? 'Все выпуски' : 'Все темы', section, current: !topic && (number === 1 ? 'page' : 'location') },
+    ...section.topics.map(entry => ({ label: entry.label, section, topic: entry,
+      current: entry === topic && (number === 1 ? 'page' : 'location') }))
+  ]);
+}
+
+function listingPagination(listing) {
+  const { number, total } = listing;
+  if (total < 2) return '';
+  const link = (number, title) => `<a href="${listURL({ ...listing, number })}">${title}</a>`;
+  return `<nav class="journal-pagination home-links" aria-label="Страницы ленты">
+    ${number > 1 ? link(number - 1, 'Новее') : ''}<span class="home-meta" aria-current="page">${number} из ${total}</span>
+    ${number < total ? link(number + 1, 'Раньше') : ''}
+  </nav>`;
+}
+
+function frontCover({ feature, latest }) {
+  return `<div class="journal-front">
+    ${storyCard(feature, true)}
+    ${latest.length ? `<section class="journal-latest" aria-labelledby="journal-latest-heading">
+      <h2 id="journal-latest-heading">Последние публикации</h2>
+      <ul role="list">${latest.map(story => `<li>
+        <h3><a href="${escape(storyURL(story))}">${escape(story.title)}</a></h3>
+        <p class="home-meta">${publicationDay(story.date)}</p>
+      </li>`).join('\n')}</ul>
+    </section>` : ''}
+  </div>`;
+}
+
+function chronologicalStories(stories) {
+  return `<section aria-labelledby="journal-results-heading">
+    <h2 id="journal-results-heading" class="screen-reader-only">Публикации по дате</h2>
+    <ol class="journal-chronology" role="list">${stories.map(story => `<li>
+      <p class="home-meta">${publicationDay(story.date)}</p>
+      <div><h3><a href="${escape(storyURL(story))}">${escape(story.title)}</a></h3>
+      ${story.lead ? `<p class="journal-summary">${escape(story.lead)}</p>` : ''}</div>
+    </li>`).join('\n')}</ol>
+  </section>`;
+}
+
+async function printIssues(topic, pressEditions, getPrintFileSize) {
+  const topics = topic ? [topic] : journalPress.topics;
+  const groups = await Promise.all(topics.map(async ({ id }) => {
+    const edition = pressEditions.find(entry => entry.seriesId === id);
+    if (!edition) throw new Error('Missing print edition for A–News: ' + id);
+    const issues = await Promise.all(edition.issues.map(issue =>
+      renderPrintIssue(edition, issue, getPrintFileSize, { heading: 'h3', download: true })));
+    return `<section class="journal-edition" aria-labelledby="journal-edition-${id}">
+      <h2 id="journal-edition-${id}">${escape(edition.archiveLabel || edition.edition)}</h2>
+      ${edition.archiveNote ? `<p class="journal-edition-note">${escape(edition.archiveNote)}</p>` : ''}
+      ${edition.latest ? `<p class="home-links journal-edition-member"><a href="@@ROOT@@a-friend/#${edition.latest.anchor}">Свежий номер в A–Friend</a></p>` : ''}
+      <div class="journal-issues">${issues.join('\n')}</div>
+    </section>`;
+  }));
+  return `<div class="journal-editions">${groups.join('\n')}</div>`;
+}
+
+async function renderListing(listing, { printEditions, getPrintFileSize }) {
+  const { section, topic, view, stories, cover } = listing;
+  const title = topic?.label ?? section?.label ?? 'Ранее';
+  let content;
+  if (section === journalPress) content = await printIssues(topic, printEditions, getPrintFileSize);
+  else if (view === 'chronology') content = chronologicalStories(stories);
+  else if (stories.length) content = `<section${!section && cover ? ' id="architecture"' : ''} class="journal-results" aria-labelledby="journal-results-heading">
+    <h2 id="journal-results-heading"${section ? ' class="screen-reader-only"' : ''}>${escape(title)}</h2>
+    <div class="journal-stories${section ? ' journal-filtered-stories' : ''}">${stories.map(story => storyCard(story)).join('\n')}</div>
+  </section>`;
+  else content = `<p class="journal-no-results">Пока нет публикаций в рубрике «${escape(title)}».</p>`;
+  return `<main id="site-content" class="home-editorial journal-page" tabindex="-1" data-restore-fragment>
+    <header class="journal-masthead">
+      <div><h1>A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>
+    </header>
+    <div class="journal-list-controls">${listingNavigation(listing)}</div>
+    ${cover ? frontCover(cover) : ''}
+    ${content}
+    ${listingPagination(listing)}
+  </main>`;
+}
+
+function articleTopics(story) {
+  const links = journalTopicsFor(story).map(({ section, topic }) => ({ section, topic, label: '#' + topic.label }));
+  return journalNav('journal-article-topics', 'Рубрики материала', links);
+}
+
+const readingProgress = '<progress class="journal-progress" aria-label="Прогресс чтения" max="100" value="0" hidden></progress>';
 
 function articleText(story, body) {
   // Gallery columns keep their image height before the lazy asset arrives.
@@ -60,50 +175,26 @@ function articleText(story, body) {
     }));
   return `<div class="publication-body">${text}</div>
     ${story.image.credit ? `<p class="journal-attribution home-meta"><span>Фото</span><span>${escape(story.image.credit)}</span></p>` : ''}
-    ${story.visitorLink ? `<div class="home-links journal-visit"><a href="${story.visitorLink.href}">${escape(story.visitorLink.title)}</a></div>` : ''}`;
+    ${story.visitorLink ? `<div class="home-links journal-visit"><a href="${story.visitorLink.href}">${escape(story.visitorLink.title)}</a></div>` : ''}
+    ${articleTopics(story)}`;
 }
 
 function continuation(story, next, body) {
   const text = body.replace(/<(\/?)h2(?=[\s>])/g, '<$1h3');
   return `<article id="next-article" class="journal-related" aria-labelledby="journal-related-heading">
+    ${readingProgress}
     <header class="journal-next">
       <p class="home-meta">Дальше по теме</p>
       <h2 id="journal-related-heading"><a href="${storyURL(next)}">${escape(next.title)}</a></h2>
-      ${articleDate(next)}
+      ${articleDate(next, body)}
       <p class="journal-connection">${escape(story.next.note)}</p>
     </header>
     ${articleText(next, text)}
   </article>`;
 }
 
-export async function renderJournal(page, readSource) {
-  if (page.journal === true) {
-    const [feature, ...stories] = journalStories;
-    const more = [...stories, ...recentJournalLinks].sort((left, right) => right.date.localeCompare(left.date) ||
-      (right.time ?? '').localeCompare(left.time ?? ''));
-    const latest = more.slice(0, 3);
-    const earlier = more.slice(latest.length).filter(story => story.slug);
-    return `<main id="site-content" class="home-editorial journal-page" tabindex="-1" data-restore-fragment>
-      <header class="journal-masthead">
-        <div><h1>A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>
-      </header>
-      <div class="journal-front">
-        ${storyCard(feature, true)}
-        ${latest.length ? `<section class="journal-latest" aria-labelledby="journal-latest-heading">
-          <h2 id="journal-latest-heading">Последние публикации</h2>
-          <ul role="list">${latest.map(story => `<li>
-            <h3><a href="${escape(storyURL(story))}">${escape(story.title)}</a></h3>
-            <p class="home-meta">${publicationDay(story.date)}</p>
-          </li>`).join('\n')}</ul>
-        </section>` : ''}
-      </div>
-      ${earlier.length ? `<section id="architecture" aria-labelledby="journal-architecture-heading">
-        <h2 id="journal-architecture-heading">Ранее</h2>
-        <div class="journal-stories">${earlier.map(story => storyCard(story)).join('\n')}</div>
-      </section>` : ''}
-      <p class="journal-archive home-links"><a href="${journalArchive}">Архив на прежнем сайте A–News</a></p>
-    </main>`;
-  }
+export async function renderJournal(page, readSource, print) {
+  if (page.journalListing) return renderListing(page.journalListing, print);
   const story = journalStories.find(entry => entry.slug === page.journal);
   const next = journalStories.find(entry => entry.slug === story.next?.slug);
   const [body, nextBody] = await Promise.all([
@@ -112,10 +203,11 @@ export async function renderJournal(page, readSource) {
   ]);
   return `<main id="site-content" class="home-editorial publication-reader journal-reader" tabindex="-1">
     <article aria-labelledby="journal-article-title">
+      ${readingProgress}
       <header class="publication-heading">
         <nav class="publication-meta" aria-label="Журнал A–News"><a href="@@ROOT@@news/">Журнал A–News</a></nav>
-        <h1 id="journal-article-title"${story.compactTitle ? ' class="journal-compact-title"' : ''}>${escape(story.title)}</h1>
-        ${articleDate(story)}
+        <h1 id="journal-article-title">${escape(story.title)}</h1>
+        ${articleDate(story, body)}
       </header>
       ${articleText(story, body)}
     </article>
