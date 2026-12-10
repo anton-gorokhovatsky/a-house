@@ -1,8 +1,9 @@
-import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { typesetText } from './typography.mjs';
 import { formatDocumentTables } from './legal-documents.mjs';
 import { markDeferredBackgrounds } from './deferred-backgrounds.mjs';
@@ -38,6 +39,34 @@ export function siteBase(value = '/a-house/') {
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 const source = name => readFile(file('src', name), 'utf8');
+const runCommand = promisify(execFile);
+
+async function copyMedia(from, to, include) {
+  if (process.platform !== 'darwin') {
+    await cp(from, to, { recursive: true, filter: include });
+    return;
+  }
+
+  await mkdir(to);
+  const files = [];
+  for (const entry of await readdir(from, { withFileTypes: true })) {
+    const sourcePath = path.join(from, entry.name);
+    if (!include(sourcePath)) continue;
+    if (entry.isFile()) {
+      files.push(sourcePath);
+    } else if (entry.isDirectory()) {
+      await copyMedia(sourcePath, path.join(to, entry.name), include);
+    } else {
+      await cp(sourcePath, path.join(to, entry.name));
+    }
+  }
+
+  // macOS cp can clone on APFS even when the local Node build falls back to copying.
+  const batchSize = 128;
+  for (let offset = 0; offset < files.length; offset += batchSize) {
+    await runCommand('/bin/cp', ['-c', ...files.slice(offset, offset + batchSize), to]);
+  }
+}
 
 function moscowBusinessMeetings(events) {
   const dayAndMonth = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long' });
@@ -191,6 +220,12 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const member = membershipSettings('member', env);
   const privateActivation = privateActivationSettings(env);
   const output = outputDirectory ?? file('dist');
+  const mediaDirectory = file('media');
+  const [mediaRoot, outputParent] = await Promise.all([realpath(mediaDirectory), realpath(path.dirname(output))]);
+  const canonicalOutput = path.join(outputParent, path.basename(output));
+  if (canonicalOutput === mediaRoot || canonicalOutput.startsWith(mediaRoot + path.sep)) {
+    throw new Error('Build output must be outside the source media directory.');
+  }
   const delivery = await loadImageDelivery(projectRoot);
   const events = await readEventCatalog();
   const firstForum = events.find(event => event.id === 'a-forum-2026');
@@ -282,12 +317,9 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   // A caller building an alternate variant must supply a new directory.
   await mkdir(output);
   await Promise.all([
-    cp(file('media'), path.join(output, 'media'), {
-      recursive: true,
-      filter: source => {
-        if (source.startsWith(printDirectory + path.sep)) return publicPrintFiles.has(path.relative(printDirectory, source));
-        return !['README.md','provenance.json','.DS_Store'].includes(path.basename(source));
-      }
+    copyMedia(mediaDirectory, path.join(output, 'media'), source => {
+      if (source.startsWith(printDirectory + path.sep)) return publicPrintFiles.has(path.relative(printDirectory, source));
+      return !['README.md','provenance.json','.DS_Store'].includes(path.basename(source));
     }),
     cp(file('src/js'), path.join(output, 'js'), { recursive: true })
   ]);
