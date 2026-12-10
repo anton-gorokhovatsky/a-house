@@ -264,11 +264,6 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const catalogueContexts = projectContexts(directions);
   const pages = [...JSON.parse(await source('routes.json')), ...journalRoutes, ...pressBookRoutes(pressBooks)];
   const routes = [...routesWithEvents(pages, events), ...festivalEditionRoutes(pages, events)];
-  const partnerContext = [
-    { href: '@@ROOT@@partnership/', label: 'Сотрудничество' },
-    { href: '@@ROOT@@special_projects/#partner-stories', label: 'Совместные проекты' }
-  ];
-  const contextFor = page => page.partnerProject ? partnerContext : catalogueContexts.get(page.journalListing ? 'news' : page.slug);
   const projectContextStyle = 'styles/project-context.css';
   const searchCatalogue = renderSearchCatalogue(routes, directoryProject, base);
   const aBuild = pages.find(page => page.slug === 'press/a-build');
@@ -293,6 +288,18 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     'partials/header-search.html', 'partials/search-results.html', 'partials/editorial-primary-links.html',
     'partials/editorial-secondary-links.html'
   ].map(source));
+  const clubNavigation = current => `<li><a href="@@ROOT@@club/"${current}>Клуб</a></li>`;
+  const partnershipNavigation = current => `<li><a href="@@ROOT@@partnership/"${current}>Сотрудничество</a></li>`;
+  const mainNavigation = primaryNavigation + clubNavigation('') + partnershipNavigation('');
+  const mainSections = new Set(Array.from(mainNavigation.matchAll(/href="@@ROOT@@([\w/-]+)\/"/g), ([, slug]) => slug));
+  const partnerContext = [
+    { href: '@@ROOT@@partnership/', label: 'Сотрудничество' },
+    { href: '@@ROOT@@special_projects/#partner-stories', label: 'Совместные проекты' }
+  ];
+  const contextFor = page => {
+    if (page.journalListing || mainSections.has(page.slug)) return;
+    return page.partnerProject ? partnerContext : catalogueContexts.get(page.slug);
+  };
   const footerContent = new Map();
   for (const [, name, content] of footerTemplate.matchAll(/<!-- footer:(\w+) -->([\s\S]*?)<!-- \/footer -->/g)) {
     footerContent.set(name, content);
@@ -449,8 +456,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       .replaceAll('<!-- PRIMARY NAVIGATION -->', () => primary)
       .replaceAll('<!-- SECONDARY NAVIGATION -->', () => secondary)
       .replace('{{forumCurrent}}', page.slug === 'a-forum' ? ' aria-current="page"' : '')
-      .replaceAll('{{clubNavigation}}', () => `<li><a href="@@ROOT@@club/"${clubCurrent}>Клуб</a></li>`)
-      .replaceAll('{{partnershipNavigation}}', () => `<li><a href="@@ROOT@@partnership/"${partnershipCurrent}>Сотрудничество</a></li>`)
+      .replaceAll('{{clubNavigation}}', () => clubNavigation(clubCurrent))
+      .replaceAll('{{partnershipNavigation}}', () => partnershipNavigation(partnershipCurrent))
       .replace('<!-- HEADER SEARCH -->', () => headerSearch)
       .replace(/\{\{directory:([a-z/]*?)\}\}/g, (_, section) => escape(new URL(section, directoryProject.directoryUrl).href))
       .replaceAll('{{directoryApplication}}', () => escape(directoryApplication))
