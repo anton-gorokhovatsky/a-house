@@ -4,7 +4,7 @@
   margin-inline: auto;
   padding: var(--page-entry) var(--edge) var(--chapter);
 }
-.site-search h1 { margin-block: 0 var(--story-gap); font: 400 var(--chapter-size)/1.12 var(--display); }
+.site-search h1 { margin-block: 0 var(--story-gap); font: 400 var(--chapter-size)/var(--leading-page-title) var(--display); }
 .site-search-form { display: flex; gap: .5rem; max-inline-size: 42rem; }
 .site-search-form input, .site-search-form button { min-block-size: 44px; border: 0; padding: .6em .75em; font: inherit; }
 .site-search-form input { flex: 1 1 auto; min-inline-size: 0; border-block-end: 1px solid var(--quiet); background: var(--ah-surface); color: var(--ink); }

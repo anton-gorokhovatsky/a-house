@@ -2178,14 +2178,20 @@ async function checkJournalAndSearch(page, mobile) {
   else await page.mouse.click(x + width / 2, y + height / 2);
   await page.waitForURL(url + 'news/bilbao/');
   const articleBody = page.locator('.journal-reader > article[aria-labelledby="journal-article-title"] > .publication-body');
-  assert.equal(await articleBody.locator('img').count(), 14);
+  assert.equal(await articleBody.locator('img').count(), 15);
   assert.equal(await articleBody.locator('h2').count(), 3);
+  const firstFigure = articleBody.locator(':scope > .journal-standfirst + figure');
+  assert.equal(await firstFigure.locator('img').getAttribute('src'), base + 'media/news/articles/bilbao-cover.jpg');
+  const theater = articleBody.locator(':scope > .journal-figure-pair');
+  assert.equal(await theater.locator('img').count(), 2);
+  assert.match(await theater.locator('figcaption').innerText(), /Театра Олега Табакова/u);
+  assert.match(await theater.evaluate(figure => figure.previousElementSibling.textContent), /Architecture MasterPrize/u);
   const opening = await page.locator('.journal-reader').evaluate((reader, isMobile) => {
     const heading = reader.querySelector('h1');
     const date = reader.querySelector('.journal-article-date');
     const body = reader.querySelector('.publication-body');
     const lead = body.firstElementChild;
-    const [left, right] = body.querySelectorAll('.journal-gallery img');
+    const [left, right] = body.querySelectorAll(':scope > .journal-gallery img');
     const firstCaption = body.querySelector('figcaption');
     const copyEdge = lead.getBoundingClientRect().left;
     return {
@@ -2198,6 +2204,7 @@ async function checkJournalAndSearch(page, mobile) {
         Boolean(date.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING) &&
         lead.matches('p.journal-standfirst'),
       titleAlignment: getComputedStyle(heading).textAlign,
+      titleLeading: parseFloat(getComputedStyle(heading).lineHeight) / parseFloat(getComputedStyle(heading).fontSize),
       followsCopyEdge: [
         heading,
         reader.querySelector('.publication-meta a'),
@@ -2212,13 +2219,14 @@ async function checkJournalAndSearch(page, mobile) {
       copyEdge,
       noCoverBeforeLead: !reader.querySelector('article > figure'),
       bodyWidth: lead.clientWidth,
-      mediaWidth: left.clientWidth + (isMobile ? 0 : right.clientWidth),
+      mediaWidth: lead.nextElementSibling.querySelector('img').clientWidth,
       sideBySide: Math.abs(left.getBoundingClientRect().top - right.getBoundingClientRect().top) < 1,
       creditAfterBody: body.nextElementSibling?.matches('.journal-attribution')
     };
   }, mobile);
   assert.ok(opening.order && opening.noCoverBeforeLead && opening.creditAfterBody);
   assert.equal(opening.titleAlignment, 'start');
+  assert.ok(Math.abs(opening.titleLeading - 1.02) < .001);
   assert.ok(opening.followsCopyEdge, 'Article text and supporting information share a left edge');
   if (mobile) assert.ok(Math.abs(opening.captionEdge - opening.copyEdge) < 1);
   assert.ok(opening.mediaWidth > opening.bodyWidth);

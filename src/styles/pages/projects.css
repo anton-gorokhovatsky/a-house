@@ -7,7 +7,7 @@
 .project-story :is(p,ul,ol,dl), .project-panel > p { max-inline-size: 68ch; }
 .home-page .project-opening h1 {
   margin-block: .12em .34em; max-inline-size: 23ch;
-  font: 400 var(--lead-size)/1.07 var(--display);
+  font: 400 var(--lead-size)/var(--leading-page-title) var(--display);
   overflow-wrap: normal; hyphens: manual;
 }
 .home-page .project-story :is(h2,h3) { margin-block: 0 .45em; }

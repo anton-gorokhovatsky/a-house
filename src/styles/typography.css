@@ -9,6 +9,7 @@
   --emphasis-weight: 500;
   --leading-reading: 1.49;
   --leading-lead: 1.43;
+  --leading-page-title: 1.02;
   --type-display: clamp(2.5rem, 1.25rem + 5vw, 6.5rem);
   --type-title: clamp(2rem, 1.45rem + 2.2vw, 3.5rem);
   --type-page-title: clamp(2.625rem, 1.76rem + 4.45vw, 5.9rem);
@@ -23,7 +24,7 @@
 }
 /* A section shown on its own uses the page title scale. The overview uses its h2 scale. */
 .home-page .home-editorial:where(:not(#overview), [data-view]:not([data-view="overview"])) .section-title {
-  font: 400 var(--type-page-title)/1.1 var(--display);
+  font: 400 var(--type-page-title)/var(--leading-page-title) var(--display);
   letter-spacing: -.004em;
   text-wrap: balance;
   hyphens: manual;
@@ -51,7 +52,7 @@ a > .wrap-group, a > .wrap-group > span { text-decoration: inherit; text-underli
    rules through the shared content landmark so one change reaches all copies. */
 #allrecords #site-content :is(h1.t058__text-impact, h1.js-block-header-title, .t-feed__post-popup__title) {
   font-size: var(--type-title);
-  line-height: 1.08;
+  line-height: var(--leading-page-title);
   margin-block: 0;
   overflow-wrap: break-word;
   text-wrap: balance;
@@ -91,7 +92,7 @@ a > .wrap-group, a > .wrap-group > span { text-decoration: inherit; text-underli
 #allrecords #site-content .t001__title {
   margin-block: 0;
   font-size: var(--type-display);
-  line-height: 1.04;
+  line-height: var(--leading-page-title);
   overflow-wrap: break-word;
   text-wrap: balance;
   hyphens: auto;
@@ -133,7 +134,7 @@ a > .wrap-group, a > .wrap-group > span { text-decoration: inherit; text-underli
 .site-wordmark { font-size: var(--type-brand); }
 .missing-page h1 {
   font-size: var(--type-display);
-  line-height: 1.04;
+  line-height: var(--leading-page-title);
   text-wrap: balance;
   hyphens: auto;
   overflow-wrap: break-word;
