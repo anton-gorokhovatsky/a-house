@@ -2186,16 +2186,30 @@ async function checkJournalAndSearch(page, mobile) {
     const body = reader.querySelector('.publication-body');
     const lead = body.firstElementChild;
     const [left, right] = body.querySelectorAll('.journal-gallery img');
+    const firstCaption = body.querySelector('figcaption');
+    const copyEdge = lead.getBoundingClientRect().left;
     return {
       leadSize: getComputedStyle(lead).fontSize,
       textSize: getComputedStyle(body).fontSize,
       bodyFont: getComputedStyle(body).fontFamily,
       titleCase: getComputedStyle(heading).textTransform,
-      captionAlignment: getComputedStyle(body.querySelector('figcaption')).textAlign,
+      captionAlignment: getComputedStyle(firstCaption).textAlign,
       order: Boolean(heading.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING) &&
         Boolean(date.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING) &&
         lead.matches('p.journal-standfirst'),
-      centred: getComputedStyle(heading).textAlign === 'center',
+      titleAlignment: getComputedStyle(heading).textAlign,
+      followsCopyEdge: [
+        heading,
+        reader.querySelector('.publication-meta a'),
+        date.querySelector('time'),
+        body.querySelector('.journal-quote blockquote'),
+        body.querySelector('.journal-quote-source'),
+        reader.querySelector('.journal-attribution span'),
+        reader.querySelector('.journal-article-topics a'),
+        reader.querySelector('.journal-all a')
+      ].every(element => Math.abs(element.getBoundingClientRect().left - copyEdge) < 1),
+      captionEdge: firstCaption.getBoundingClientRect().left + parseFloat(getComputedStyle(firstCaption).paddingLeft),
+      copyEdge,
       noCoverBeforeLead: !reader.querySelector('article > figure'),
       bodyWidth: lead.clientWidth,
       mediaWidth: left.clientWidth + (isMobile ? 0 : right.clientWidth),
@@ -2203,7 +2217,10 @@ async function checkJournalAndSearch(page, mobile) {
       creditAfterBody: body.nextElementSibling?.matches('.journal-attribution')
     };
   }, mobile);
-  assert.ok(opening.order && opening.centred && opening.noCoverBeforeLead && opening.creditAfterBody);
+  assert.ok(opening.order && opening.noCoverBeforeLead && opening.creditAfterBody);
+  assert.equal(opening.titleAlignment, 'start');
+  assert.ok(opening.followsCopyEdge, 'Article text and supporting information share a left edge');
+  if (mobile) assert.ok(Math.abs(opening.captionEdge - opening.copyEdge) < 1);
   assert.ok(opening.mediaWidth > opening.bodyWidth);
   assert.ok(/^"?Apercu Pro\b/.test(opening.bodyFont) && parseFloat(opening.leadSize) > parseFloat(opening.textSize));
   assert.deepEqual([opening.titleCase, opening.captionAlignment], ['none', 'start']);
@@ -2261,9 +2278,18 @@ async function checkJournalAndSearch(page, mobile) {
   const portrait = articleBody.locator('.journal-portrait img');
   const portraitShape = await portrait.evaluate(image => {
     const box = image.getBoundingClientRect();
-    return [getComputedStyle(image).borderTopLeftRadius, Math.round(box.width), Math.round(box.height)];
+    const caption = image.closest('figure').querySelector('figcaption');
+    const copy = image.closest('.publication-body').querySelector('.journal-standfirst').getBoundingClientRect();
+    return {
+      radius: getComputedStyle(image).borderTopLeftRadius,
+      size: [Math.round(box.width), Math.round(box.height)],
+      expectedSize: Math.min(217, Math.round(copy.width / 2)),
+      aligned: [box.left, caption.getBoundingClientRect().left].every(x => Math.abs(x - copy.left) < 1)
+    };
   });
-  assert.deepEqual(portraitShape, mobile ? ['50%', page.viewportSize().width, page.viewportSize().width] : ['50%', 217, 217]);
+  assert.equal(portraitShape.radius, '50%');
+  assert.deepEqual(portraitShape.size, [portraitShape.expectedSize, portraitShape.expectedSize]);
+  assert.ok(portraitShape.aligned, 'Portrait and caption are set into the text column');
   const captionLines = await articleBody.locator('.journal-portrait figcaption').evaluate(async caption => {
     await document.fonts.ready;
     const range = document.createRange();
