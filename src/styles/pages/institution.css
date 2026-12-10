@@ -31,6 +31,7 @@
 }
 
 .institution-intro > p,
+.institution-opening-details > p,
 .institution-copy > p,
 .institution-entries dd {
   max-width: 62ch;
@@ -42,6 +43,8 @@
 .home-page .institution-intro > p {
   margin-top: .85rem;
 }
+
+.institution-opening-details > .section-contents { margin-block-start: .45rem; }
 
 .home-page .institution-intro .institution-lead {
   margin-top: 1.25rem;
@@ -324,6 +327,15 @@
     gap: var(--group);
     align-items: start;
   }
+
+  .institution-photo-after-lead {
+    grid-template-areas: "intro photo" "details photo";
+    grid-template-rows: auto 1fr;
+    row-gap: .85rem;
+  }
+  .institution-photo-after-lead .institution-intro { grid-area: intro; }
+  .institution-photo-after-lead > figure { grid-area: photo; }
+  .institution-opening-details { grid-area: details; }
 
   .institution-opening > figure img {
     max-height: clamp(26rem, 35vw, 36rem);

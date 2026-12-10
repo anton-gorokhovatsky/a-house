@@ -70,16 +70,27 @@ function listingNavigation({ section, topic, view, number }) {
     { label: 'Все материалы', current: !section && location },
     ...journalRubrics.map(entry => ({ label: entry.label, section: entry, current: entry === section && location }))
   ]);
-  if (!section) return rubrics + journalNav('journal-filters journal-views', 'Вид ленты A–News', [
+  const views = !section ? journalNav('journal-filters journal-views', 'Вид ленты A–News', [
     { label: 'Подборка', current: !view && location },
     { label: 'По дате', view: 'chronology', current: view && (number === 1 ? 'page' : 'location') }
-  ]);
+  ]) : '';
   const press = section === journalPress;
-  return rubrics + journalNav('journal-filters', press ? 'Издания A–H Press' : `Темы раздела «${section.label}»`, [
+  const topics = section ? journalNav('journal-filters', press ? 'Издания A–H Press' : `Темы раздела «${section.label}»`, [
     { label: press ? 'Все выпуски' : 'Все темы', section, current: !topic && (number === 1 ? 'page' : 'location') },
     ...section.topics.map(entry => ({ label: entry.label, section, topic: entry,
       current: entry === topic && (number === 1 ? 'page' : 'location') }))
-  ]);
+  ]) : '';
+  const current = [section?.label ?? 'Все материалы', topic?.label ?? (view === 'chronology' ? 'По дате' : '')]
+    .filter(Boolean).join(' · ');
+  return `<div class="journal-list-controls">
+    <button class="journal-control-toggle" type="button" aria-controls="journal-options" aria-expanded="false" hidden>
+      <span>Рубрики</span><span class="journal-control-current">${escape(current)}</span>
+    </button>
+    <div id="journal-options" class="journal-options">
+      <div class="journal-toolbar">${rubrics}${views}</div>
+      ${topics}
+    </div>
+  </div>`;
 }
 
 function listingPagination(listing) {
@@ -148,7 +159,7 @@ async function renderListing(listing, { printEditions, getPrintFileSize }) {
     <header class="journal-masthead">
       <div><h1 class="section-title">A–News</h1><p>Журнал A–House об архитектуре, дизайне и культуре.</p></div>
     </header>
-    <div class="journal-list-controls">${listingNavigation(listing)}</div>
+    ${listingNavigation(listing)}
     ${cover ? frontCover(cover) : ''}
     ${content}
     ${listingPagination(listing)}

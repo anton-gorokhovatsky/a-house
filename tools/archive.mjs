@@ -97,6 +97,10 @@ function renderIssueLinks(issue) {
   }
   if (issue.article) {
     links.push(`<a href="${escape(issue.article.href)}">${escape(issue.article.title)}</a>`);
+    const announcement = issue.article.announcement;
+    if (announcement) {
+      links.push(`<a href="${escape(announcement.href)}">Анонс интервью от ${dateMarkup(announcement.date)}</a>`);
+    }
   }
   return links.length ? `<div class="press-page-links">${links.join('')}</div>` : '';
 }

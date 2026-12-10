@@ -365,7 +365,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     if (page.slug === 'a-private/activate') return [...scripts, 'js/private-activation.js'];
     if (page.slug === 'press') return [...scripts, 'js/press.js'];
     if (page.slug === 'calendar') return [...scripts, 'js/calendar.js'];
-    if (page.journal && !page.journalListing) return [...scripts, 'js/journal.js'];
+    if (page.journal) return [...scripts, 'js/journal.js'];
     if (page.rental === 'overview') return [...scripts, 'js/rental.js'];
     if (page.event) return [...scripts, 'js/event.js'];
     return scripts;

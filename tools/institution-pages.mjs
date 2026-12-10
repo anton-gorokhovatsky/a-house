@@ -78,6 +78,10 @@ export function renderInstitutionPage(slug, firstForum, jobCatalog) {
   const title = escape(page.title)
     .replace('предпринимателя', '<span class="wrap-group">пред&shy;при&shy;ни&shy;ма&shy;те&shy;ля</span>')
     .replace('Сотрудничество', 'Сотруд&shy;ничество');
+  const openingLinks = page.photoAfterLead && page.links?.length && page.links.every(item => item.href.startsWith('#'))
+    ? `<nav class="section-contents" aria-label="На этой странице"><ul role="list">${page.links.map(item => '<li>' + link(item) + '</li>').join('')}</ul></nav>`
+    : links(page.links);
+  const openingDetails = (page.intro ? '<p>' + escape(page.intro) + '</p>' : '') + openingLinks;
   const sections = page.sections.map(section => `
     <section class="institution-section${section.people ? ' institution-section-people' : ''}${section.formats ? ' institution-section-formats' : ''}" id="${escape(section.id)}" aria-labelledby="${escape(section.id)}-title">
       ${sectionHeading(section)}
@@ -86,15 +90,15 @@ export function renderInstitutionPage(slug, firstForum, jobCatalog) {
   return `<div id="allrecords" class="t-records home-page">
     <!-- EDITORIAL HEADER -->
     <main id="site-content" tabindex="-1" class="home-editorial institution-page" data-restore-fragment>
-      <header class="institution-opening${page.photo ? ' institution-opening-photo editorial-pair' : ''}">
+      <header class="institution-opening${page.photo ? ' institution-opening-photo editorial-pair' : ''}${page.photoAfterLead ? ' institution-photo-after-lead' : ''}">
         <div class="institution-intro">
           <h1 class="editorial-pair-title section-title">${title}</h1>
           <p class="institution-lead">${escape(page.lead).replace('предпринимателей', 'пред&shy;при&shy;ни&shy;ма&shy;те&shy;лей')}</p>
           ${page.event ? `<p class="home-meta">${eventDate(page.event)} · ${escape(page.event.venue)}</p>` : ''}
-          ${page.intro ? '<p>' + escape(page.intro) + '</p>' : ''}
-          ${links(page.links)}
+          ${page.photoAfterLead ? '' : openingDetails}
         </div>
         ${page.photo ? figure(page.photo, true) : ''}
+        ${page.photoAfterLead ? `<div class="institution-opening-details">${openingDetails}</div>` : ''}
       </header>
       ${sections}
     </main>

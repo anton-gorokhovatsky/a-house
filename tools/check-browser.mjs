@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, devices, webkit } from 'playwright-core';
 import { journalStories } from '../src/data/journal.mjs';
 import { membershipSettings, projectRoot, readEventCatalog, siteBase } from './build.mjs';
 import { eventDestination } from './calendar.mjs';
+import { pdfMetadata } from './archive.mjs';
 import { previewServer } from './preview.mjs';
 import { checkMembershipTransport } from './check-membership.mjs';
 import { checkTheme } from './check-theme.mjs';
@@ -719,7 +720,7 @@ async function checkVisitorLinks(page, mobile) {
   assert.match(await destination.innerText(), /Architectural Association/);
   assert.ok(await destination.locator('#principles a[href*="hf4zfkc051-otkritie-ahouse"]').isVisible());
   assert.equal(await destination.locator('#patrons img').count(), 22);
-  await activate(destination.locator('.institution-intro').getByRole('link', {name: 'Вакансии', exact: true}));
+  await activate(destination.getByRole('navigation', {name: 'На этой странице'}).getByRole('link', {name: 'Вакансии', exact: true}));
   await page.waitForURL(url + 'about/#jobs');
   const aboutJobs = destination.locator('#jobs');
   const aboutApplications = aboutJobs.locator('.home-job-apply');
@@ -915,8 +916,12 @@ async function checkVisitorLinks(page, mobile) {
   const issueTitles = await current.locator('.press-friend-issue h3').allTextContents();
   const plainText = text => text.replaceAll('\u00ad', '').replace(/\s+/g, ' ').trim();
   assert.deepEqual(issueTitles.map(plainText), latestIssues.map(({edition, latest}) => plainText(edition + ' № ' + latest.number + ' ' + latest.topic)));
-  assert.deepEqual(await current.locator('.press-friend-issues time').evaluateAll(dates => dates.map(date => date.dateTime)),
+  assert.deepEqual(await current.locator('.press-friend-issue .home-kicker time').evaluateAll(dates => dates.map(date => date.dateTime)),
     latestIssues.map(({latest}) => latest.published));
+  assert.deepEqual(await current.locator('.press-issue-copy .press-page-links a time').evaluateAll(dates =>
+    dates.map(date => [date.dateTime, date.closest('a').href])),
+  latestIssues.flatMap(({latest}) => latest.article?.announcement
+    ? [[latest.article.announcement.date, latest.article.announcement.href]] : []));
   assert.deepEqual(await current.locator('.press-issue-cover').evaluateAll(images => images.map(image => image.src)),
     latestIssues.filter(({latest}) => latest.cover).map(({latest}) => new URL(latest.cover.src, url).href));
   if (!mobile) {
@@ -961,8 +966,11 @@ async function checkVisitorLinks(page, mobile) {
     }
   }
   assert.equal(await periodicals.locator('a[href="#distribution"]').count(), 0);
-  assert.equal(await periodicals.getByRole('link', {name:/Медиакит A–Press\s+PDF\s+·\s+10\s+МБ/}).getAttribute('href'),
-    new URL('media/press/a-press-media-kit.pdf', url).pathname);
+  const mediaKitFile = 'media/press/a-press-media-kit.pdf';
+  const mediaKitLink = periodicals.getByRole('link', {name: /^Медиакит A–Press/});
+  assert.equal(await mediaKitLink.getAttribute('href'), new URL(mediaKitFile, url).pathname);
+  assert.equal(plainText(await mediaKitLink.locator('small').innerText()),
+    plainText(pdfMetadata((await stat(path.join(projectRoot, mediaKitFile))).size)));
   const focusKit = periodicals.locator('#a-focus .press-file');
   assert.match(plainText(await focusKit.innerText()), /Условия и стоимость выпуска A–Focus\s+PDF\s+·\s+\d+(,\d+)?\s+МБ/);
   assert.equal(await focusKit.getAttribute('href'), new URL('media/press/a-focus-media-kit.pdf', url).pathname);
@@ -2087,13 +2095,36 @@ async function checkJournalAndSearch(page, mobile) {
     'The photo and its credit, the editorial copy and the next story retain distinct spacing');
 
   const rubrics = page.getByRole('navigation', { name: 'Разделы A–News' });
+  const rubricToggle = page.getByRole('button', { name: /^Рубрики / });
+  const openRubrics = async () => {
+    if (mobile && await rubricToggle.getAttribute('aria-expanded') === 'false') await activate(rubricToggle);
+  };
+  await page.evaluate(() => window.scrollTo({ top: 850, behavior: 'instant' }));
+  const toolbar = mobile ? rubricToggle : page.locator('.journal-toolbar');
+  await page.waitForFunction(isMobile => {
+    const toolbar = document.querySelector(isMobile ? '.journal-control-toggle' : '.journal-toolbar');
+    const header = document.querySelector('#t-header');
+    return Math.abs(toolbar.getBoundingClientRect().top - header.getBoundingClientRect().bottom) < 2;
+  }, mobile);
+  assert.ok((await toolbar.boundingBox()).height >= 44, 'The pinned journal controls have a usable hit area');
+  await openRubrics();
   await activate(rubrics.getByRole('link', { name: 'Архитектура', exact: true }));
-  const interiors = page.getByRole('navigation', { name: 'Темы раздела «Архитектура»' })
-    .getByRole('link', { name: 'Интерьеры', exact: true });
+  await page.waitForURL(url + 'news/rubrics/architecture/');
+  const interiors = page.locator('.journal-filters a[href$="/news/rubrics/architecture/interiors/"]');
+  await openRubrics();
   await activate(interiors);
   const interiorsURL = url + 'news/rubrics/architecture/interiors/';
   await page.waitForURL(interiorsURL);
   assert.equal(await interiors.getAttribute('aria-current'), 'page');
+  if (mobile) {
+    assert.match(await rubricToggle.innerText(), /Архитектура\s+·\s+Интерьеры/u);
+    await page.goBack();
+    await page.waitForURL(url + 'news/rubrics/architecture/');
+    await page.waitForFunction(() => document.activeElement.matches('.journal-filters a[href$="/architecture/interiors/"]'));
+    assert.equal(await rubricToggle.getAttribute('aria-expanded'), 'true');
+    await page.goForward();
+    await page.waitForURL(interiorsURL);
+  }
   const interiorStories = page.locator('.journal-stories h3 a');
   assert.ok((await interiorStories.evaluateAll(links => links.map(link => link.href))).includes(url + 'news/it-office-1904/'));
   assert.equal(await interiorStories.filter({ hasText: 'Гуггенхайма' }).count(), 0);
@@ -2111,7 +2142,10 @@ async function checkJournalAndSearch(page, mobile) {
     return link === document.activeElement && Math.abs(link.getBoundingClientRect().top - top) <= 3;
   }, returnTop);
 
+  await openRubrics();
   await activate(rubrics.getByRole('link', { name: 'Все материалы', exact: true }));
+  await page.waitForURL(url + 'news/');
+  await openRubrics();
   await activate(page.getByRole('link', { name: 'По дате', exact: true }));
   await page.waitForURL(url + 'news/chronology/');
   assert.ok(Math.abs((await masthead.boundingBox()).x - mastheadX) < 1);
@@ -2120,6 +2154,7 @@ async function checkJournalAndSearch(page, mobile) {
   assert.equal(chronologicalDates.length, publicationCount);
   assert.ok(await page.locator('.journal-chronology h3 a').evaluateAll(links => links.every(link =>
     link.origin === location.origin && getComputedStyle(link).textDecorationLine === 'none')));
+  await openRubrics();
   await activate(page.getByRole('link', { name: 'Подборка', exact: true }));
   await latest.waitFor();
 

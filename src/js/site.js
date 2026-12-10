@@ -346,12 +346,14 @@ document.addEventListener('click', event => {
   if (link === journalNextLink) visitorReturn.journalContinuation = true;
   const inHeader = header?.contains(link);
   const fromPinnedHeader = inHeader && scrollY > 0 && getComputedStyle(header).position === 'sticky';
-  // A link in the pinned menu stays at the same screen position as the page scrolls.
-  if (fromPinnedHeader) visitorReturn.scrollY = scrollY;
+  const fromJournalControls = link.closest('.journal-options');
+  // A link in a pinned control can have the same screen position at different places in the page.
+  if (fromPinnedHeader || fromJournalControls) visitorReturn.scrollY = scrollY;
+  if (fromJournalControls) visitorReturn.journalScrollTop = fromJournalControls.scrollTop;
   const fromJournalListing = link.origin === location.origin &&
     link.closest('.journal-page :is(.journal-lead, .journal-card, .journal-latest, .journal-chronology)');
   // WebKit can overwrite the position of a fragment or a link after a long article.
-  const restoreScroll = !samePage && (fromPinnedHeader || (location.hash && !inHeader) || fromJournalListing || link.closest('.journal-related')) &&
+  const restoreScroll = !samePage && (fromPinnedHeader || fromJournalControls || (location.hash && !inHeader) || fromJournalListing || link.closest('.journal-related')) &&
     history.scrollRestoration === 'auto';
   if (restoreScroll) visitorReturn.restoreAutomaticScroll = true;
   history.replaceState({ ...history.state, visitorReturn }, '');
@@ -392,14 +394,18 @@ function restoreVisitor(returning) {
     finishRestoring();
     if (!link || interrupted || (entry.from && entry.from !== location.href)) return;
     for (let details = link.closest('details'); details; details = details.parentElement.closest('details')) details.open = true;
+    const journalOptions = link.closest('.journal-options');
     let target = link;
     if (link.closest('.site-navigation[hidden]')) {
       target = header?.querySelector('.site-menu-toggle');
     } else if (link.closest('.site-submenu[hidden]')) {
       target = header?.querySelector('.site-presence-toggle');
+    } else if (journalOptions && !link.getClientRects().length) {
+      link.closest('.journal-list-controls').querySelector('.journal-control-toggle').setAttribute('aria-expanded', 'true');
     }
     if (!target?.getClientRects().length) return;
     target.focus({ preventScroll: true });
+    if (journalOptions && Number.isFinite(entry.journalScrollTop)) journalOptions.scrollTop = entry.journalScrollTop;
     if (Number.isFinite(entry.scrollY)) window.scrollTo({ top: entry.scrollY, behavior: 'instant' });
     else if (target === link) window.scrollBy({ top: link.getBoundingClientRect().top - entry.top, behavior: 'instant' });
   });
