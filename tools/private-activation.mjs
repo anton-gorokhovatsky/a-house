@@ -60,7 +60,7 @@ const questionnaire = [
       { name: 'frequency', label: 'Как часто вы предположительно готовы участвовать?', options: [
         'Несколько раз в месяц', 'Примерно раз в месяц', 'Несколько раз в год', 'Пока не могу оценить'
       ] },
-      { name: 'value', label: 'Что сделало бы год участия в A–House ценным для вас?', hint: 'Например, регулярные встречи с профессиональным кругом, новые идеи для работы, доступ к экспертам, знакомство с проектами или культурная программа.', long: true },
+      { name: 'value', label: 'Что сделало бы год участия в A–House ценным для вас?', hint: 'Например, регулярные встречи с профессиональным кругом, новые идеи для работы, доступ к экспертам, знакомство с проектами или культурная программа.', long: true, hidden: true },
       { name: 'connections', label: 'С какими профессиональными сферами вам было бы интересно общаться?', long: true }
     ]
   },
@@ -161,7 +161,7 @@ export function privateActivationSettings(env = process.env) {
   return { action, consent, rules };
 }
 
-function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode, follows, validate }) {
+function renderQuestion({ name, label, options, multiple, other, long, hint, autocomplete, inputmode, follows, validate, hidden }) {
   const id = 'private-' + name;
   const error = validate
     ? `<p class="membership-error" id="${id}-error" aria-live="polite"></p>` : '';
@@ -182,7 +182,8 @@ function renderQuestion({ name, label, options, multiple, other, long, hint, aut
     </select></div>`
     : long ? `<textarea id="${id}" name="${name}" rows="3" maxlength="1600"${describedBy}></textarea>`
     : `<input id="${id}" name="${name}" type="text" maxlength="200"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''}${describedBy}>`;
-  const visibility = follows ? ` data-private-other="${follows}" hidden` : '';
+  // Keep the control in older drafts and in the submission fingerprint.
+  const visibility = follows ? ` data-private-other="${follows}" hidden` : hidden ? ' hidden' : '';
   return `<div class="membership-field"${visibility}><label for="${id}">${escape(label)}</label>${note}${control}${error}</div>${otherField}`;
 }
 
