@@ -46,10 +46,10 @@ export function renderFestivalStory(event, story, events) {
     <div class="fest-story-return">${link('@@ROOT@@a-fest/#' + event.id, 'Архив A–Fest')}</div>
     <header class="fest-opening">
       <div class="fest-intro">
-        <h1>A–Fest ${year}</h1>
+        <h1 class="section-title">A–Fest ${year}</h1>
         <p class="home-meta fest-story-date">${eventDate(event)} · ${escape(event.venue)}</p>
         <p class="fest-lede">${escape(event.summary)}</p>
-        <nav class="fest-story-contents" aria-label="Содержание A–Fest ${year}">
+        <nav class="section-contents fest-story-contents" aria-label="Содержание A–Fest ${year}">
           <ul role="list">${sections.map(section => '<li>' + link('#' + section.id, section.navLabel || section.title) + '</li>').join('\n')}</ul>
         </nav>
       </div>

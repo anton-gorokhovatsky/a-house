@@ -76,13 +76,13 @@ async function houseDetails(house, fileSize) {
     <h1 class="section-title">${escape(venue.name)}</h1>
     <p class="home-meta"><a href="${escape(venue.map)}">${escape(venue.address)}</a></p>
     <p>${escape(house.intro)}</p>
-    <div class="home-links"><a href="#rooms">${roomListTitle}</a><a href="#terms">Условия аренды</a></div>
+    <nav class="section-contents" aria-label="Разделы страницы"><a href="#rooms">${roomListTitle}</a><a href="#terms">Условия аренды</a></nav>
   </header>
-  <section id="rooms" class="rental-rooms" aria-labelledby="rooms-title">
+  <section id="rooms" class="rental-rooms" tabindex="-1" aria-labelledby="rooms-title">
     <h2 id="rooms-title">${roomListTitle}</h2>
     <div class="rental-room-list">${house.rooms.map((room, i) => roomEntry(house, room, i)).join('\n')}</div>
   </section>
-  <section class="rental-terms" id="terms" aria-labelledby="terms-title">
+  <section class="rental-terms" id="terms" tabindex="-1" aria-labelledby="terms-title">
     <h2 id="terms-title" class="sticky-section-heading">Условия аренды</h2>
     <div><p>${escape(house.seating)}</p><p>${escape(house.services)}</p><p>${escape(house.booking)}</p>
       <div class="home-links rental-rules">${rules.join(' ')}</div>

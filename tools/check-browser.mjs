@@ -1998,6 +1998,13 @@ async function checkHomeRoutes(page, mobile) {
   await page.locator('#friend-form').waitFor();
   assert.equal(await friendLink.getAttribute('aria-current'), 'page');
   assert.equal(await page.locator('dialog[open]').count(), 0);
+  for (const route of ['news/', 'a-fest/', 'club/', 'partnership/']) {
+    await page.goto(url + route, { waitUntil: 'domcontentloaded' });
+    assert.deepEqual(await headingStyle('main h1'), visitHeadingStyle,
+      'The landing page shares the primary heading scale: ' + route);
+    assert.equal(await page.locator('main > .project-context').count(), 0,
+      'The main navigation already leads to this landing page: ' + route);
+  }
   await page.goto(url + '#visit');
   await section('visit').waitFor({ state: 'visible' });
   const entrepreneur = section('visit').locator('.home-places > article').filter({
@@ -2151,7 +2158,7 @@ async function checkJournalAndSearch(page, mobile) {
   assert.ok(opening.order && opening.centred && opening.noCoverBeforeLead && opening.creditAfterBody);
   assert.ok(opening.mediaWidth > opening.bodyWidth);
   assert.ok(/^"?Apercu Pro\b/.test(opening.bodyFont) && parseFloat(opening.leadSize) > parseFloat(opening.textSize));
-  assert.deepEqual([opening.titleCase, opening.captionAlignment], ['none', 'center']);
+  assert.deepEqual([opening.titleCase, opening.captionAlignment], ['none', 'start']);
   const firstQuote = articleBody.locator('.journal-quote blockquote').first();
   assert.match(await firstQuote.innerText(), /„чистым“.*„хвост“/su);
   assert.ok(await firstQuote.evaluate(quote => {

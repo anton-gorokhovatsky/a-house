@@ -10,7 +10,7 @@
   /* A reader's first line sits inside a 44px return link. */
   --page-entry-with-back-link: max(0px, calc(var(--page-entry) - (44px - 1.4 * var(--note-size)) / 2));
   --story-gap: clamp(1.25rem, 2.2vw, 2rem);
-  --lead-size: clamp(2.625rem, 1.76rem + 4.45vw, 5.9rem);
+  --lead-size: var(--type-page-title);
   --chapter-size: clamp(2.0625rem, 1.5rem + 2.12vw, 3.75rem);
   --story-size: clamp(1.5625rem, 1.23rem + 1.35vw, 2.75rem);
   --issue-size: clamp(1.9rem, 1.52rem + 2.2vw, 3.55rem);
@@ -245,6 +245,30 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   margin-bottom: var(--group);
 }
 .home-links, .home-section-tail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.45rem; }
+.section-contents, .section-contents > ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0 1.25rem;
+}
+.section-contents { margin-block-start: .65rem; }
+.section-contents li { min-inline-size: 0; max-inline-size: 100%; }
+.home-page .home-editorial nav.section-contents a {
+  display: inline-block;
+  align-content: center;
+  min-block-size: var(--link-list-target);
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  padding-block: .12em;
+  color: var(--ink);
+  font: var(--label-weight) var(--type-body)/1.35 var(--text);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+.home-page .home-editorial nav.section-contents a:focus-visible {
+  text-decoration: underline var(--link-underline-thickness, 1px) currentColor;
+  text-underline-offset: var(--link-underline-offset);
+}
 .home-links > a, .home-section-tail > a, .home-section-head > a,
 .home-editorial .home-action { display: inline-block; padding-block: .42rem; }
 .home-section-head > a { min-block-size: 44px; align-content: center; }

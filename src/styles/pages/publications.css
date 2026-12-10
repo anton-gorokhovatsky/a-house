@@ -90,7 +90,6 @@
 .home-page .press-motion-status { color: var(--quiet); font-size: var(--note-size); }
 
 .home-page .press-page .press-back { margin-block: calc(-.38 * var(--page-entry)) .65rem; }
-.home-page .press-page .press-contents { gap: 0 1.5em; }
 .press-book-list { margin-block-start: var(--group); }
 .press-book-detail { max-inline-size: 66rem; }
 .press-book-opening {
@@ -272,7 +271,7 @@
 }
 .home-page .press-page-links { display: flex; flex-wrap: wrap; gap: .2em 1.3em; align-items: baseline; margin-top: .65em; }
 .press-page-links a { display: inline-block; min-inline-size: 44px; max-width: 100%; padding-block: max(.35em,calc((44px - 1.46em) / 2)); }
-.print-series-nav a, .print-issue .press-page-links:has(> a + a) a {
+.print-issue .press-page-links:has(> a + a) a {
   min-block-size: var(--link-list-target);
   padding-block: .12em;
   align-content: center;

@@ -13,10 +13,7 @@
   align-items: start;
 }
 .index-intro { grid-area: intro; }
-.home-page .index-intro h1 {
-  margin: 0;
-  font: 400 var(--lead-size)/1.02 var(--display);
-}
+.index-intro h1 { margin: 0; }
 .home-page .index-intro p {
   max-inline-size: 41ch;
   margin-block-start: .55em;

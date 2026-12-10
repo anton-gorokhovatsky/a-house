@@ -278,7 +278,7 @@ export const institutionPages = {
     title: 'Сотрудничество',
     lead: 'Вместе с партнёрами A–House выпускает издания, проводит события и работает с городскими пространствами. В Доме A–House можно стать резидентом.',
     intro: 'За 2023–2026 годы команда реализовала более 100 совместных проектов.',
-    links: [link('Предложить сотрудничество', partners)],
+    links: [link('Написать о партнерстве', partners)],
     sections: [
       {
         id: 'formats', title: 'Форматы партнёрства',
@@ -287,7 +287,7 @@ export const institutionPages = {
             id: 'rec2309705331',
             title: 'Книги и газеты',
             text: 'A–Press выпускает книги, каталоги и периодику, а для партнёров готовит газету A–Focus. Тираж газеты или спецвыпуска составляет 3 000–5 000 экземпляров. Для первого номера A–Kids издательство и LEGENDA собрали семейный путеводитель по Петербургу.',
-            links: [link('Партнёрская газета A–Focus', '@@ROOT@@press/#a-focus'), link('Как устроен первый номер A–Kids', '@@ROOT@@tpost/svnul2ze71-pervii-vipusk-detskogo-zhurnala-akids-so/')]
+            links: [link('Как выпустить газету A–Focus', '@@ROOT@@press/#a-focus'), link('Как устроен первый номер A–Kids', '@@ROOT@@tpost/svnul2ze71-pervii-vipusk-detskogo-zhurnala-akids-so/')]
           },
           {
             id: 'special-projects',

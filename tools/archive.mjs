@@ -65,7 +65,7 @@ export async function renderPrintArchive(editions, getFileSize) {
     </section>`;
   }));
   return `<div class="print-archive-layout">
-    <nav class="press-page-links print-series-nav" aria-label="Издания в архиве">${navigation}</nav>
+    <nav class="section-contents print-series-nav" aria-label="Издания в архиве">${navigation}</nav>
     <div>${groups.join('\n')}</div>
   </div>`;
 }
@@ -444,7 +444,7 @@ export function renderFocusIssueLinks(pages) {
 const pressBooksTitle = 'Книги A–Press';
 
 export function renderPressNavigation() {
-  return `<nav class="press-page-links press-contents" aria-label="Разделы издательства">
+  return `<nav class="section-contents" aria-label="Разделы издательства">
     <a href="#print-archive">Архив печатных номеров</a><a href="#books">${pressBooksTitle}</a>
   </nav>`;
 }

@@ -1,4 +1,6 @@
 .rental-page {
+  inline-size: 100%;
+  min-inline-size: 0;
   max-inline-size: var(--measure); margin-inline: auto;
   padding: var(--page-entry-with-back-link) var(--edge) var(--chapter);
 }

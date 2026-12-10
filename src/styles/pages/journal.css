@@ -5,10 +5,7 @@
   padding: var(--page-entry) var(--edge) var(--chapter);
 }
 .journal-page .journal-masthead { margin-block-end: var(--story-gap); }
-.journal-masthead h1 {
-  margin: 0;
-  font: 400 var(--lead-size)/1.05 var(--display);
-}
+.journal-masthead h1 { margin: 0; }
 .journal-page .journal-masthead p { margin-block-start: .55rem; font-size: var(--type-lead); }
 .journal-list-controls { margin-block-end: var(--story-gap); }
 .journal-rubrics ul {
@@ -205,12 +202,15 @@
 }
 .journal-reader .publication-body .journal-portrait img { aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
 .journal-reader .publication-body figcaption {
-  padding-inline: clamp(.55rem, 1vw, 1rem);
+  max-inline-size: 65ch;
+  padding-inline: var(--edge);
   color: var(--quiet);
   font: var(--label-weight) var(--note-size)/1.4 var(--text);
-  text-align: center;
+  text-align: start;
   text-wrap: pretty;
 }
+.journal-reader .publication-body .journal-gallery figcaption { padding-inline: .65rem; }
+.journal-reader .publication-body .journal-figure-inset figcaption { padding-inline: 0; }
 .home-page .journal-reader :is(.journal-attribution, .journal-visit, .journal-next, .journal-article-topics) {
   inline-size: min(calc(100% - 2 * var(--edge)), var(--journal-copy));
   margin-inline: auto;

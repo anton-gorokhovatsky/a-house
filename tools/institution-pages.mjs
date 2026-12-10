@@ -6,7 +6,7 @@ const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&l
 const link = ({ label, href }) => `<a href="${escape(href)}">${escape(label)}</a>`;
 
 function links(items) {
-  return items?.length ? '<ul class="institution-links" role="list">' +
+  return items?.length ? '<ul class="home-links institution-links" role="list">' +
     items.map(item => '<li>' + link(item) + '</li>').join('') + '</ul>' : '';
 }
 
@@ -64,8 +64,9 @@ function sectionHeading(section) {
   const sticky = section.people || hasFormats ? '' : ' class="sticky-section-heading"';
   const heading = `<h2 id="${id}"${sticky}>${escape(section.title)}</h2>`;
   if (!hasFormats) return heading;
-  const bookmarks = links(section.formats.map(format => ({ label: format.title, href: '#' + format.id })));
-  return `<div class="institution-formats-index sticky-section-heading">${heading}<nav aria-labelledby="${id}">${bookmarks}</nav></div>`;
+  const bookmarks = section.formats.map(format => '<li>' + link({ label: format.title, href: '#' + format.id }) + '</li>').join('');
+  return `<div class="institution-formats-index sticky-section-heading">${heading}
+    <nav class="section-contents" aria-labelledby="${id}"><ul role="list">${bookmarks}</ul></nav></div>`;
 }
 
 export function isInstitutionPage(slug) {
@@ -74,7 +75,6 @@ export function isInstitutionPage(slug) {
 
 export function renderInstitutionPage(slug, firstForum, jobCatalog) {
   const page = slug === 'a-forum' ? forumPage(firstForum) : institutionPages[slug];
-  const isMainSection = slug === 'partnership';
   const title = escape(page.title)
     .replace('предпринимателя', '<span class="wrap-group">пред&shy;при&shy;ни&shy;ма&shy;те&shy;ля</span>')
     .replace('Сотрудничество', 'Сотруд&shy;ничество');
@@ -88,7 +88,7 @@ export function renderInstitutionPage(slug, firstForum, jobCatalog) {
     <main id="site-content" tabindex="-1" class="home-editorial institution-page" data-restore-fragment>
       <header class="institution-opening${page.photo ? ' institution-opening-photo editorial-pair' : ''}">
         <div class="institution-intro">
-          <h1 class="editorial-pair-title${isMainSection ? ' section-title' : ''}">${title}</h1>
+          <h1 class="editorial-pair-title section-title">${title}</h1>
           <p class="institution-lead">${escape(page.lead).replace('предпринимателей', 'пред&shy;при&shy;ни&shy;ма&shy;те&shy;лей')}</p>
           ${page.event ? `<p class="home-meta">${eventDate(page.event)} · ${escape(page.event.venue)}</p>` : ''}
           ${page.intro ? '<p>' + escape(page.intro) + '</p>' : ''}

@@ -11,10 +11,7 @@
   align-items: start;
 }
 .fest-opening { gap: var(--story-gap) var(--group); }
-.home-page .fest-intro h1 {
-  margin: 0;
-  font: 400 var(--lead-size)/1.02 var(--display);
-}
+.fest-intro h1 { margin: 0; }
 .home-page .fest-intro .fest-lede {
   margin-block-start: .55em;
   max-inline-size: 41ch;
@@ -105,7 +102,7 @@
 
 .fest-story { padding-block-start: var(--page-entry-with-back-link); container: festival-reading / inline-size; }
 .fest-story-return { margin-block-end: .65rem; }
-.home-page .fest-story :is(.fest-story-return, .fest-story-contents) a {
+.home-page .fest-story .fest-story-return a {
   display: inline-block;
   align-content: center;
   min-block-size: 44px;
@@ -117,8 +114,6 @@
 .home-page .fest-story .fest-story-return a { color: var(--quiet); font-size: var(--note-size); }
 .home-page .fest-story .fest-story-date { margin-block-start: .6rem; }
 .fest-story-contents { margin-block-start: .9rem; }
-.fest-story-contents ul { display: flex; flex-wrap: wrap; column-gap: 1.15rem; }
-.fest-story-contents li { min-inline-size: 0; max-inline-size: 100%; }
 .fest-story :is(h1, h2, h3, p, a, figcaption) { overflow-wrap: anywhere; }
 .fest-story-section .fest-story-photo { --fest-photo-height: 32rem; }
 /* Reserve the photographed area before lazy images load, including its caption width. */
