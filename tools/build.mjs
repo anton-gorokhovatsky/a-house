@@ -4,7 +4,7 @@ import { execFile, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { typesetText } from './typography.mjs';
+import { applyEditorialSpelling, editorialText, typesetText } from './typography.mjs';
 import { formatDocumentTables } from './legal-documents.mjs';
 import { markDeferredBackgrounds } from './deferred-backgrounds.mjs';
 import { markExternalLinks } from './external-links.mjs';
@@ -74,11 +74,15 @@ function moscowBusinessMeetings(events) {
   return events.filter(event => event.moscowBusiness).sort(compareEventStarts).map(event => {
     const day = new Date(event.start + 'T12:00:00Z');
     const date = dayAndMonth.format(day) + ', ' + weekday.format(day);
-    return {
+    const meeting = {
       ...event.moscowBusiness, title: event.title, date: event.time ? date + ' ' + event.time : date,
       description: [event.moscowBusiness.description || event.summary, event.detail].filter(Boolean).join(' '),
       registrationUrl: event.booking?.url
     };
+    for (const key of ['title', 'lead', 'description', 'speakers', 'imageAlt']) {
+      if (typeof meeting[key] === 'string') meeting[key] = editorialText(meeting[key]);
+    }
+    return meeting;
   });
 }
 
@@ -407,7 +411,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       if (projectContext) html = html
         .replace('</head>', '<link rel="stylesheet" href="@@ROOT@@' + projectContextStyle + '">\n</head>')
         .replace('</main>', () => renderProjectContext(projectContext) + '\n</main>');
-      await writeFile(path.join(location, 'index.html'), standaloneDocument(standaloneMetadata(html, page, publicBase), base, urls, externalLinksStyle));
+      const standalone = standaloneDocument(standaloneMetadata(html, page, publicBase), base, urls, externalLinksStyle);
+      await writeFile(path.join(location, 'index.html'), applyEditorialSpelling(standalone));
       continue;
     }
     const programPage = page.slug === 'calendar' || Boolean(page.event && !page.festivalEdition);
@@ -548,7 +553,8 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       shell.replace(/\{\{(TITLE|DESCRIPTION|SHARE|SLUG|STYLE|SCRIPTS|FAVICON|BODY|REFERRER_POLICY|CONNECT_SOURCE|FORM_ACTION|THEME_SCRIPT)\}\}/g,(_,key)=>values[key]).replaceAll('@@ROOT@@',base),
       base
     );
-    await writeFile(path.join(location,page.slug==='404'?'404.html':'index.html'),content);
+    await writeFile(path.join(location, page.slug === '404' ? '404.html' : 'index.html'),
+      applyEditorialSpelling(content, { legalDocument: documents.has(page.slug) }));
   }
   await writeFile(path.join(output,'.nojekyll'),'');
   console.log('Built '+routes.length+' HTML documents for '+base);

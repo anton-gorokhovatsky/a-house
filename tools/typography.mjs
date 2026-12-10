@@ -1,6 +1,39 @@
 // Only visible HTML text is formatted. Attributes, artwork and native values
 // stay literal in both the editorial homepage and the imported pages.
 const htmlTokens = /<!--[\s\S]*?-->|<(script|style|svg|textarea|select)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<\/?[a-z][\w:-]*\b(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+|</gi;
+const openingTag = /^<(\/?)([a-z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/i;
+const valuedAttribute = /\s+([\w:-]+)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/g;
+const textAttributes = new Set(['alt', 'title', 'aria-label', 'aria-description', 'aria-valuetext', 'placeholder', 'label']);
+const textMetadata = /\s(?:name|property)\s*=\s*["'](?:description|(?:og|twitter):(?:title|description|image:alt))["']/i;
+
+export function editorialText(text) {
+  return text.replace(/Ё|Е\u0308|&IOcy;|&#(?:0*1025|[xX]0*401);/gu, 'Е')
+    .replace(/ё|е\u0308|&iocy;|&#(?:0*1105|[xX]0*451);/gu, 'е');
+}
+
+export function applyEditorialSpelling(html, { legalDocument = false } = {}) {
+  let literalDepth = 0;
+  return html.replace(htmlTokens, token => {
+    if (!token.startsWith('<')) return literalDepth ? token : editorialText(token);
+    const tag = token.match(openingTag);
+    if (!tag) return token;
+    const [opening, closing, tagName] = tag;
+    const element = tagName.toLowerCase();
+    if (element === 'pre' || element === 'code' || (legalDocument && element === 'main')) {
+      literalDepth += closing ? -1 : 1;
+      return token;
+    }
+    if (literalDepth || closing || ['script', 'style', 'svg'].includes(element)) return token;
+
+    const hasTextMetadata = element === 'meta' && textMetadata.test(opening);
+    const markup = opening.replace(valuedAttribute, (attribute, name) => {
+      const key = name.toLowerCase();
+      return textAttributes.has(key) || (hasTextMetadata && key === 'content') ? editorialText(attribute) : attribute;
+    });
+    return markup + token.slice(opening.length);
+  });
+}
+
 const names = 'House|News|Index|School|Fest|Presence|Friend|Member|Patron|Board|Press|Seasons|Kids|Shop|Media|State|Pass|Gallery|Sport|Focus|Private|Book|Concierge|Room';
 const namePattern = suffixes => new RegExp('(?<![\\p{L}\\p{N}@./_-])[AА][-‑–—](?:' + suffixes + ')(?![\\p{L}\\p{N}_/-])', 'giu');
 const projectName = namePattern(names);
@@ -94,7 +127,7 @@ export function typesetPlainText(text) {
 
 function headingHyphens(text) {
   return text.replace(/(?<!\p{L})(изда)(тель)(ство)(?!\p{L})/giu, '$1\u00ad$2\u00ad$3')
-    .replace(/(?<!\p{L})(партнёр)(ств[оа])(?!\p{L})/giu, '<span class="wrap-group">$1\u00ad$2</span>')
+    .replace(/(?<!\p{L})(партн[её]р)(ств[оа])(?!\p{L})/giu, '<span class="wrap-group">$1\u00ad$2</span>')
     .replace(/(?<!\p{L})(госте)(приимства)(?!\p{L})([:.,!?…]?)/giu, '<span class="wrap-group">$1\u00ad$2$3</span>')
     .replace(/(?<!\p{L})(транс)(формаций)(?!\p{L})([:.,!?…]?)/giu, '<span class="wrap-group">$1\u00ad$2$3</span>')
     .replace(/(?<!\p{L})(мета)(будущее)(?!\p{L})/giu, '$1\u00ad$2')

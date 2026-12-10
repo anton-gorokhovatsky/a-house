@@ -1,5 +1,6 @@
 import { eventDestination, isScheduledEvent } from './calendar.mjs';
 import { festivalEditionLink } from './festival-routes.mjs';
+import { editorialText } from './typography.mjs';
 
 export function renderSearchCatalogue(routes, project, base) {
   const [findBureau, submitBureau] = project.entryLinks;
@@ -60,7 +61,9 @@ export function renderSearchCatalogue(routes, project, base) {
       section: event ? 'Календарь' : page.journal ? 'Журнал A–News' : page.pressBook ? 'Книги A–Press' : 'A–House'
     });
   }
-  const items = [...catalogue.values()];
+  const items = [...catalogue.values()].map(item => ({
+    ...item, title: editorialText(item.title), summary: item.summary && editorialText(item.summary)
+  }));
   const suggestions = guides.filter(item => item.suggestion);
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   const suggestionLink = ({ suggestion }) =>

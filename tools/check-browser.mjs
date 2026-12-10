@@ -10,6 +10,7 @@ import { previewServer } from './preview.mjs';
 import { checkMembershipTransport } from './check-membership.mjs';
 import { checkTheme } from './check-theme.mjs';
 import { checkFeaturePages } from './check-feature-pages.mjs';
+import { editorialText } from './typography.mjs';
 
 const useWebKit = process.argv[2] === '--webkit';
 const outputDirectory = process.argv[useWebKit ? 3 : 2];
@@ -85,7 +86,7 @@ async function checkAboutFilm(page) {
     assert.equal(src.searchParams.get('controls'), '1');
     await film.getByRole('status').filter({hasText: 'Не удалось загрузить фильм'}).waitFor();
     assert.equal(await host.locator('iframe').count(), 0);
-    assert.ok(await host.getByRole('button', {name: 'Попробовать ещё раз'}).isVisible());
+    assert.ok(await host.getByRole('button', {name: 'Попробовать еще раз'}).isVisible());
     assert.ok(await external.isVisible());
   } finally {
     await page.unroute(pattern);
@@ -741,12 +742,12 @@ async function checkVisitorLinks(page, mobile) {
     ['program', 'visit', 'gatherings']);
   assert.ok(await page.locator('#collection-community a[href$="/club/"]').isVisible());
   assert.equal(await page.locator('main a[href*="/member/"]').count(), 0, 'The homepage introduces the club before asking for an application');
-  assert.deepEqual(await features.locator('.editorial-pair-title').allInnerTexts(), selected.map(project => project.name));
+  assert.deepEqual(await features.locator('.editorial-pair-title').allInnerTexts(), selected.map(project => editorialText(project.name)));
   assert.equal(await page.locator('.home-reading .editorial-pair-title a, .home-community-project h3 a, .home-places h3 a:not(.home-place-partner-link)').count(), 0,
     'Project and venue titles do not link to their own pages');
   const house = page.locator('#rec2340799251');
   assert.equal(await house.getByRole('heading', { name: 'Дом A–House', exact: true }).count(), 1);
-  assert.equal(await house.getByRole('link', { name: 'Т‑Банк, генеральный партнёр Дома A–House', exact: true }).getAttribute('href'),
+  assert.equal(await house.getByRole('link', { name: 'Т‑Банк, генеральный партнер Дома A–House', exact: true }).getAttribute('href'),
     'https://www.tbank-online.com/');
   for (const project of selected) {
     const action = features.getByRole('link', { name: project.overviewLinkLabel, exact: true });
@@ -772,7 +773,7 @@ async function checkVisitorLinks(page, mobile) {
   await page.waitForURL(url + 'press/a-build/');
   const issue = page.locator('.publication-reader');
   await issue.getByRole('heading', {name: 'A–Build о новом Доме A–House', level: 1}).waitFor();
-  await issue.getByRole('img', {name: 'Экземпляры газеты A–Build в чёрной стойке'}).evaluate(image => image.decode());
+  await issue.getByRole('img', {name: 'Экземпляры газеты A–Build в черной стойке'}).evaluate(image => image.decode());
   const announcement = issue.getByRole('link', {name: /О выпуске A–Build в Telegram/});
   assert.equal(await announcement.getAttribute('href'), 'https://t.me/ahouseproject/10610');
   assert.equal(await announcement.locator('.external-link-mark').getAttribute('aria-hidden'), 'true');
@@ -791,7 +792,7 @@ async function checkVisitorLinks(page, mobile) {
   const bookshelf = page.getByRole('region', {name:'Книги A–Press'});
   await bookshelf.getByRole('heading', {name:'Книги A–Press', level:2}).waitFor();
   const bookTitles = await bookshelf.locator('.press-book-title').allInnerTexts();
-  assert.deepEqual(bookTitles.map(title => title.replace(/\s+/gu, ' ')), bookCatalog.map(book => book.title));
+  assert.deepEqual(bookTitles.map(title => title.replace(/\s+/gu, ' ')), bookCatalog.map(book => editorialText(book.title)));
   assert.deepEqual(await bookshelf.locator('.press-book-link').evaluateAll(links => links.map(link => link.href)),
     bookCatalog.map(book => url + 'press/books/' + book.slug + '/'));
   await page.goBack();
@@ -801,7 +802,7 @@ async function checkVisitorLinks(page, mobile) {
   const periodicalProjects = projects.filter(project => project.overview === 'editions');
   for (const work of projects.filter(project => project.overview !== 'editions')
     .flatMap(project => (project.works || []).map(work => ({...work, href: work.href || project.href})))) {
-    const example = page.locator('.project-examples a').filter({hasText: work.title});
+    const example = page.locator('.project-examples a').filter({hasText: editorialText(work.title)});
     const story = journalStories.find(entry => entry.source === work.href);
     const href = story ? base + 'news/' + story.slug + '/' : work.href.replace('@@ROOT@@', base);
     assert.equal(await example.getAttribute('href'), href);
@@ -891,7 +892,7 @@ async function checkVisitorLinks(page, mobile) {
   }
   assert.ok(await page.getByText('Идея программы', { exact: true }).isVisible());
   assert.equal(await page.getByRole('link', { name: 'Каталог', exact: true }).getAttribute('href'), 'https://aindexproject.com/fest/#catalog');
-  assert.equal(await page.getByRole('link', { name: 'Обсудить партнёрство', exact: true }).getAttribute('href'), 'mailto:partners@ahouseproject.com?subject=A%E2%80%93Fest%202027');
+  assert.equal(await page.getByRole('link', { name: 'Обсудить партнерство', exact: true }).getAttribute('href'), 'mailto:partners@ahouseproject.com?subject=A%E2%80%93Fest%202027');
   await page.goBack();
   await page.waitForURL(url + '#projects');
   await page.goto(url + '#a-fest');
@@ -948,14 +949,14 @@ async function checkVisitorLinks(page, mobile) {
   assert.equal(await aBuild.getByRole('link', {name: 'О новом Доме A–House', exact: true}).evaluate(link => link.href), url + 'press/a-build/');
   assert.equal(await aBuild.getByRole('img').count(), 0);
   assert.deepEqual((await periodicals.locator('.home-edition-brief h3').allTextContents()).map(plainText).filter(name => name !== 'Газета A–Build'),
-    periodicalProjects.map(project => project.name));
+    periodicalProjects.map(project => editorialText(project.name)));
   for (const series of printCatalog) {
     const destination = new URL('press/#' + (series.archiveAnchor || series.seriesId), url);
     assert.ok(await periodicals.locator('a[href="' + destination.pathname + destination.hash + '"]').first().isVisible());
   }
   for (const project of periodicalProjects) {
     for (const work of project.works) {
-      const example = periodicals.locator('.project-examples a').filter({hasText: work.title});
+      const example = periodicals.locator('.project-examples a').filter({hasText: editorialText(work.title)});
       assert.equal(await example.getAttribute('href'), (work.href || project.href).replace('@@ROOT@@', new URL(url).pathname));
     }
   }
@@ -974,18 +975,20 @@ async function checkVisitorLinks(page, mobile) {
   await page.waitForURL(url + 'press/#books');
   await bookshelf.getByRole('heading', {name:'Книги A–Press', level:2}).waitFor();
   for (const book of bookCatalog) {
-    const bookLink = bookshelf.getByRole('link', {name:book.title, exact:true});
+    const title = editorialText(book.title);
+    const coverDescription = editorialText(book.image.alt);
+    const bookLink = bookshelf.getByRole('link', {name:title, exact:true});
     await bookLink.scrollIntoViewIfNeeded();
-    const image = bookLink.getByRole('img', {name:book.image.alt});
+    const image = bookLink.getByRole('img', {name:coverDescription});
     await activate(mobile ? image : bookLink);
     await page.waitForURL(url + 'press/books/' + book.slug + '/');
-    await page.getByRole('heading', {name:book.title, level:1, exact:true}).waitFor();
+    await page.getByRole('heading', {name:title, level:1, exact:true}).waitFor();
     const bookPage = page.locator('.press-book-detail');
-    await bookPage.getByRole('img', {name:book.image.alt}).evaluate(image => image.decode());
+    await bookPage.getByRole('img', {name:coverDescription}).evaluate(image => image.decode());
     const spreads = bookPage.locator('.book-preview a');
-    assert.ok(plainText(await spreads.innerText()).startsWith(book.linkLabel));
+    assert.ok(plainText(await spreads.innerText()).startsWith(editorialText(book.linkLabel)));
     assert.equal(await spreads.evaluate(link => link.href), book.href);
-    if (book.metadata) assert.equal(plainText(await spreads.locator('small').innerText()), book.metadata);
+    if (book.metadata) assert.equal(plainText(await spreads.locator('small').innerText()), editorialText(book.metadata));
     assert.equal(await page.getByRole('link', {name:'К книгам A–Press'}).evaluate(link => link.href), url + 'press/#books');
     await page.goBack();
     await page.waitForURL(url + 'press/#books');
@@ -1250,7 +1253,7 @@ async function checkEnlargedMenu(page) {
     ['press/', /A–Press/],
     ['press/#print-archive', /A–Press/],
     ['press/#books', /A–Press/],
-    ...bookCatalog.map(book => ['press/books/' + book.slug + '/', book.title])
+    ...bookCatalog.map(book => ['press/books/' + book.slug + '/', editorialText(book.title)])
   ]) {
     await page.goto(url + path);
     await page.getByRole('heading', {level:1, name:title}).waitFor();
@@ -1514,7 +1517,7 @@ async function checkPublicationReading(page, mobile) {
 
 async function checkRentalRequest(page) {
   await page.goto(url + 'partnership/');
-  const formats = page.getByRole('navigation', { name: 'Форматы партнёрства' });
+  const formats = page.getByRole('navigation', { name: 'Форматы партнерства' });
   assert.equal(await formats.getByRole('link').count(), 5);
   const rental = formats.getByRole('link', { name: 'Аренда пространств' });
   await rental.tap();
@@ -1833,7 +1836,7 @@ async function checkHomeRoutes(page, mobile) {
   assert.equal(await publisherLink.isVisible(), !mobile, 'The main sections are visible on wide screens');
   const indexLink = page.locator('.home-index-link');
   const indexClosed = await indexLink.boundingBox();
-  const menuLabel = menu.getByText('Всё меню', {exact: true});
+  const menuLabel = menu.getByText('Все меню', {exact: true});
   const menuLabelClosed = await menuLabel.boundingBox();
   const indicator = menu.locator('.site-map-indicator');
   const indicatorClosed = await indicator.boundingBox();
@@ -1860,7 +1863,7 @@ async function checkHomeRoutes(page, mobile) {
   assert.deepEqual(await indicator.boundingBox(), indicatorClosed, 'The close mark occupies the original disclosure indicator');
   assert.equal(await menuLabel.evaluate(label => getComputedStyle(label).textDecorationLine), 'none',
     'The expanded menu label relies on the close mark');
-  assert.equal(await page.getByRole('button', {name:'Всё меню', exact:true, expanded:true}).count(), 1);
+  assert.equal(await page.getByRole('button', {name:'Все меню', exact:true, expanded:true}).count(), 1);
   assert.equal(await secondary.count(), 5);
   assert.deepEqual(await indexLink.boundingBox(), indexClosed, 'Opening the menu leaves the header in place');
   assert.equal(await indexRoutes.locator('[data-site-theme]').count(), 0, 'Theme choices belong in the footer');
@@ -2030,7 +2033,7 @@ async function checkJournalAndSearch(page, mobile) {
     await primary.waitFor();
   }
   const journal = header.getByRole('link', { name: 'Медиа', exact: true });
-  if (mobile) await header.getByRole('button', { name: 'Всё меню', exact: true }).tap();
+  if (mobile) await header.getByRole('button', { name: 'Все меню', exact: true }).tap();
   await activate(journal);
   await page.waitForURL(url + 'news/');
   await page.getByRole('heading', { level: 1, name: 'A–News' }).waitFor();

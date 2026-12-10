@@ -70,7 +70,7 @@ for (const player of document.querySelectorAll('[data-press-release-player]')) {
       button.hidden = true;
       if (moveFocus) video.focus({ preventScroll: true });
     }, () => {
-      if (requested) status.textContent = 'Не удалось запустить ролик. Попробуйте ещё раз.';
+      if (requested) status.textContent = 'Не удалось запустить ролик. Попробуйте еще раз.';
     });
   }
 

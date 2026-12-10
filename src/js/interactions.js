@@ -668,7 +668,7 @@
         poster.hidden = false;
         play.hidden = false;
         play.removeAttribute('aria-disabled');
-        play.textContent = error ? 'Попробовать ещё раз' : 'Смотреть фильм';
+        play.textContent = error ? 'Попробовать еще раз' : 'Смотреть фильм';
         play.setAttribute('aria-label', play.textContent);
         status.textContent = error ? 'Не удалось загрузить фильм в плеере.' : '';
         if (returnFocus) play.focus({ preventScroll: true });

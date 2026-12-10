@@ -1,4 +1,4 @@
-import { typesetPlainText } from './typography.mjs';
+import { editorialText, typesetPlainText } from './typography.mjs';
 
 const channelQuestion = {
   name: 'channel', label: 'Как с вами связаться?',
@@ -121,7 +121,7 @@ const messages = {
   supportReference: 'Номер анкеты для поддержки —'
 };
 const messageData = escape(JSON.stringify(Object.fromEntries(
-  Object.entries(messages).map(([key, text]) => [key, typesetPlainText(text)])
+  Object.entries(messages).map(([key, text]) => [key, typesetPlainText(editorialText(text))])
 )));
 
 export const privateActivationExample = [

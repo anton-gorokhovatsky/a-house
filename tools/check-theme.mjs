@@ -70,7 +70,7 @@ export async function checkTheme(browser, url) {
     const images = () => covers.evaluateAll(items => items.map(img => [img.currentSrc, getComputedStyle(img).filter]));
     const originals = await images();
     await page.emulateMedia({ colorScheme: 'dark' });
-    await systemChoice.getByText('В системе тёмная', { exact: true }).waitFor();
+    await systemChoice.getByText('В системе темная', { exact: true }).waitFor();
     assert.deepEqual(await footerLayout(page), initialLayout, 'Changing the device theme keeps the footer in place');
     const dark = await canvas(page);
     assert.ok(luminance(light) > .75 && luminance(dark) < .15, 'A first visit follows the device');
@@ -84,14 +84,14 @@ export async function checkTheme(browser, url) {
     await group(page).getByText('Светлая', { exact: true }).tap();
     assert.ok(await choice(page, 'Светлая').evaluate(radio => radio.checked && getComputedStyle(radio).outlineStyle === 'none'),
       'A tap marks the chosen radio without adding a keyboard focus ring');
-    await systemChoice.getByText('В системе тёмная', { exact: true }).waitFor();
+    await systemChoice.getByText('В системе темная', { exact: true }).waitFor();
     assert.deepEqual(await footerLayout(page), initialLayout, 'Choosing a manual theme keeps the page height and document links in place');
     assert.equal(await canvas(page), light);
     assert.equal(await contacts(page), lightContacts);
     await page.reload();
     assert.ok(await choice(page, 'Светлая').isChecked());
     assert.equal(await canvas(page), light);
-    await group(page).getByText('Тёмная', { exact: true }).tap();
+    await group(page).getByText('Темная', { exact: true }).tap();
     await page.goto(url + 'a-friend/');
     await page.locator('#friend-name').fill('Анна');
     await page.evaluate(() => document.fonts.ready);
@@ -113,7 +113,7 @@ export async function checkTheme(browser, url) {
     for (const path of ['calendar/', 'calendar/light-of-time/', 'club/', 'member/', 'agreement/', '404.html',
       'tpost/gmkzl28hy1-otkritii-lektorii-stemps-ahouse-rabota-s/']) {
       await page.goto(url + path);
-      assert.ok(await choice(page, 'Тёмная').isChecked(), path + ' keeps the manual theme');
+      assert.ok(await choice(page, 'Темная').isChecked(), path + ' keeps the manual theme');
       assert.equal(await canvas(page), dark);
       if (await page.locator('.home-footer').count()) {
         assert.equal(await contacts(page), dark, path + ' uses one dark surface for content and contacts');
@@ -124,7 +124,7 @@ export async function checkTheme(browser, url) {
     await other.goto(url + 'member/');
     await checkReadable(other.locator('#member-form input[name="name"]'));
     await page.bringToFront();
-    await choice(page, 'Тёмная').focus();
+    await choice(page, 'Темная').focus();
     await page.keyboard.press('ArrowLeft');
     assert.ok(await choice(page, 'Светлая').isChecked(), 'Arrows select a theme within the radio group');
     assert.ok(await choice(page, 'Светлая').evaluate(radio => radio === document.activeElement && getComputedStyle(radio).outlineStyle !== 'none'));

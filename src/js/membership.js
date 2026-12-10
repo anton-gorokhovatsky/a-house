@@ -102,8 +102,8 @@ for (const form of document.querySelectorAll('form[data-membership-form]')) {
     } catch {
       for (const field of editable) field.disabled = false;
       submit.disabled = false;
-      applicationResult.textContent = invalid ? 'Проверьте заполнение анкеты. Введённые данные на месте.' :
-        'Не удалось подтвердить отправку. Данные остались в анкете. Попробуйте ещё раз.';
+      applicationResult.textContent = invalid ? 'Проверьте заполнение анкеты. Введенные данные на месте.' :
+        'Не удалось подтвердить отправку. Данные остались в анкете. Попробуйте еще раз.';
     }
     applicationResult.focus();
   }

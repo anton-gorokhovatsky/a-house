@@ -142,7 +142,7 @@ function updateConstraints(now = new Date()) {
   if (!Number.isSafeInteger(guests.valueAsNumber) || guests.valueAsNumber < 1) guestProblem = 'Укажите число гостей целым числом от одного.';
   else if (limit > 0 && guests.valueAsNumber > limit) guestProblem = 'Уменьшите число гостей или выберите другое помещение. Вместимость — ' + limit + '.';
   guests.setCustomValidity(guestProblem);
-  format.setCustomValidity(format.value.trim() ? '' : 'Напишите, в каком формате пройдёт встреча.');
+  format.setCustomValidity(format.value.trim() ? '' : 'Напишите, в каком формате пройдет встреча.');
   return selected;
 }
 

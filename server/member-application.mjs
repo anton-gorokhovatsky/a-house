@@ -134,7 +134,7 @@ export function createApplicationHandler({ siteURL, consentURL, deliver }) {
       let entry = recent.get(key);
       if (!entry) {
         if (recent.size >= 512) {
-          send(request, response, 503, failureTitle, 'Вернитесь к анкете и попробуйте отправить её позже.');
+          send(request, response, 503, failureTitle, 'Вернитесь к анкете и попробуйте отправить ее позже.');
           return;
         }
         entry = { expires: Infinity, delivery: Promise.resolve().then(() => deliver(renderApplicationEmail(fields, { consentURL }))) };
@@ -144,7 +144,7 @@ export function createApplicationHandler({ siteURL, consentURL, deliver }) {
       await entry.delivery;
       send(request, response, 200, acceptedTitle, acceptedMessage);
     } catch {
-      if (!response.destroyed) send(request, response, 503, failureTitle, 'Вернитесь к анкете и попробуйте отправить её ещё раз.');
+      if (!response.destroyed) send(request, response, 503, failureTitle, 'Вернитесь к анкете и попробуйте отправить ее еще раз.');
     }
   };
 }

@@ -40,7 +40,7 @@ export function updateScheduleDate(card, day) {
     if (time) dateTime = start + 'T' + time + ':00+03:00';
   } else if (start < end && start <= day && day <= end && /^выставк/i.test(kind)) {
     const year = end.slice(0, 4);
-    label = 'Идёт до\u00a0' + dayAndMonth.format(new Date(end + 'T12:00:00Z'));
+    label = 'Идет до\u00a0' + dayAndMonth.format(new Date(end + 'T12:00:00Z'));
     if (year !== day.slice(0, 4)) label += '\u00a0' + year;
   }
 

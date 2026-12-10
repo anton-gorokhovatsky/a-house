@@ -4,7 +4,7 @@ import { formatSiteVersion, membershipSettings, projectRoot, readEventCatalog, s
 import { eventDestination, moscowBusinessProgramUrl, routesWithEvents } from './calendar.mjs';
 import { festivalEditionRoutes } from './festival-routes.mjs';
 import { pressBookRoutes, printArchiveFileNames } from './archive.mjs';
-import { typesetText } from './typography.mjs';
+import { applyEditorialSpelling, typesetText } from './typography.mjs';
 import { isShareable, publicSiteBase, shareImageFor, standaloneCanonical } from './share.mjs';
 import { journalRoutes } from '../src/data/journal.mjs';
 
@@ -12,6 +12,18 @@ const dist = path.resolve(process.argv[2] ?? path.join(projectRoot, 'dist'));
 const base = siteBase(process.env.SITE_BASE);
 const publicBase = publicSiteBase(base, process.env.SITE_ORIGIN);
 const errors = [];
+
+const literalForm = '<input name="city" value="Орёл"><textarea>Орёл</textarea><select><option>Орёл</option></select>';
+const legalCopy = '<main><p>Уведомлён о получении.</p></main>';
+const spellingSample = '<meta property="og:description" content="Встреча в Орле и всё меню">' +
+  '<a href="/орёл/" aria-label="Всё меню" data-name="Орёл">Ёлка и Ор&#1105;л</a>' +
+  '<img alt="Чёрная графика" src="/чёрная.jpg">' + literalForm + legalCopy;
+const expectedSpelling = '<meta property="og:description" content="Встреча в Орле и все меню">' +
+  '<a href="/орёл/" aria-label="Все меню" data-name="Орёл">Елка и Орел</a>' +
+  '<img alt="Черная графика" src="/чёрная.jpg">' + literalForm + legalCopy;
+if (applyEditorialSpelling(spellingSample, { legalDocument: true }) !== expectedSpelling) {
+  errors.push('Editorial spelling applies to visible copy and metadata while preserving links, native values and legal text');
+}
 
 // Keep a real inline boundary and a form in the sample: plain-text checks miss
 // misplaced characters on either side of an anchor and changes to form values.
