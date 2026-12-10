@@ -2041,7 +2041,8 @@ async function checkJournalAndSearch(page, mobile) {
 
   const rubrics = page.getByRole('navigation', { name: 'Разделы A–News' });
   await activate(rubrics.getByRole('link', { name: 'Архитектура', exact: true }));
-  const interiors = page.getByRole('link', { name: 'Интерьеры', exact: true });
+  const interiors = page.getByRole('navigation', { name: 'Темы раздела «Архитектура»' })
+    .getByRole('link', { name: 'Интерьеры', exact: true });
   await activate(interiors);
   const interiorsURL = url + 'news/rubrics/architecture/interiors/';
   await page.waitForURL(interiorsURL);
