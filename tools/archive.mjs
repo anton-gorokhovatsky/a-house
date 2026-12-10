@@ -198,13 +198,13 @@ function renderBookFigure(image, className, loading) {
 
 export function renderPressBooks(books) {
   return books.map(book => `<article class="press-book">
-    <a class="press-book-link" href="@@ROOT@@${escape(pressBookPath(book))}/" aria-labelledby="book-${escape(book.slug)}">
+    <a class="press-book-link editorial-card-link" href="@@ROOT@@${escape(pressBookPath(book))}/" aria-labelledby="book-${escape(book.slug)}">
       <div class="press-book-media">
         ${renderBookImage(book.image, 'lazy')}
         ${book.image.shelfCaption ? '<small>' + escape(book.image.shelfCaption) + '</small>' : ''}
       </div>
       <div>
-        <h3 class="press-book-title" id="book-${escape(book.slug)}">${escape(book.title)}</h3>
+        <h3 class="press-book-title editorial-card-title" id="book-${escape(book.slug)}">${escape(book.title)}</h3>
         ${book.subtitle ? '<p class="book-subtitle">' + escape(book.subtitle) + '</p>' : ''}
         <p>${escape(book.description)}</p>
       </div>

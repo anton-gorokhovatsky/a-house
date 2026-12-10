@@ -29,11 +29,13 @@ function attributes(event, today) {
 function eventPhoto(photo, base, featured) {
   if (!photo) return '';
   const source = esc(base + photo.file);
-  const responsive = photo.small ? ` srcset="${esc(base + photo.small.file)} ${photo.small.width}w, ${source} ${photo.width}w" sizes="(max-width: 48em) 90vw, min(90vw, 1328px)"` : '';
+  const contained = photo.preserveFrame ?? photo.width <= photo.height * 4 / 3;
+  const desktopSize = contained ? 'min(43vw, 40rem)' : 'min(90vw, 1328px)';
+  const responsive = photo.small ? ` srcset="${esc(base + photo.small.file)} ${photo.small.width}w, ${source} ${photo.width}w" sizes="(max-width: 48em) 90vw, ${desktopSize}"` : '';
   const loading = featured ? 'fetchpriority="high"' : 'loading="lazy"';
   const caption = photo.caption ? '<figcaption>' + esc(photo.caption) + '</figcaption>' : '';
-  const classes = photo.preserveFrame ? 'home-event-photo home-event-photo-full' : 'home-event-photo';
-  const maxWidth = photo.preserveFrame ? ` style="--home-photo-max-width: ${Math.floor(photo.width / 2)}px"` : '';
+  const classes = contained ? 'home-event-photo home-event-photo-contained' : 'home-event-photo';
+  const maxWidth = contained ? ` style="--home-photo-max-width: ${Math.floor(photo.width / 2)}px"` : '';
   return `<figure class="${classes}"${maxWidth}><img src="${source}"${responsive} width="${photo.width}" height="${photo.height}" alt="${esc(photo.alt)}" ${loading} decoding="async">${caption}</figure>`;
 }
 
@@ -41,7 +43,7 @@ function eventCard(event, today, base, featured) {
   const href = eventDestination(event, base + 'calendar/');
   const heading = event.legacyHeading || event.id + '-home-title';
   const terms = [event.access ? esc(event.access) : '', event.price ? '<span class="home-event-amount">' + esc(event.price) + '</span>' : ''];
-  const admission = event.booking
+  const admission = event.booking && event.booking.role !== 'source'
     ? '<a class="home-event-admission" data-event-booking href="' + esc(event.booking.url) + '">' + bookingLabel(event) + '</a>'
     : terms.filter(Boolean).join(' · ');
   return `<article class="home-event" ${attributes(event, today)}>

@@ -176,7 +176,7 @@
     "summary": "Архитекторы, девелоперы и разработчики обсудят, какие строительные технологии уже можно испытать на реальных объектах.",
     "detail": "Модератор — Анастасия Дьяченко, руководитель A–Industry.",
     "home": "card",
-    "booking": { "url": "https://a-housefest.timepad.ru/event/4321862/", "label": "Страница встречи на Timepad" },
+    "booking": { "url": "https://a-housefest.timepad.ru/event/4321862/", "label": "Страница встречи на Timepad", "role": "source" },
     "links": [{ "url": "https://t.me/ahouseproject/10804", "label": "Спикеры и анонс A–House" }]
   },
   {
@@ -273,7 +273,7 @@
       "alt": "Два собеседника сидят в креслах напротив друг друга", "preserveFrame": true,
       "caption": "Иллюстрация к анонсу в программе «Бизнес Москвы»"
     },
-    "booking": { "url": "https://a-housefest.timepad.ru/event/4322469/", "label": "Страница встречи на Timepad" }
+    "booking": { "url": "https://a-housefest.timepad.ru/event/4322469/", "label": "Страница встречи на Timepad", "role": "source" }
   },
   {
     "id": "retail-robotics",
@@ -284,7 +284,7 @@
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "Участники разберут, какие задачи в магазинах и на складах уже выполняют роботы и как это меняет работу сотрудников и обслуживание покупателей.",
     "home": "card",
-    "booking": { "url": "https://a-housefest.timepad.ru/event/4324817/", "label": "Страница встречи на Timepad" }
+    "booking": { "url": "https://a-housefest.timepad.ru/event/4324817/", "label": "Страница встречи на Timepad", "role": "source" }
   },
   {
     "id": "entrepreneur-partnership-skills",
@@ -319,7 +319,7 @@
     "kind": "Лекция-практикум", "venueId": "house", "address": "Большой Афанасьевский пер., 14, 2-й этаж",
     "summary": "Представители торговых сетей и основатели брендов разберут, как подготовить первую поставку и удержать место на полке. Сбор гостей в 18:30, начало разговора в 19:00.",
     "home": "card",
-    "booking": { "url": "https://a-housefest.timepad.ru/event/4322473/", "label": "Страница встречи на Timepad" },
+    "booking": { "url": "https://a-housefest.timepad.ru/event/4322473/", "label": "Страница встречи на Timepad", "role": "source" },
     "links": [{ "url": "https://easyon.ist/program", "label": "Расписание вечера" }]
   },
   {
@@ -331,7 +331,7 @@
     "kind": "Деловая сессия", "venueId": "house", "address": "Большой Афанасьевский пер., 14, 2-й этаж",
     "summary": "Участники обсудят исследования долголетия и рынок связанных с ними услуг, от клиник и генетических тестов до питания и гаджетов. Сбор гостей в 18:30, начало разговора в 19:00.",
     "home": "card",
-    "booking": { "url": "https://a-housefest.timepad.ru/event/4322478/", "label": "Страница встречи на Timepad" },
+    "booking": { "url": "https://a-housefest.timepad.ru/event/4322478/", "label": "Страница встречи на Timepad", "role": "source" },
     "links": [{ "url": "https://easyon.ist/program", "label": "Расписание вечера" }]
   },
   {

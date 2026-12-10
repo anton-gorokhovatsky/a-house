@@ -20,9 +20,9 @@ function housePreview(house, index) {
   const href = overview + house.id + '/';
   const titleId = 'preview-' + house.id;
   return `<article class="rental-house-preview">
-    <a class="rental-house-link" href="${href}" aria-labelledby="${titleId}">
+    <a class="rental-house-link editorial-card-link" href="${href}" aria-labelledby="${titleId}">
       <figure>${image(room.photo, index === 0)}<figcaption>${escape([room.title, room.photo.credit].filter(Boolean).join(' · '))}</figcaption></figure>
-      <h2 id="${titleId}">${escape(name)}</h2>
+      <h2 class="editorial-card-title" id="${titleId}">${escape(name)}</h2>
     </a>
     <p class="home-meta">${escape(address)}</p>
     <p>${escape(house.intro)}</p>

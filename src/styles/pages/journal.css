@@ -67,13 +67,6 @@
 .journal-front { gap: clamp(1.75rem, 4vw, 3rem) var(--group); align-items: start; }
 .journal-lead { row-gap: .9rem; }
 .journal-stories { gap: max(2.75rem, var(--group)) var(--group); }
-.home-page .journal-reader .journal-next h2 > a { text-decoration: none; }
-.home-page :is(.journal-page, .journal-reader) :is(.journal-lead, .journal-card, .journal-latest, .journal-chronology, .journal-next) :is(h2, h3) > a:is(:hover, :focus-visible) {
-  text-decoration: underline;
-  text-decoration-thickness: var(--link-underline-thickness, 1px);
-  text-decoration-color: var(--link-underline-color);
-  text-underline-offset: var(--link-underline-offset);
-}
 .home-page .journal-page .journal-summary { margin-block-start: .32em; max-inline-size: 55ch; }
 .home-page .journal-page .journal-card-copy .home-meta { margin-block-start: .45rem; }
 .journal-page img { display: block; inline-size: 100%; block-size: auto; }

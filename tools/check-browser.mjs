@@ -93,7 +93,7 @@ async function checkAboutFilm(page) {
   }
 }
 
-async function checkHomeProgramFeature(page) {
+async function checkHomeProgramFeature(page, mobile = true) {
   await page.clock.setFixedTime(new Date('2026-11-30T12:00:00+03:00'));
   await page.goto(url);
   const featured = page.locator('[data-home-now]');
@@ -126,17 +126,29 @@ async function checkHomeProgramFeature(page) {
   await page.clock.setFixedTime(new Date('2026-12-10T12:00:00+03:00'));
   await page.goto(url);
   const international = featured.locator('#international-talent-moscow');
-  const completeFrame = await international.locator('img').evaluate(async img => {
+  const composition = await international.locator('img').evaluate(async img => {
     await img.decode();
-    const box = img.getBoundingClientRect();
+    const photo = img.getBoundingClientRect();
+    const event = img.closest('article');
+    const summary = event.querySelector('.home-event-info > p').getBoundingClientRect();
     const sourceRatio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'));
-    return Math.abs(box.width / box.height - sourceRatio) < .02 && box.width <= img.naturalWidth;
+    return {
+      completeFrame: Math.abs(photo.width / photo.height - sourceRatio) < .02 && photo.width <= img.naturalWidth,
+      aboveCopy: photo.bottom <= summary.top,
+      besideCopy: photo.left >= summary.right && photo.top <= summary.top && photo.bottom >= summary.bottom,
+    };
   });
-  assert.ok(completeFrame, 'The official photograph of the announcement keeps its full frame within the source width');
-  await international.getByRole('link', { name: /Иностранные таланты в Москве/u }).tap();
+  assert.ok(composition.completeFrame, 'The official photograph of the announcement keeps its full frame within the source width');
+  assert.ok(mobile ? composition.aboveCopy : composition.besideCopy, 'The compact photograph sits with its copy at each width');
+  assert.equal(await international.locator('[data-event-booking]').count(), 0, 'The source link belongs to the event page');
+  const title = international.getByRole('link', { name: /Иностранные таланты в Москве/u });
+  if (mobile) await title.tap();
+  else await title.press('Enter');
   await page.waitForURL(url + 'calendar/international-talent-moscow/');
   const program = page.getByRole('main').getByRole('link', { name: /Программа «Бизнес Москвы»/u });
   assert.equal(await program.getAttribute('href'), 'https://ahouseproject.com/moscow_business#program');
+  assert.equal(await page.getByRole('main').getByRole('link', { name: /Страница встречи на Timepad/u }).getAttribute('href'),
+    'https://a-housefest.timepad.ru/event/4322469/');
 }
 
 async function checkMobileExhibition(page) {
@@ -458,8 +470,10 @@ async function checkCalendar(page, mobile) {
   await shortcut.press('Enter');
   await page.waitForFunction(() => document.activeElement.id === 'calendar-results');
   await page.goBack();
-  assert.equal(await rows.first().getByRole('heading').getByRole('link').evaluate(link =>
-    getComputedStyle(link).textDecorationLine), 'underline', 'Event titles must be recognisable as links without hovering');
+  assert.equal(await rows.first().getByRole('heading').getByRole('link').evaluate(link => {
+    link.blur();
+    return getComputedStyle(link).textDecorationLine;
+  }), 'none', 'Editorial event titles read without a line at rest');
   const positions = await controlsAndResults();
   for (const choice of [kids, all, kids]) {
     await activate(choice);
@@ -2408,6 +2422,7 @@ async function checkWebKit() {
   await checkHomeNavigation(desktop);
   await checkSectionHeadingScroll(desktop, false);
   await checkFeaturePages(desktop, url, {mobile: false, nextTab});
+  await checkHomeProgramFeature(desktop, false);
   await desktop.close();
   console.log('WebKit desktop: enlarged menu, project pages, keyboard controls and dialog focus.');
 }

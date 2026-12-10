@@ -62,8 +62,8 @@ export function renderProjectDirectory(directions) {
   return directions.map(({ id, name, indexLabel = name, href, projects }) => {
     const sectionId = escape(id);
     const rows = projects.map(project => `<li>
-      <a class="home-project-row" href="${escape(project.href)}">
-        <span class="home-project-name">${escape(project.name)}</span>
+      <a class="home-project-row editorial-card-link" href="${escape(project.href)}">
+        <span class="home-project-name editorial-card-title">${escape(project.name)}</span>
         <span class="home-project-description">${escape(project.indexDescription || project.description)}</span>
       </a>
     </li>`).join('\n');

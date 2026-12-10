@@ -33,8 +33,6 @@
 }
 .home-page .rental-house-link h2 {
   margin-block: .45em .15em; font-size: var(--type-section); text-align: start;
-  text-decoration: underline var(--link-underline-thickness, 1px) var(--link-underline-color);
-  text-underline-offset: var(--link-title-underline-offset);
 }
 .home-page .rental-house-preview > p:not(.home-meta) { max-inline-size: 50ch; margin-block-start: .4em; }
 .home-page .rental-page :is(.rental-rooms,.rental-section-head,.rental-terms) > h2 {

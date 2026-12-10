@@ -162,7 +162,7 @@ for (const file of htmlFiles) {
   }
   if (file === 'index.html') {
     const announcement = source.match(/<article\b[^>]*\bid="international-talent-moscow"[^>]*>[\s\S]*?<\/article>/)?.[0];
-    if (!announcement?.includes('home-event-photo-full')) errors.push('The home announcement must show the original campaign photo without cropping');
+    if (!announcement?.includes('home-event-photo-contained')) errors.push('The home announcement must show the original campaign photo without cropping');
   }
   const head = source.slice(0, source.indexOf('</head>'));
   const openGraph = [...head.matchAll(/<meta property="og:([^"\s]+)" content="([^"]*)">/g)];
