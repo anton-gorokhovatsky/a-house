@@ -22,10 +22,10 @@ export function compareUpcomingEvents(a, b, day) {
 }
 
 export function selectHomeFeature(orderedEvents, day) {
-  const illustrated = orderedEvents.filter(event => event.homeCover && event.end >= day);
-  return illustrated.find(event => isEventToday(event, day))
-    ?? illustrated.find(event => event.homePriority)
-    ?? illustrated[0];
+  const upcoming = orderedEvents.filter(event => event.end >= day);
+  return upcoming.find(event => isEventToday(event, day))
+    ?? upcoming.find(event => event.homePriority)
+    ?? upcoming[0];
 }
 
 export function updateScheduleDate(card, day) {

@@ -8,6 +8,7 @@ import { formatDocumentTables } from './legal-documents.mjs';
 import { markDeferredBackgrounds } from './deferred-backgrounds.mjs';
 import { markExternalLinks } from './external-links.mjs';
 import { loadImageDelivery } from './images.mjs';
+import { pageDescription, publicSiteBase, shareMetadata, standaloneMetadata } from './share.mjs';
 import { eventDestination, isScheduledEvent, renderCalendar, renderEventPage, routesWithEvents } from './calendar.mjs';
 import { festivalEditionRoutes } from './festival-routes.mjs';
 import { renderFestivalStory } from './festival-story.mjs';
@@ -185,6 +186,7 @@ export async function readEventCatalog() {
 
 export async function build(base = siteBase(process.env.SITE_BASE), { outputDirectory, env = process.env } = {}) {
   const versionLabel = siteVersion();
+  const publicBase = publicSiteBase(base, env.SITE_ORIGIN);
   const friend = membershipSettings('friend', env);
   const member = membershipSettings('member', env);
   const privateActivation = privateActivationSettings(env);
@@ -240,7 +242,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
   const periodicals = projects.flatMap(project => project.href === '@@ROOT@@press/#a-state'
     ? [project, aBuildPeriodical] : [project]);
   const homeEvents = scheduledEvents.filter(event => event.home !== false);
-  const program = renderProgram(homeEvents, await source('partials/program-feature.html'), base, delivery.imageSize);
+  const program = renderProgram(homeEvents, await source('partials/program-feature.html'), base);
   const comfort = events.find(event => event.id === 'designing-comfort');
   const themeControl = await source('partials/theme-control.html');
   const footerTheme = themeControl.replaceAll('{{themeId}}', 'site-theme');
@@ -373,7 +375,7 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
       if (projectContext) html = html
         .replace('</head>', '<link rel="stylesheet" href="@@ROOT@@' + projectContextStyle + '">\n</head>')
         .replace('</main>', () => renderProjectContext(projectContext) + '\n</main>');
-      await writeFile(path.join(location, 'index.html'), standaloneDocument(html, base, urls, externalLinksStyle));
+      await writeFile(path.join(location, 'index.html'), standaloneDocument(standaloneMetadata(html, page, publicBase), base, urls, externalLinksStyle));
       continue;
     }
     const programPage = page.slug === 'calendar' || Boolean(page.event && !page.festivalEdition);
@@ -497,20 +499,13 @@ export async function build(base = siteBase(process.env.SITE_BASE), { outputDire
     const pageScripts = contentBody.includes(' data-load-on-approach')
       ? '<script src="' + urls.get(nearbyImages) + '"></script>\n' + scriptTags
       : scriptTags;
-    let share = '';
-    if (page.shareImage) {
-      const publicBase = new URL(base, env.SITE_ORIGIN || 'https://anton-gorokhovatsky.github.io');
-      const pageURL = new URL(page.slug + '/', publicBase).href;
-      const metadata = { type: 'website', title: page.title, description: page.description, url: pageURL,
-        image: new URL(page.shareImage, publicBase).href };
-      share = '<link rel="canonical" href="' + escape(pageURL) + '">\n  ' +
-        Object.entries(metadata).map(([key, value]) => '<meta property="og:' + key + '" content="' + escape(value) + '">').join('\n  ');
-    }
+    const description = pageDescription(page, pageContent);
+    const share = shareMetadata(page, description, publicBase);
     const formReceiver = page.slug === 'member' ? member : page.slug === 'a-private/activate' ? privateActivation : null;
     const formOrigin = formReceiver?.action.origin;
     const connectSource = formOrigin === 'https://script.google.com' ? `${formOrigin} https://script.googleusercontent.com` : formOrigin;
     const values = {
-      SHARE:share, TITLE:escape(page.title), DESCRIPTION:escape(page.description), SLUG:escape(page.slug), THEME_SCRIPT:urls.get('js/theme.js'),
+      SHARE:share, TITLE:escape(page.title), DESCRIPTION:escape(description), SLUG:escape(page.slug), THEME_SCRIPT:urls.get('js/theme.js'),
       REFERRER_POLICY:page.slug === 'member' && member ? 'strict-origin' : 'no-referrer',
       CONNECT_SOURCE:escape(connectSource ?? "'none'"),
       FORM_ACTION:escape(page.slug === 'search' ? "'self'" : (page.slug === 'a-friend' ? friend : page.slug === 'member' ? member : null)?.action.origin ?? "'none'"),

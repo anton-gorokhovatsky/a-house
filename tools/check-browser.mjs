@@ -93,7 +93,7 @@ async function checkAboutFilm(page) {
   }
 }
 
-async function checkHomeIllustratedEvent(page) {
+async function checkHomeProgramFeature(page) {
   await page.clock.setFixedTime(new Date('2026-11-30T12:00:00+03:00'));
   await page.goto(url);
   const featured = page.locator('[data-home-now]');
@@ -116,12 +116,27 @@ async function checkHomeIllustratedEvent(page) {
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow')));
   const next = featured.locator('#construction-innovation-pilots');
   assert.equal(await next.locator('[data-relative-date]').innerText(), 'Сегодня в\u00a018:30');
-  assert.ok(await next.locator('img').isVisible());
+  assert.equal(await next.locator('img').count(), 0, 'An event without its own image is featured as text');
   assert.equal(await today.count(), 0);
   assert.ok(!await page.locator('#architectural-photography').isVisible());
   assert.equal(await moreEvents.count(), 4);
   assert.equal(await moreEvents.last().getAttribute('id'), upcoming[4],
     'The following event fills the available place when the date rolls over');
+
+  await page.clock.setFixedTime(new Date('2026-12-10T12:00:00+03:00'));
+  await page.goto(url);
+  const international = featured.locator('#international-talent-moscow');
+  const completeFrame = await international.locator('img').evaluate(async img => {
+    await img.decode();
+    const box = img.getBoundingClientRect();
+    const sourceRatio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'));
+    return Math.abs(box.width / box.height - sourceRatio) < .02 && box.width <= img.naturalWidth;
+  });
+  assert.ok(completeFrame, 'The official photograph of the announcement keeps its full frame within the source width');
+  await international.getByRole('link', { name: /Иностранные таланты в Москве/u }).tap();
+  await page.waitForURL(url + 'calendar/international-talent-moscow/');
+  const program = page.getByRole('main').getByRole('link', { name: /Программа «Бизнес Москвы»/u });
+  assert.equal(await program.getAttribute('href'), 'https://ahouseproject.com/moscow_business#program');
 }
 
 async function checkMobileExhibition(page) {
@@ -1412,9 +1427,12 @@ async function checkPublicationEntry(page, mobile) {
   for (const path of ['archive/', 'archive/design/']) {
     const missing = await page.goto(url + path);
     assert.equal(missing.status(), 404);
-    assert.equal(await main.getByRole('link').count(), 1);
+    assert.equal(await main.getByRole('link', { name: 'Поиск по A–House', exact: true }).getAttribute('href'), base + 'search/');
   }
   const activate = link => mobile ? link.tap() : link.press('Enter');
+  await activate(main.getByRole('link', { name: 'Поиск по A–House', exact: true }));
+  await page.waitForURL(url + 'search/');
+  await page.goBack();
   await activate(main.getByRole('link', { name: 'На главную', exact: true }));
   await page.waitForURL(url);
 
@@ -2371,7 +2389,7 @@ async function checkWebKit() {
   const phone = await browserPage({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
   await checkPublicationEntry(phone, true);
   await checkJournalAndSearch(phone, true);
-  await checkHomeIllustratedEvent(phone);
+  await checkHomeProgramFeature(phone);
   await checkMobileExhibition(phone);
   await checkSectionHeadingScroll(phone, true);
   await phone.goto(url + '#visit');

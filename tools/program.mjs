@@ -1,6 +1,5 @@
 import { compareEventStarts, compareUpcomingEvents, moscowDay, selectHomeFeature } from '../src/js/schedule-dates.js';
 import { bookingLabel, eventAddress, eventDestination, scheduleAttributes, scheduleDate } from './calendar.mjs';
-import { institutionPages } from '../src/data/institution-pages.mjs';
 
 const dates = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -23,29 +22,8 @@ function dateLine(event, today) {
 
 function attributes(event, today) {
   return 'id="' + esc(event.id) + '" ' + scheduleAttributes(event) +
-    (event.homeCover ? ' data-home-cover="1"' : '') +
     (event.homePriority ? ' data-home-priority="1"' : '') +
     (event.end < today ? ' hidden' : '');
-}
-
-const venuePhotos = {
-  house: institutionPages.residents.photo,
-  entrepreneur: institutionPages.dompredprinimatelya.photo,
-  'ММОМА': institutionPages.education.photo
-};
-
-function programCover(event, imageSize) {
-  const photo = event.homePhoto ?? event.photos?.[0];
-  if (photo) return photo;
-  if (event.moscowBusiness?.imageAlt) {
-    const file = 'media/' + event.moscowBusiness.image;
-    const size = imageSize(file);
-    if (size) return { file, width: size.width, height: size.height, alt: event.moscowBusiness.imageAlt };
-  }
-  const venue = venuePhotos[event.venueId || event.shortVenue];
-  if (!venue) return;
-  const caption = ['Площадка события — ' + event.venue, venue.caption].filter(Boolean).join(' · ');
-  return { ...venue, file: 'media/' + venue.file, caption };
 }
 
 function eventPhoto(photo, base, featured) {
@@ -54,7 +32,9 @@ function eventPhoto(photo, base, featured) {
   const responsive = photo.small ? ` srcset="${esc(base + photo.small.file)} ${photo.small.width}w, ${source} ${photo.width}w" sizes="(max-width: 48em) 90vw, min(90vw, 1328px)"` : '';
   const loading = featured ? 'fetchpriority="high"' : 'loading="lazy"';
   const caption = photo.caption ? '<figcaption>' + esc(photo.caption) + '</figcaption>' : '';
-  return `<figure class="home-event-photo"><img src="${source}"${responsive} width="${photo.width}" height="${photo.height}" alt="${esc(photo.alt)}" ${loading} decoding="async">${caption}</figure>`;
+  const classes = photo.preserveFrame ? 'home-event-photo home-event-photo-full' : 'home-event-photo';
+  const maxWidth = photo.preserveFrame ? ` style="--home-photo-max-width: ${Math.floor(photo.width / 2)}px"` : '';
+  return `<figure class="${classes}"${maxWidth}><img src="${source}"${responsive} width="${photo.width}" height="${photo.height}" alt="${esc(photo.alt)}" ${loading} decoding="async">${caption}</figure>`;
 }
 
 function eventCard(event, today, base, featured) {
@@ -69,7 +49,7 @@ function eventCard(event, today, base, featured) {
       <p class="home-meta"><span>${scheduleDate(event, dateLine(event, today))}</span> <span class="home-event-venue">${esc(event.shortVenue || event.venue)}</span></p>
       <div class="home-event-info">
         <h3 id="${esc(heading)}"><a class="home-event-link" href="${esc(href)}">${esc(event.title)}</a></h3>
-        ${eventPhoto(event.homeCover, base, featured)}
+        ${eventPhoto(event.homePhoto ?? event.photos?.[0], base, featured)}
         <p>${esc(event.summary)}</p>
       </div>
     </div>
@@ -117,9 +97,9 @@ function photoExhibition(spotlight, featureTemplate, base, today, featured) {
   return featureTemplate.replace(/\{\{(\w+)\}\}/g, (_, key) => fields[key]);
 }
 
-export function renderProgram(events, featureTemplate, base, imageSize, today = moscowDay()) {
+export function renderProgram(events, featureTemplate, base, today = moscowDay()) {
   const cards = events.filter(event => event.home || event.end >= today).map(event => ({
-    ...event, homeCover: programCover(event, imageSize), homePriority: event.home === 'feature'
+    ...event, homePriority: event.home === 'feature'
   })).sort((a, b) => compareUpcomingEvents(a, b, today));
   const featured = selectHomeFeature(cards, today);
   const renderCard = event => event.id === 'light-of-time'

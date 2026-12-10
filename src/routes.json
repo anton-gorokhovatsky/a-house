@@ -42,7 +42,7 @@
     "slug": "a-friend",
     "title": "A–Friend — подписка A–House",
     "description": "Полные выпуски A–News, A–Kids, A–Sport и A–State, путеводители, подборки и приглашения на выставки в подписке A–House.",
-    "shareImage": "media/press/a-kids-07-cover.jpg",
+    "shareImage": { "src": "media/press/a-kids-07-cover.jpg", "width": 529, "height": 780, "alt": "Зелёное кресло Джаспера Моррисона на обложке A–Kids для родителей" },
     "icon": "media/favicon-2-8b77dfa15dce.ico",
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/membership.css"]
   },
@@ -52,7 +52,7 @@
     "description": "Справочник архитектурных бюро и шоурум поставщиков. Как выбрать команду для проекта, подать заявку от бюро, найти работу или разместить вакансию.",
     "searchTitle": "О справочнике A–Index",
     "searchKeywords": "об индексе о справочнике что такое A-Index Aindex А Индекс А-Индекс эй индекс",
-    "shareImage": "media/home/a-index-exhibition-1280.webp",
+    "shareImage": { "src": "media/home/a-index-exhibition-1280.webp", "width": 1280, "height": 853, "alt": "Посетители рассматривают стену с карточками архитектурных бюро" },
     "icon": "media/favicon-2-8b77dfa15dce.ico",
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/a-index.css"]
   },
@@ -60,7 +60,7 @@
     "slug": "a-fest",
     "title": "A–Fest — архитектурный фестиваль A–House",
     "description": "Архитектурный фестиваль A–House в Москве. Выпуски 2024 и 2026 годов, фотографии выставок, каталог «Архитектура 2.0» и идея следующего фестиваля.",
-    "shareImage": "media/partners/a-fest-t-private-annenkov.jpg",
+    "shareImage": { "src": "media/partners/a-fest-t-private-annenkov.jpg", "width": 1400, "height": 854, "alt": "Архитектурная гостиная A–Fest в ММОМА" },
     "icon": "media/favicon-2-8b77dfa15dce.ico",
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/a-fest.css"]
   },
@@ -69,7 +69,7 @@
     "title": "A–Forum — деловой форум A–House",
     "description": "Первый A–Forum о гостиничной индустрии. Разговор Дарьи Беляковой с Сергеем Чобаном, выставочный номер A–Room и материалы форума.",
     "searchKeywords": "Сергей Чобан Чобаном Чобана Дарья Белякова СПИЧ архитектура гостеприимства отели гостиницы",
-    "shareImage": "media/home/a-forum-room-1200-3729d151a092.webp",
+    "shareImage": { "src": "media/home/a-forum-room-1200-3729d151a092.webp", "width": 1200, "height": 629, "alt": "Кровать, зеркало и фиолетовый диван в выставочном номере A–Room" },
     "icon": "media/favicon-2-8b77dfa15dce.ico",
     "styles": ["styles/source/grid-3.0.css", "styles/chrome.css", "styles/pages/home.css", "styles/pages/institution.css"]
   },
@@ -202,7 +202,8 @@
   {
     "slug": "moscow_business",
     "title": "Бизнес Москвы",
-    "description": "",
+    "description": "Цикл встреч A–House и Департамента предпринимательства Москвы. Программа, спикеры и регистрация.",
+    "shareImage": null,
     "partnerProject": true,
     "layout": "standalone"
   },
@@ -210,6 +211,12 @@
     "slug": "mts",
     "title": "«Меняя привычное» — конкурс МТС — A–House",
     "description": "Архитектурный конкурс МТС и A–House на новый облик башен связи. Этапы, жюри, выставка и призы.",
+    "shareImage": {
+      "src": "media/2026-05-16_134338_1-2608261236c6.png",
+      "width": 1006,
+      "height": 1238,
+      "alt": "Башня связи с двумя треугольными площадками"
+    },
     "layout": "standalone"
   },
   {
@@ -309,6 +316,7 @@
   {
     "slug": "press",
     "title": "Издательство A–Press — A–House",
+    "shareImage": { "src": "media/print/a-news-07.jpg", "width": 552, "height": 780, "alt": "Обложка газеты A–News № 7 «Спокойствие»" },
     "description": "Книги, газеты и журналы A–House. Свежие выпуски в подписке A–Friend и архив печатных номеров.",
     "icon": "media/favicon-2-8b77dfa15dce.ico",
     "styles": [
@@ -1790,7 +1798,7 @@
   {
     "slug": "404",
     "title": "Страница не найдена — A–House",
-    "description": "",
+    "description": "Эта страница A–House недоступна. Найдите нужный материал через поиск или вернитесь на главную.",
     "icon": "media/favicon-2-8b77dfa15dce.ico",
     "styles": []
   }

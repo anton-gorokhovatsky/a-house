@@ -3,6 +3,7 @@ import { eventFormats, eventTopics } from '../src/data/calendar-taxonomy.mjs';
 import { venues } from '../src/data/institution-pages.mjs';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+export const moscowBusinessProgramUrl = 'https://ahouseproject.com/moscow_business#program';
 
 function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -163,7 +164,7 @@ export function renderEventPage(event, base, now = new Date()) {
   const paragraphs = event.paragraphs?.length ? event.paragraphs : [event.summary, event.detail].filter(Boolean);
   const reference = link => '<a href="' + escape(link.url) + '">' + escape(link.label) + '</a>';
   const links = (event.links || []).filter(link => link !== report && link.url !== event.booking?.url).map(reference);
-  if (event.moscowBusiness) links.unshift(reference({ url: base + 'moscow_business/#program', label: 'Программа «Бизнес Москвы»' }));
+  if (event.moscowBusiness) links.unshift(reference({ url: moscowBusinessProgramUrl, label: 'Программа «Бизнес Москвы»' }));
   const access = [];
   if (event.price && !event.booking) access.push('<p class="event-price">' + escape(event.price) + '</p>');
   if (event.access) access.push('<p>' + escape(event.access) + '</p>');

@@ -340,7 +340,8 @@
   height: auto;
   filter: invert(var(--wordmark-inversion, 1));
 }
-.editorial-missing-inner p + p { margin-top: 1em; }
+.editorial-missing-inner .missing-page-links { margin-block-start: .55rem; }
+.missing-page-links a { min-block-size: 44px; align-content: center; }
 @media (min-width: 48em) {
   .partner-client-list { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .press-distribution { grid-template-columns: minmax(0,1.25fr) minmax(0,.75fr); }

@@ -1,14 +1,16 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { formatSiteVersion, membershipSettings, projectRoot, readEventCatalog, siteBase } from './build.mjs';
-import { eventDestination, routesWithEvents } from './calendar.mjs';
+import { eventDestination, moscowBusinessProgramUrl, routesWithEvents } from './calendar.mjs';
 import { festivalEditionRoutes } from './festival-routes.mjs';
 import { pressBookRoutes, printArchiveFileNames } from './archive.mjs';
 import { typesetText } from './typography.mjs';
+import { isShareable, publicSiteBase, shareImageFor, standaloneCanonical } from './share.mjs';
 import { journalRoutes } from '../src/data/journal.mjs';
 
 const dist = path.resolve(process.argv[2] ?? path.join(projectRoot, 'dist'));
 const base = siteBase(process.env.SITE_BASE);
+const publicBase = publicSiteBase(base, process.env.SITE_ORIGIN);
 const errors = [];
 
 // Keep a real inline boundary and a form in the sample: plain-text checks miss
@@ -92,6 +94,7 @@ const membershipPages = new Map([
   ['member/index.html', { kind: 'member', settings: membershipSettings('member') }]
 ]);
 const expectedFiles = routes.map(({slug}) => slug==='home' ? 'index.html' : slug==='404' ? '404.html' : slug+'/index.html');
+const pagesBySlug = new Map(routes.map(page => [page.slug, page]));
 const standaloneFiles = new Set(routes.filter(page => page.layout === 'standalone').map(page => page.slug + '/index.html'));
 const htmlFiles = [...files].filter(file => file.endsWith('.html'));
 for (const file of expectedFiles) if (!files.has(file)) errors.push('Missing page ' + file);
@@ -157,7 +160,33 @@ for (const file of htmlFiles) {
   if (file === 'index.html' && source.includes('home-archived-issue')) {
     errors.push('Archived print issues belong in the A–Press archive');
   }
+  if (file === 'index.html') {
+    const announcement = source.match(/<article\b[^>]*\bid="international-talent-moscow"[^>]*>[\s\S]*?<\/article>/)?.[0];
+    if (!announcement?.includes('home-event-photo-full')) errors.push('The home announcement must show the original campaign photo without cropping');
+  }
   const head = source.slice(0, source.indexOf('</head>'));
+  const openGraph = [...head.matchAll(/<meta property="og:([^"\s]+)" content="([^"]*)">/g)];
+  const slug = file === 'index.html' ? 'home' : file === '404.html' ? '404' : file.replace(/\/index\.html$/, '');
+  const page = pagesBySlug.get(slug);
+  if (isShareable(page)) {
+    const graph = new Map(openGraph.map(([, key, value]) => [key, value]));
+    const canonical = head.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
+    const address = URL.parse(graph.get('url') ?? '');
+    const photo = URL.parse(graph.get('image') ?? '');
+    const image = shareImageFor(page);
+    const original = page.layout === 'standalone'
+      ? standaloneCanonical(await readFile(path.join(projectRoot, 'src/pages', slug + '.html'), 'utf8')) : null;
+    const expectedAddress = original ?? new URL(slug === 'home' ? '' : slug + '/', publicBase).href;
+    const validPhoto = image
+      ? photo && photo.origin === publicBase.origin && decodeURIComponent(photo.pathname) === base + image.src && files.has(image.src)
+      : !graph.has('image');
+    if (openGraph.length !== graph.size || !['title', 'description', 'url', 'type'].every(key => graph.get(key)) ||
+        canonical !== expectedAddress || address?.href !== expectedAddress || !validPhoto) {
+      errors.push(file + ' needs one share card with the page URL and the correct image when available');
+    }
+  } else if (openGraph.length || head.includes('rel="canonical"')) {
+    errors.push(file + ' should not present an error, private, search or moved page as a shareable publication');
+  }
   const standalone = standaloneFiles.has(file);
   if (standalone) {
     if (!head.includes('http-equiv="Content-Security-Policy"') || !head.includes("connect-src 'none'; form-action 'none'")) {
@@ -264,15 +293,17 @@ for (const [file, html] of documents) {
     errors.push('Direct entry renders a legacy layout at ' + file);
   }
   const legalCopy = documentsCitingOfficialSite.has(file) && html.match(/<div\b[^>]*\bclass="document-copy"[^>]*>[\s\S]*?<\/article>/);
+  const event = pagesBySlug.get(file.replace(/\/index\.html$/, ''))?.event;
   for (const link of html.matchAll(/<a\b[^>]*?\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
     const [, href, label] = link;
     const address = new URL(href.replaceAll('&amp;', '&'), 'https://preview.invalid' + base + file);
     const inLegalCopy = legalCopy && link.index >= legalCopy.index && link.index < legalCopy.index + legalCopy[0].length;
     const exactCitation = inLegalCopy && label === citedSite && href === citedSite;
+    const programLink = event?.moscowBusiness && address.href === moscowBusinessProgramUrl;
     if (inLegalCopy && (label.startsWith('https://ahouseproject.com') || label === '/') && !exactCitation) {
       errors.push(file + ' splits the cited site address or links it to a different URL');
     }
-    if (/^(?:www\.)?ahouseproject\.com$/i.test(address.hostname) && !exactCitation) {
+    if (/^(?:www\.)?ahouseproject\.com$/i.test(address.hostname) && !exactCitation && !programLink) {
       errors.push(file + ' sends the visitor to the old A–House website: ' + address.href);
     }
     if (address.origin !== 'https://preview.invalid' || !address.pathname.startsWith(base)) continue;

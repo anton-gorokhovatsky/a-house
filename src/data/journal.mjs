@@ -1,5 +1,6 @@
 import { journalAdditions } from './journal-additions.mjs';
 import { journalListSlug, journalPress, journalRubrics, journalTopicsFor } from './journal-taxonomy.mjs';
+import printEditions from './print-editions.json' with { type: 'json' };
 
 const journalArchive = 'https://news.ahouseproject.com/';
 
@@ -76,6 +77,13 @@ const latest = unfeatured.slice(0, 3);
 const earlier = unfeatured.slice(latest.length);
 const journalDescription = 'Онлайн-журнал A–House об архитектуре, дизайне и культуре.';
 
+function pressShareCover(topic) {
+  const series = printEditions.find(edition => edition.seriesId === (topic?.id ?? 'a-news'));
+  const [issue] = series.issues;
+  return issue && { src: `media/print/${issue.id}.jpg`, width: issue.coverWidth, height: issue.coverHeight || 780,
+    alt: `Обложка ${series.edition} № ${issue.number}` };
+}
+
 function listingRoutes(stories, selection = {}) {
   const { section, topic, view, cover } = selection;
   const firstPageSize = cover ? storiesPerPage - cover.latest.length - 1 : storiesPerPage;
@@ -85,12 +93,17 @@ function listingRoutes(stories, selection = {}) {
     const number = index + 1;
     const start = index ? firstPageSize + (index - 1) * storiesPerPage : 0;
     const entries = stories.slice(start, start + (index ? storiesPerPage : firstPageSize));
+    const empty = section && section !== journalPress && !entries.length;
+    let description = journalDescription;
+    if (section === journalPress) description = 'Газеты и журналы A–House. Архив выпусков в PDF.';
+    if (empty) description = `В рубрике «${name}» пока нет публикаций.`;
     return {
       slug: journalListSlug({ section, topic, view, number }),
       title: (section || view ? `${name} — A–News` : 'Журнал A–News — A–House') + (index ? `, страница ${number}` : ''),
       searchTitle: section ? `${name} в A–News` : name,
-      description: section === journalPress ? 'Газеты и журналы A–House. Архив выпусков в PDF.' : journalDescription,
-      unlisted: index > 0 || view === 'chronology' || Boolean(section && section !== journalPress && !entries.length),
+      description,
+      shareImage: section === journalPress ? pressShareCover(topic) : empty ? null : (cover?.feature ?? entries[0] ?? feature).image,
+      unlisted: index > 0 || view === 'chronology' || Boolean(empty),
       journal: true,
       journalListing: { section, topic, view, number, total, stories: entries, cover: index === 0 ? cover : undefined }
     };
@@ -111,7 +124,7 @@ export const journalRoutes = [
   ]),
   ...journalStories.map(story => ({
     slug: 'news/' + story.slug, title: story.title + ' — A–News', description: story.lead,
-    journal: story.slug, shareImage: story.image.file,
+    journal: story.slug, shareImage: story.image,
     searchTitle: story.title, searchKeywords: story.searchKeywords
   }))
 ];
