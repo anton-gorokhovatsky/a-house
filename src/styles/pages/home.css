@@ -686,7 +686,7 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
 }
 .home-project-portfolios { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--story-gap); align-items: start; }
 .home-project-feature figure { position: relative; min-inline-size: 0; }
-.project-photo-link::after { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: var(--photo-ratio); }
+.editorial-photo-link::after { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: var(--photo-ratio); }
 .home-project-feature img { display: block; width: 100%; height: auto; }
 .home-page .home-project-feature figcaption { margin-block-start: .5rem; }
 .home-project-feature h4 {

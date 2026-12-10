@@ -176,15 +176,15 @@ function photoFigure(photo, caption, sizes) {
 }
 
 function portfolioFigure({studio, href, text, photo}) {
-  const title = link(href, studio, photo.href ? '' : 'project-photo-link');
-  const subject = photo.href ? link(photo.href, photo.caption, 'project-photo-link') : escape(photo.caption);
+  const title = link(href, studio, photo.href ? '' : 'editorial-photo-link');
+  const subject = photo.href ? link(photo.href, photo.caption, 'editorial-photo-link') : escape(photo.caption);
   const date = photo.published ? `<p class="home-meta">Telegram A–House · ${eventDate({start: photo.published})}</p>` : '';
   return photoFigure(photo, `<h4>${title}</h4><p class="project-photo-subject">${subject}</p>${date}<p class="project-figure-summary">${escape(text)}</p>`,
     '(min-width: 52rem) min(28vw, 25rem), (min-width: 36rem) 44vw, 90vw');
 }
 
 function newsFigure({photo, story}) {
-  const title = link(story.href, story.title, 'project-photo-link');
+  const title = link(story.href, story.title, 'editorial-photo-link');
   return photoFigure(photo, `<p class="home-meta">${escape(photo.caption)}</p><h3>${title}</h3><p class="project-figure-summary">${escape(story.text)}</p>`,
     '(min-width: 52rem) min(54vw, 47rem), 90vw');
 }

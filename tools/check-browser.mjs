@@ -2082,11 +2082,19 @@ async function checkJournalAndSearch(page, mobile) {
   const interiorStories = page.locator('.journal-stories h3 a');
   assert.ok((await interiorStories.evaluateAll(links => links.map(link => link.href))).includes(url + 'news/it-office-1904/'));
   assert.equal(await interiorStories.filter({ hasText: 'Гуггенхайма' }).count(), 0);
-  await activate(interiorStories.first());
-  await page.waitForURL(address => address.href !== interiorsURL);
+  const interiorStory = interiorStories.nth(1);
+  await interiorStory.scrollIntoViewIfNeeded();
+  const returnTop = (await interiorStory.boundingBox()).y;
+  const interiorStoryURL = await interiorStory.evaluate(link => link.href);
+  await activate(interiorStory);
+  await page.waitForURL(interiorStoryURL);
   await page.goBack();
   assert.equal(page.url(), interiorsURL);
   assert.equal(await interiors.getAttribute('aria-current'), 'page');
+  await page.waitForFunction(top => {
+    const link = document.querySelectorAll('.journal-stories h3 a')[1];
+    return link === document.activeElement && Math.abs(link.getBoundingClientRect().top - top) <= 3;
+  }, returnTop);
 
   await activate(rubrics.getByRole('link', { name: 'Все материалы', exact: true }));
   await activate(page.getByRole('link', { name: 'По дате', exact: true }));
@@ -2105,7 +2113,11 @@ async function checkJournalAndSearch(page, mobile) {
   await page.waitForURL(url + 'news/' + earlierStory.slug + '/');
   await page.goBack();
   await latest.getByRole('link').first().waitFor();
-  await activate(page.locator('.journal-lead').getByRole('link'));
+  const coverPhoto = page.locator('.journal-lead img');
+  await coverPhoto.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = await coverPhoto.boundingBox();
+  if (mobile) await page.touchscreen.tap(x + width / 2, y + height / 2);
+  else await page.mouse.click(x + width / 2, y + height / 2);
   await page.waitForURL(url + 'news/bilbao/');
   const articleBody = page.locator('.journal-reader > article[aria-labelledby="journal-article-title"] > .publication-body');
   assert.equal(await articleBody.locator('img').count(), 14);
@@ -2144,7 +2156,10 @@ async function checkJournalAndSearch(page, mobile) {
     return style.fontFamily.includes('Times New Roman Cyr Condensed') && style.fontStyle === 'normal' &&
       style.borderInlineStartWidth === '0px' && quote.nextElementSibling.matches('.journal-quote-source');
   }));
-  assert.match(await page.locator('.publication-heading .journal-article-date').innerText(), /\d+\sмин чтения/u);
+  const articleDate = page.locator('.publication-heading .journal-article-date');
+  assert.match(await articleDate.innerText(), /27\s+ноября\s+2026/u);
+  assert.match(await articleDate.innerText(), /\d+\sмин чтения/u);
+  assert.equal(await articleDate.locator('time').getAttribute('datetime'), '2026-11-27T12:05');
   await articleBody.evaluate(body => window.scrollBy(0, body.getBoundingClientRect().top + body.offsetHeight / 2));
   await page.waitForFunction(() => {
     const [current, next] = document.querySelectorAll('.journal-progress');
@@ -2155,6 +2170,8 @@ async function checkJournalAndSearch(page, mobile) {
   assert.equal(opening.sideBySide, !mobile, 'Photographs in a pair stack on a phone and share a row on a wide screen');
 
   const related = page.locator('.journal-related');
+  assert.equal(await related.evaluate(article => article.nextElementSibling?.querySelector('a')?.href), url + 'news/',
+    'Reading the full continuation offers a return to the journal at the end');
   const nextBody = related.locator(':scope > .publication-body');
   const nextLink = related.locator('h2 > a');
   assert.equal(await related.count(), 1, 'There is one continuation in the reading flow');

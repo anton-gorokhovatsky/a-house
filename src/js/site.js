@@ -348,8 +348,10 @@ document.addEventListener('click', event => {
   const fromPinnedHeader = inHeader && scrollY > 0 && getComputedStyle(header).position === 'sticky';
   // A link in the pinned menu stays at the same screen position as the page scrolls.
   if (fromPinnedHeader) visitorReturn.scrollY = scrollY;
+  const fromJournalListing = link.origin === location.origin &&
+    link.closest('.journal-page :is(.journal-lead, .journal-card, .journal-latest, .journal-chronology)');
   // WebKit can overwrite the position of a fragment or a link after a long article.
-  const restoreScroll = !samePage && (fromPinnedHeader || (location.hash && !inHeader) || link.closest('.journal-related')) &&
+  const restoreScroll = !samePage && (fromPinnedHeader || (location.hash && !inHeader) || fromJournalListing || link.closest('.journal-related')) &&
     history.scrollRestoration === 'auto';
   if (restoreScroll) visitorReturn.restoreAutomaticScroll = true;
   history.replaceState({ ...history.state, visitorReturn }, '');

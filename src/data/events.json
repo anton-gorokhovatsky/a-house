@@ -244,7 +244,7 @@
       "caption": "Фото из анонса Дома предпринимателя"
     },
     "price": "2 500 ₽",
-    "booking": { "url": "https://dompred.ru/events/chaynoe-delo-ot-kuptsov-pervoy-gildii-do-nashikh-dney#chaynoe-delo-ot-kuptsov-pervoy-gildii-do-nashikh-dney", "label": "Записаться" },
+    "access": "Мест нет",
     "links": [{ "url": "https://dompred.ru/events/chaynoe-delo-ot-kuptsov-pervoy-gildii-do-nashikh-dney", "label": "Страница встречи", "role": "event-page" }]
   },
   {
@@ -267,13 +267,15 @@
     "start": "2026-12-11", "end": "2026-12-11", "time": "18:30", "endTime": "20:00",
     "kind": "Деловая сессия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "Участники обсудят, как московские компании нанимают специалистов из других стран, помогают им освоиться и какие меры поддержки предлагает город.",
+    "detail": "В дискуссии участвуют Илья Фетискин, Гай Имз, Софья Беляндинова, Жиль Реми, Виктория Соловьёва и Ирина Баранова. Модератор — Оксана Смирнова.",
     "home": "card",
     "homePhoto": {
       "file": "media/Rectangle_25-095858c89629.webp", "width": 1894, "height": 1507,
       "alt": "Два собеседника сидят в креслах напротив друг друга", "preserveFrame": true,
       "caption": "Иллюстрация к анонсу в программе «Бизнес Москвы»"
     },
-    "booking": { "url": "https://a-housefest.timepad.ru/event/4322469/", "label": "Страница встречи на Timepad", "role": "source" }
+    "booking": { "url": "https://a-housefest.timepad.ru/event/4322469/", "label": "Страница встречи на Timepad", "role": "source" },
+    "links": [{ "url": "https://t.me/ahouseproject/11024", "label": "Анонс A–House" }]
   },
   {
     "id": "retail-robotics",
@@ -283,8 +285,10 @@
     "start": "2026-12-14", "end": "2026-12-14", "time": "18:30", "endTime": "20:00",
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "Участники разберут, какие задачи в магазинах и на складах уже выполняют роботы и как это меняет работу сотрудников и обслуживание покупателей.",
+    "detail": "Модератор — Элина Клименко, заместитель генерального директора Фонда МИК.",
     "home": "card",
-    "booking": { "url": "https://a-housefest.timepad.ru/event/4324817/", "label": "Страница встречи на Timepad", "role": "source" }
+    "booking": { "url": "https://a-housefest.timepad.ru/event/4324817/", "label": "Страница встречи на Timepad", "role": "source" },
+    "links": [{ "url": "https://t.me/ahouseproject/11055", "label": "Анонс A–House" }]
   },
   {
     "id": "entrepreneur-partnership-skills",
@@ -307,7 +311,7 @@
     "summary": "Анастасия Кучерова проведёт встречу, на которой участники выберут главную ставку для бизнеса на 2027 год и проверят её в группе предпринимателей вместе с экспертом Точка Банка.",
     "home": "card",
     "price": "4 000 ₽",
-    "booking": { "url": "https://dompred.ru/events/mastermaynd-2027-bez-sakhara#mastermaynd-2027-bez-sakhara", "label": "Записаться" },
+    "access": "Мест нет",
     "links": [{ "url": "https://dompred.ru/events/mastermaynd-2027-bez-sakhara", "label": "Страница мастермайнда", "role": "event-page" }]
   },
   {

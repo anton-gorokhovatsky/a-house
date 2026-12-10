@@ -15,8 +15,9 @@ export function linkJournalArticles(html) {
   });
 }
 
-function publicationDay(date) {
-  return `<time datetime="${date}">${dates.format(new Date(date))}</time>`;
+function publicationDay(date, time) {
+  const stamp = time ? date + 'T' + time : date;
+  return `<time datetime="${stamp}">${dates.format(new Date(date))}</time>`;
 }
 
 function metadata({ series, date }) {
@@ -24,15 +25,12 @@ function metadata({ series, date }) {
 }
 
 function articleDate({ date, time }, body) {
-  const [year, month, day] = date.split('-');
-  const stamp = time ? date + 'T' + time : date;
-  const label = [day + '.' + month + '.' + year, time].filter(Boolean).join(', ');
   const prose = body.replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi, ' ')
     .replace(/<[^>]+>|&(?:#\d+|#x[\da-f]+|[a-z]+);/gi, ' ');
   let count = 0;
   for (const word of words.segment(prose)) if (word.isWordLike) count += 1;
   const minutes = Math.max(1, Math.ceil(count / 200));
-  return `<p class="journal-article-date home-meta"><time datetime="${stamp}">${label}</time><span>${minutes} мин чтения</span></p>`;
+  return `<p class="journal-article-date home-meta">${publicationDay(date, time)}<span>${minutes} мин чтения</span></p>`;
 }
 
 function picture(image, eager) {
@@ -46,10 +44,12 @@ function picture(image, eager) {
 function storyCard(story, lead = false) {
   const heading = lead ? 'h2' : 'h3';
   const className = lead ? 'journal-lead' : 'journal-card';
-  return `<article class="${className}">
+  const photoRatio = lead && story.image ? ` style="--photo-ratio: ${story.image.width} / ${story.image.height}"` : '';
+  const photoLink = story.image ? ' class="editorial-photo-link"' : '';
+  return `<article class="${className}"${photoRatio}>
     ${story.image ? picture(story.image, lead) : ''}
     <div class="journal-card-copy">
-      <${heading}><a href="${escape(storyURL(story))}">${escape(story.title)}</a></${heading}>
+      <${heading}><a${photoLink} href="${escape(storyURL(story))}">${escape(story.title)}</a></${heading}>
       ${story.lead ? `<p class="journal-summary">${escape(story.lead)}</p>` : ''}
       ${metadata(story)}
     </div>
@@ -161,6 +161,7 @@ function articleTopics(story) {
 }
 
 const readingProgress = '<progress class="journal-progress" aria-label="Прогресс чтения" max="100" value="0" hidden></progress>';
+const journalExit = '<p class="journal-visit journal-all home-links"><a href="@@ROOT@@news/">Все материалы журнала</a></p>';
 
 function articleText(story, body) {
   // Gallery columns keep their image height before the lazy asset arrives.
@@ -190,7 +191,8 @@ function continuation(story, next, body) {
       <p class="journal-connection">${escape(story.next.note)}</p>
     </header>
     ${articleText(next, text)}
-  </article>`;
+  </article>
+  ${journalExit}`;
 }
 
 export async function renderJournal(page, readSource, print) {
@@ -211,7 +213,7 @@ export async function renderJournal(page, readSource, print) {
       </header>
       ${articleText(story, body)}
     </article>
-    <p class="journal-visit journal-all home-links"><a href="@@ROOT@@news/">Все материалы журнала</a></p>
+    ${journalExit}
     ${next ? continuation(story, next, nextBody) : ''}
   </main>`;
 }
