@@ -1946,10 +1946,15 @@ async function checkHomeRoutes(page, mobile) {
   await page.getByRole('heading', { level: 1, name: 'Календарь событий' }).waitFor();
   assert.equal(await menu.getAttribute('aria-expanded'), 'false', 'Choosing Events closes the site map');
   await page.goBack();
+  await page.waitForFunction(() => {
+    const active = document.activeElement;
+    return active?.matches('.site-menu-toggle, #site-navigation a[href$="/calendar/"]');
+  });
   if (mobile && await menu.getAttribute('aria-expanded') !== 'true') await menu.tap();
-  if (mobile) await publisherLink.tap();
-  else await publisherLink.press('Enter');
-  await page.waitForURL(url + 'press/');
+  await Promise.all([
+    page.waitForURL(url + 'press/', { waitUntil: 'domcontentloaded' }),
+    mobile ? publisherLink.tap() : publisherLink.press('Enter')
+  ]);
   assert.equal(await publisherLink.getAttribute('aria-current'), 'page');
   await page.getByRole('heading', {level:1, name:/A–Press/}).waitFor();
   assert.deepEqual(await headingStyle('.press-inner h1'), visitHeadingStyle,
