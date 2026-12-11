@@ -9,9 +9,13 @@ const storyURL = story => '@@ROOT@@news/' + story.slug + '/';
 const articleDestinations = new Map(journalStories.map(story => [story.source, storyURL(story)]));
 
 export function linkJournalArticles(html) {
-  return html.replace(/(\shref=")([^"]+)"/g, (attribute, prefix, href) => {
-    const destination = articleDestinations.get(href);
-    return destination ? `${prefix}${destination}"` : attribute;
+  return html.replace(/<a\b[^>]*>/gi, anchor => {
+    const relationship = anchor.match(/\srel="([^"]*)"/i)?.[1];
+    if (relationship?.split(/\s+/).includes('external')) return anchor;
+    return anchor.replace(/(\shref=")([^"]+)"/i, (attribute, prefix, href) => {
+      const destination = articleDestinations.get(href);
+      return destination ? `${prefix}${destination}"` : attribute;
+    });
   });
 }
 
@@ -175,6 +179,7 @@ const readingProgress = '<progress class="journal-progress" aria-label="Прог
 const journalExit = '<p class="journal-visit journal-all home-links"><a href="@@ROOT@@news/">Все материалы журнала</a></p>';
 
 function articleText(story, body) {
+  const { credit, creditLabel = 'Фото' } = story.image;
   // Gallery columns keep their image height before the lazy asset arrives.
   const text = body.replace(/<div class="journal-gallery">[\s\S]*?<\/div>/g, gallery =>
     gallery.replace(/<img\b[^>]*>/g, image => {
@@ -186,7 +191,7 @@ function articleText(story, body) {
         : image.replace('<img ', '<img style="' + size + '" ');
     }));
   return `<div class="publication-body">${text}</div>
-    ${story.image.credit ? `<p class="journal-attribution home-meta"><span>Фото</span><span>${escape(story.image.credit)}</span></p>` : ''}
+    ${credit ? `<p class="journal-attribution home-meta"><span>${escape(creditLabel)}</span><span>${escape(credit)}</span></p>` : ''}
     ${story.visitorLink ? `<div class="home-links journal-visit"><a href="${story.visitorLink.href}">${escape(story.visitorLink.title)}</a></div>` : ''}
     ${articleTopics(story)}`;
 }

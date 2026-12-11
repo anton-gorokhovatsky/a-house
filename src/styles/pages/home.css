@@ -262,19 +262,17 @@ html:has(.home-masthead:not([data-nav-ready])) { scroll-padding-block-start: 0; 
   padding-block: .12em;
   color: var(--ink);
   font: var(--label-weight) var(--type-body)/1.35 var(--text);
-  text-decoration: none;
   overflow-wrap: break-word;
 }
 .home-page .home-editorial nav.section-contents a:focus-visible {
-  text-decoration: underline var(--link-underline-thickness, 1px) currentColor;
-  text-underline-offset: var(--link-underline-offset);
+  text-decoration-color: currentColor;
 }
 .home-links > a, .home-section-tail > a, .home-section-head > a,
 .home-editorial .home-action { display: inline-block; padding-block: .42rem; }
 .home-section-head > a { min-block-size: 44px; align-content: center; }
 .home-section-head > a, .home-section-head .home-links > a { font-weight: var(--label-weight); }
 .home-page .home-editorial .home-links > a:not(:first-child) { color: var(--quiet); }
-.home-page .home-editorial :is(.home-introduction a,.home-links > a,.home-section-tail > a,.home-section-head > a,.home-program-links a,.venue-program a,.home-venue-link,.home-places .home-address a) {
+.home-page .home-editorial :is(.home-introduction a,.home-links > a,.section-contents a,.home-section-tail > a,.home-section-head > a,.home-program-links a,.venue-program a,.home-venue-link,.home-places .home-address a) {
   text-decoration: underline; text-decoration-thickness: var(--link-underline-thickness, 1px); text-underline-offset: var(--link-underline-offset);
   text-decoration-color: var(--link-underline-color);
 }

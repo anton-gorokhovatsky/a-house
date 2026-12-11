@@ -1,5 +1,41 @@
 export const journalAdditions = [
   {
+    "slug": "december-exhibitions-2026",
+    "rubrics": ["architecture/exhibitions", "lifestyle/art"],
+    "title": "Восемь выставок декабря. Выбор A–News",
+    "series": "Выставки",
+    "date": "2026-12-11",
+    "time": "12:40",
+    "lead": "Куда сходить в Москве, Петербурге и Нижнем Новгороде.",
+    "image": {
+      "file": "media/news/articles/december-exhibitions-2026-preview.jpg",
+      "width": 510,
+      "height": 340,
+      "alt": "Иван-царевич и царевна на Сером Волке, фрагмент картины Виктора Васнецова",
+      "credit": "A–News",
+      "creditLabel": "Обложка"
+    },
+    "source": "https://t.me/ahouseproject/11085"
+  },
+  {
+    "slug": "wall-house-of-engineer",
+    "rubrics": ["architecture/buildings", "development/housing"],
+    "title": "«Дом Инженера» от бюро WALL",
+    "series": "Архитектура",
+    "date": "2026-12-08",
+    "time": "18:16",
+    "lead": "Архитекторы взяли форму авиационного двигателя за основу проекта жилой башни на территории бывшего завода «МиГ».",
+    "image": {
+      "file": "media/news/articles/wall-house-of-engineer-01.jpg",
+      "width": 597,
+      "height": 800,
+      "alt": "Визуализация «Дома Инженера» с жилой башней и корпусом со скругленными углами",
+      "credit": "Публикация A–News",
+      "creditLabel": "Источник визуализаций"
+    },
+    "source": "https://news.ahouseproject.com/dom-inzhenera-ot-byuro-wall/"
+  },
+  {
     "slug": "badaevsky-design",
     "rubrics": ["design/objects", "design/lighting"],
     "title": "Предметный дизайн по мотивам «Бадаевского»",

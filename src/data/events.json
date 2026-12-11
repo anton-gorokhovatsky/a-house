@@ -73,7 +73,10 @@
     "kind": "Дискуссия", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
     "summary": "На встрече Московского венчурного фонда и Friendly VC участники обсудили стратегии семейных офисов и сравнили прямые вложения в бизнес с депозитами, биржевыми инструментами и недвижимостью.",
     "home": false,
-    "links": [{ "url": "https://t.me/moscowvc/1080", "label": "Отчёт Московского венчурного фонда", "role": "report" }]
+    "links": [
+      { "url": "https://t.me/ahouseproject/11064", "label": "Отчет A–House", "role": "report" },
+      { "url": "https://t.me/moscowvc/1080", "label": "Отчёт Московского венчурного фонда", "role": "report" }
+    ]
   },
   {
     "id": "marketing-mastermind",
@@ -313,6 +316,20 @@
     "price": "4 000 ₽",
     "access": "Мест нет",
     "links": [{ "url": "https://dompred.ru/events/mastermaynd-2027-bez-sakhara", "label": "Страница мастермайнда", "role": "event-page" }]
+  },
+  {
+    "id": "a-school-color-as-instrument",
+    "format": "talk", "topics": ["architecture", "design"],
+    "programme": "A–School",
+    "title": "Цвет как инструмент",
+    "start": "2026-12-17", "end": "2026-12-17", "time": "19:00",
+    "kind": "Паблик-ток", "venueId": "house", "address": "Большой Афанасьевский пер., 14",
+    "summary": "Архитекторы и дизайнеры обсудят, как работает цвет на разных масштабах, от предмета мебели до городской среды, и что стоит за смелыми колористическими решениями.",
+    "detail": "Участвуют Анна Долгих (ANNKI), София Плюснина (KIDZ), Ксения Караваева (.dpt) и Александр Казаченко (DO buro). Модератор — Елена Медведникова, куратор Британской высшей школы дизайна и основатель студии СВОБОДА.",
+    "home": "card",
+    "access": "По предварительной регистрации",
+    "booking": { "url": "https://ahouse.timepad.ru/event/4355037/", "label": "Страница встречи на Timepad", "role": "source" },
+    "links": [{ "url": "https://t.me/ahouseproject/11073", "label": "Анонс A–House" }]
   },
   {
     "id": "retail-shelf-space",

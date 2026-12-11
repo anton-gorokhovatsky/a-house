@@ -985,6 +985,10 @@ async function checkVisitorLinks(page, mobile) {
   const publisherContents = page.getByRole('navigation', {name:'Разделы издательства'});
   const booksTab = publisherContents.getByRole('link', {name:'Книги A–Press', exact:true});
   const archiveTab = publisherContents.getByRole('link', {name:'Архив печатных номеров', exact:true});
+  for (const link of [booksTab, archiveTab]) {
+    assert.equal(await link.evaluate(anchor => getComputedStyle(anchor).textDecorationLine),
+      'underline', 'Publisher contents links are recognizable without hover');
+  }
   await booksTab.scrollIntoViewIfNeeded();
   const booksTop = (await booksTab.boundingBox()).y;
   await activate(booksTab);
