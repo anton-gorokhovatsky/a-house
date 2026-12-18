@@ -32,7 +32,7 @@ assert.match(source, /^[a-f0-9]{40}$/);
 console.log('Source commit: ' + source);
 
 async function verifyPages(commit) {
-  const assets = ['source-commit.txt', 'jury/index.html', 'cabinet.css', 'cabinet.js', 'voting.js', 'login-attempt.js'];
+  const assets = ['source-commit.txt', 'jury/index.html', 'cabinet.css', 'cabinet.js', 'voting.js', 'login-attempt.js', 'gallery.js', 'sheets.js'];
   const expected = await Promise.all(assets.map(file => readFile(path.join(output, file))));
   for (let attempt = 0; attempt < 36; attempt++) {
     if (attempt) await delay(8000);
@@ -102,6 +102,7 @@ try {
   const testEnv = {
     ...process.env, JURY_CHROMIUM_CHANNEL: process.env.JURY_CHROMIUM_CHANNEL || 'chromium', JURY_QA_DB_ONLY: ''
   };
+  run(process.execPath, ['check-pdf-cache.mjs'], hosted, testEnv);
   run(process.execPath, ['check.mjs', fixture], hosted, testEnv);
   run(process.execPath, ['check-voting.mjs', fixture], hosted, testEnv);
   run(process.execPath, ['build.mjs', output, '--jury-path'], hosted, {

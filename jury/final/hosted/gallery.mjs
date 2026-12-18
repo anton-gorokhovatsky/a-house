@@ -127,8 +127,8 @@ function bindViewer(dialog, step) {
 }
 
 export class FinalGallery {
-  constructor(request) {
-    this.request = request;
+  constructor(pdfs) {
+    this.pdfs = pdfs;
   }
 
   mount(region, work) {
@@ -231,7 +231,7 @@ export class FinalGallery {
       visible.disconnect();
       for (const button of previews.keys()) releasePreview(button);
       reader?.close();
-      const book = new ProjectSheets(work, this.request);
+      const book = new ProjectSheets(work, this.pdfs);
       reader = book;
       status(region, 'Загружаем листы…');
       if (dialog.open) status(layout, 'Загружаем лист…');

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -33,10 +34,27 @@ const juror = live ? (await readJson(path.join(privateSetup, 'jurors.json')))[0]
   : { login: 'jury-01', password: 'synthetic-review-Aa1!' };
 const fixtureBackupPassword = 'synthetic-backup-Aa1!';
 const fixturePdf = await readFile(new URL('./test/sheets.pdf', import.meta.url));
+
+// Preserve the fixture's page objects, adding only whitespace before its
+// cross-reference table so the gallery genuinely needs several PDF ranges.
+function paddedPdf(length) {
+  const offset = Number(/startxref\s+(\d+)/.exec(fixturePdf.toString('latin1'))[1]);
+  const padding = Buffer.alloc(length, 32);
+  padding[padding.length - 1] = 10;
+  const tail = fixturePdf.subarray(offset).toString('latin1')
+    .replace(/startxref\s+\d+/, 'startxref\n' + (offset + padding.length));
+  return Buffer.concat([fixturePdf.subarray(0, offset), padding, Buffer.from(tail, 'latin1')]);
+}
+const smallPdf = paddedPdf(3 * 262144);
+const largePdf = paddedPdf(5 * 262144);
+const fixtureDocuments = new Map();
 const works = live ? (await readJson(path.join(privateMaterials, 'catalogue.json'))).works
-  : Array.from({ length: 15 }, (_, index) => ({
-    id: (index + 1).toString(16).padStart(24, '0'), title: 'Работа ' + (index + 1), bytes: fixturePdf.length
-  }));
+  : Array.from({ length: 15 }, (_, index) => {
+    const id = (index + 1).toString(16).padStart(24, '0');
+    const pdf = index === 14 ? largePdf : smallPdf;
+    fixtureDocuments.set(id, pdf);
+    return { id, title: 'Работа ' + (index + 1), bytes: pdf.length };
+  });
 const smallest = works.reduce((a, b) => a.bytes < b.bytes ? a : b);
 const largest = works.reduce((a, b) => a.bytes > b.bytes ? a : b);
 const last = works.at(-1);
@@ -81,7 +99,8 @@ async function useFixture(context, fault) {
     const cors = {
       'access-control-allow-origin': '*',
       'access-control-allow-methods': 'GET, POST, OPTIONS',
-      'access-control-allow-headers': 'apikey, authorization, content-type, x-client-info'
+      'access-control-allow-headers': 'apikey, authorization, content-type, x-client-info, range',
+      'access-control-expose-headers': 'content-range, etag'
     };
     const reply = options => route.fulfill({ ...options, headers: { ...cors, ...options.headers } });
     if (request.method() === 'OPTIONS') return reply({ status: 204 });
@@ -106,7 +125,17 @@ async function useFixture(context, fault) {
       return fault.unavailable ? reply({ status: 503 }) : reply({ json: works });
     }
     if (endpoint.pathname.startsWith('/storage/v1/object/authenticated/')) {
-      return reply({ contentType: 'application/pdf', body: fixturePdf });
+      const id = endpoint.pathname.split('/').at(-1).replace(/\.pdf$/, '');
+      const pdf = fixtureDocuments.get(id);
+      if (!pdf) return reply({ status: 404 });
+      const range = /^bytes=(\d+)-(\d+)$/.exec(request.headers().range || '');
+      const begin = range ? Number(range[1]) : 0;
+      const end = range ? Number(range[2]) + 1 : pdf.length;
+      assert.ok(begin < end && end <= pdf.length);
+      fault.pdfReads.push({ id, begin, end });
+      return reply({ status: range ? 206 : 200, contentType: 'application/pdf',
+        headers: { etag: '"fixture-' + id + '"', ...(range ? { 'content-range': 'bytes ' + begin + '-' + (end - 1) + '/' + pdf.length } : {}) },
+        body: pdf.subarray(begin, end) });
     }
     if (endpoint.pathname === '/auth/v1/logout') return reply({ status: 204 });
     return reply({ status: 404 });
@@ -123,9 +152,20 @@ try {
     const browser = await profile.engine.launch(profile.options);
     try {
       const context = await browser.newContext(profile.screen);
-      const fault = { refreshes: 0, unavailable: false, revoked: false, passwordAttempts: [] };
+      const fault = { refreshes: 0, unavailable: false, revoked: false, passwordAttempts: [], pdfReads: [] };
       if (!live) await useFixture(context, fault);
       const page = await context.newPage();
+      if (!live) await page.addInitScript(() => {
+        const create = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = blob => {
+          if (blob.type === 'application/pdf') {
+            window.fixturePdfChecksum = blob.arrayBuffer().then(async bytes =>
+              Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+                value => value.toString(16).padStart(2, '0')).join(''));
+          }
+          return create(blob);
+        };
+      });
       const activate = locator => profile.touch ? locator.tap() : locator.press('Enter');
       const heading = page.locator('main h1');
       const button = name => page.getByRole('button', { name, exact: true });
@@ -201,6 +241,7 @@ try {
         await page.getByRole('alert').waitFor();
         assert.equal(await page.locator('#open-pdf').count(), 0);
         fault.revoked = false;
+        fault.pdfReads.length = 0;
         await filling(fixtureBackupPassword);
         await open.waitFor();
         const [primary, backup] = fault.passwordAttempts.slice(3);
@@ -208,37 +249,91 @@ try {
         assert.ok(loginAttemptNonce(primary.tag));
         assert.equal(backup.tag, primary.tag);
       }
-      let opened;
-      const opening = new Promise(resolve => { opened = resolve; });
-      const watch = tab => {
-        tab.on('download', () => opened('download'));
-        tab.on('framenavigated', frame => {
-          if (frame.url().startsWith('blob:')) opened('browser PDF viewer');
+      const previewReady = async () => {
+        await page.waitForFunction(() => {
+          const img = document.querySelector('.sheet-preview img');
+          return img?.complete && img.naturalWidth > 0;
+        }, undefined, { timeout: 30000 });
+        await page.locator('.sheet-preview img').first().evaluate(async img => {
+          await img.decode();
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         });
       };
-      watch(page);
-      context.on('page', watch);
-      const [pdf] = await Promise.all([
-        page.waitForResponse(response => response.url().endsWith('/' + profile.work.id + '.pdf'), { timeout: 30000 }),
-        activate(open)
-      ]);
-      assert.equal(pdf.status(), 200);
-      assert.equal(pdf.headers()['content-type'], 'application/pdf');
-      await open.waitFor({ timeout: 90000 });
-      const variant = await Promise.race([
-        opening,
-        page.locator('#pdf-link').waitFor({ timeout: 15000 }).then(() => 'browser link to PDF')
-      ]);
+      const pdfReads = () => fault.pdfReads.filter(call => call.id === profile.work.id);
+      const received = () => pdfReads().reduce((sum, call) => sum + call.end - call.begin, 0);
+      const checksum = !live && createHash('sha256').update(fixtureDocuments.get(profile.work.id)).digest('hex');
+      async function openFull() {
+        let opened;
+        const opening = new Promise(resolve => { opened = resolve; });
+        const watched = [];
+        const watch = tab => {
+          const downloaded = () => opened('download');
+          const navigated = frame => { if (frame.url().startsWith('blob:')) opened('browser PDF viewer'); };
+          tab.on('download', downloaded);
+          tab.on('framenavigated', navigated);
+          watched.push({ tab, downloaded, navigated });
+        };
+        watch(page);
+        context.on('page', watch);
+        try {
+          await activate(open);
+          await open.waitFor({ timeout: 90000 });
+          const variant = await Promise.race([
+            opening,
+            page.locator('#pdf-link').waitFor({ timeout: 15000 }).then(() => 'browser link to PDF')
+          ]);
+          if (!live) assert.equal(await page.evaluate(() => window.fixturePdfChecksum), checksum, 'Open the byte-identical original.');
+          return variant;
+        } finally {
+          context.off('page', watch);
+          for (const { tab, downloaded, navigated } of watched) {
+            tab.off('download', downloaded);
+            tab.off('framenavigated', navigated);
+          }
+        }
+      }
+
+      if (!live) {
+        await previewReady();
+        assert.ok(received() > 0 && received() < profile.work.bytes, 'The gallery must still load only needed PDF ranges.');
+        if (process.env.JURY_QA_SCREENSHOTS) await page.screenshot({
+          path: path.join(process.env.JURY_QA_SCREENSHOTS, profile.name + '-pdf-ready.png')
+        });
+      }
+      const variant = await openFull();
+      if (!live) {
+        assert.equal(received(), profile.work.bytes, 'Preview and full PDF together transfer every byte only once.');
+        assert.ok(pdfReads().length > 1, 'Exercise the partial download path.');
+      }
+
+      const other = last.id === profile.work.id ? works[0] : last;
       await activate(page.getByRole('link', { name: 'К списку работ' }));
       await page.locator('.work-link').first().waitFor();
       assert.equal(await page.locator('.work-link').count(), 15);
-      await activate(page.locator('a[id="' + last.id + '"]'));
+      await activate(page.locator('a[id="' + other.id + '"]'));
       await open.waitFor();
+      if (!live) await previewReady();
       await activate(page.getByRole('link', { name: 'К списку работ' }));
-      await page.waitForFunction(id => document.activeElement.id === id, last.id);
+      await page.waitForFunction(id => document.activeElement.id === id, other.id);
+      if (!live) {
+        const reads = pdfReads().length;
+        await activate(page.locator('a[id="' + profile.work.id + '"]'));
+        await previewReady();
+        await openFull();
+        assert.equal(pdfReads().length, reads, 'Returning to a work and opening its PDF requires no repeated transfer.');
+        console.log(profile.name + ': preview + original, ' + received() + ' bytes transferred, return + original, 0 additional bytes.');
+      }
       await activate(button('Выйти'));
       await button('Войти').waitFor();
       assert.equal(await page.locator('.work-link').count(), 0);
+      if (!live) {
+        const reads = pdfReads().length;
+        await filling(fixtureBackupPassword);
+        await previewReady();
+        assert.ok(pdfReads().length > reads, 'A new sign-in must download its own PDF data.');
+        await activate(button('Выйти'));
+        await button('Войти').waitFor();
+      }
       await page.reload();
       await button('Войти').waitFor();
       assert.equal(await page.locator('.work-link, #open-pdf').count(), 0);

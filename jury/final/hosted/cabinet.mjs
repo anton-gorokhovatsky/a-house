@@ -2,6 +2,7 @@ import { backend } from './config.js';
 import { cabinetMarkup, displayText, catalogueContent, headerContent, projectsId, signInContent, workContent, workNavigation, regulationsHref } from './views.js';
 import { FinalVoting } from './voting.js';
 import { FinalGallery } from './gallery.js';
+import { SessionPdfs } from './sheets.js';
 import { rankingContent, rankingRows } from './ranking.js';
 import { loginAttemptTag } from './login-attempt.js';
 
@@ -13,6 +14,7 @@ let session;
 let works = [];
 let pendingPdf;
 let cachedPdf;
+let pdfs;
 let voting;
 let gallery;
 let closeGallery;
@@ -90,6 +92,15 @@ async function authorizedRequest(route, options = {}) {
       if (response.status === 401) throw new AccessEnded();
     }
     return response;
+  } catch (error) {
+    if (error instanceof AccessEnded && epoch === sessionEpoch) leave({ message: 'Срок входа истёк. Войдите ещё раз.' });
+    throw error;
+  }
+}
+
+async function checkPdfAccess(epoch) {
+  try {
+    if (epoch !== sessionEpoch || !await accessToken() || epoch !== sessionEpoch) throw new AccessEnded();
   } catch (error) {
     if (error instanceof AccessEnded && epoch === sessionEpoch) leave({ message: 'Срок входа истёк. Войдите ещё раз.' });
     throw error;
@@ -199,7 +210,8 @@ async function openCabinet() {
     }
     works = items;
     voting = sheet;
-    gallery = new FinalGallery(authorizedRequest);
+    pdfs ??= new SessionPdfs(authorizedRequest, () => checkPdfAccess(epoch));
+    gallery = new FinalGallery(pdfs);
     showCatalogue();
     settleCatalogueAnchor();
   } catch {
@@ -415,6 +427,8 @@ function resetSession(revoke) {
   gallery = null;
   forgetRegulations();
   cancelDownload();
+  pdfs?.close();
+  pdfs = null;
   forgetPdf();
   if (revoke && token) request('/auth/v1/logout?scope=local', { method: 'POST', token }).catch(() => {});
 }
@@ -476,17 +490,16 @@ async function openPdf(work, button) {
   }
   notice.textContent = '';
   try {
-    if (!cachedPdf || cachedPdf.id !== work.id) {
-      const response = await authorizedRequest('/storage/v1/object/authenticated/jury-final/' + work.id + '.pdf', {
-        signal: download.abort.signal
-      });
-      if (!response.ok) throw new Error('PDF unavailable');
-      const body = await response.blob();
+    if (cachedPdf?.id === work.id && cachedPdf.bytes === work.bytes) {
+      await pdfs.checkAccess(download.abort.signal);
+    } else {
+      const body = await pdfs.read(work, 0, work.bytes, download.abort.signal);
       if (pendingPdf !== download) return;
       if (body.size !== work.bytes || body.type !== 'application/pdf') throw new Error('PDF incomplete');
       forgetPdf();
-      cachedPdf = { id: work.id, url: URL.createObjectURL(body) };
+      cachedPdf = { id: work.id, bytes: work.bytes, url: URL.createObjectURL(body) };
     }
+    if (pendingPdf !== download) return;
     const pdfUrl = cachedPdf.url;
     if (preview && !preview.closed) preview.location.replace(pdfUrl);
     else {
