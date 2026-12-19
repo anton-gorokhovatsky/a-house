@@ -63,6 +63,7 @@ async function checkLoginTypography(page) {
   const title = await page.locator('.hero h1').evaluate(async heading => {
     await document.fonts.ready;
     const logo = document.querySelector('.hero img').getBoundingClientRect();
+    const subtitle = document.querySelector('.cover-subtitle');
     const words = Array.from(heading.childNodes).filter(node => node.nodeType === Node.TEXT_NODE);
     const walker = document.createTreeWalker(document.querySelector('.login-card h2'), NodeFilter.SHOW_TEXT);
     const titleWords = [];
@@ -77,6 +78,7 @@ async function checkLoginTypography(page) {
     return {
       fonts: [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replace(/["']/g, '')).sort(),
       formWords: titleWords,
+      subtitleFits: subtitle.scrollWidth <= subtitle.clientWidth && document.documentElement.scrollWidth <= innerWidth,
       words: words.map(node => {
         const range = document.createRange();
         range.selectNodeContents(node);
@@ -88,6 +90,7 @@ async function checkLoginTypography(page) {
   assert.ok(['MTS Compact', 'MTS Extended'].every(face => title.fonts.includes(face)), 'Load both original contest typefaces.');
   assert.deepEqual(title.words.map(word => word.lines), [1, 1], 'Each word of the contest title must fit on one line.');
   assert.equal(title.formWords.length, 3);
+  assert.ok(title.subtitleFits, 'The contest subtitle must fit the column without horizontal scrolling.');
   assert.ok(title.formWords.every(lines => lines === 1), 'The sign-in heading should wrap between words.');
   assert.ok(title.words.every(word => Math.abs(word.offset) <= 2), 'Centre both words beneath the logo.');
 }
