@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { contestFonts } from '../assets.mjs';
 
 const sourceRepo = 'anton-gorokhovatsky/a-house';
 const sourceBranch = 'codex/jury-final';
@@ -32,7 +33,8 @@ assert.match(source, /^[a-f0-9]{40}$/);
 console.log('Source commit: ' + source);
 
 async function verifyPages(commit) {
-  const assets = ['source-commit.txt', 'jury/index.html', 'cabinet.css', 'cabinet.js', 'voting.js', 'login-attempt.js', 'gallery.js', 'sheets.js'];
+  const assets = ['source-commit.txt', 'jury/index.html', 'cabinet.css', ...contestFonts,
+    'cabinet.js', 'voting.js', 'login-attempt.js', 'gallery.js', 'sheets.js'];
   const expected = await Promise.all(assets.map(file => readFile(path.join(output, file))));
   for (let attempt = 0; attempt < 36; attempt++) {
     if (attempt) await delay(8000);

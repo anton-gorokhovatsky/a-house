@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { cp, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { signInContent } from '../views.mjs';
-import { cabinetAssets, contestFontOrigin } from '../assets.mjs';
+import { cabinetAssets, contestFonts } from '../assets.mjs';
 
 const { JURY_SUPABASE_URL, JURY_SUPABASE_PUBLISHABLE_KEY: publishableKey } = process.env;
 const endpoint = new URL(JURY_SUPABASE_URL);
@@ -65,9 +65,9 @@ await writeFile(path.join(entryDirectory, 'index.html'), `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self' blob: ${contestFontOrigin}; img-src 'self' blob: data:; connect-src 'self' ${endpoint.origin}; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self' blob:; img-src 'self' blob: data:; connect-src 'self' ${endpoint.origin}; form-action 'none'; base-uri 'none'">
 <title>Вход для жюри · Меняя привычное</title>
-<link rel="preconnect" href="${contestFontOrigin}" crossorigin>
+${contestFonts.map(file => `<link rel="preload" href="${assets}${file}" as="font" type="font/woff" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${assets}cabinet.css?v=${version}">
 <link rel="modulepreload" href="${assets}views.js?v=${version}">
 <link rel="modulepreload" href="${assets}config.js?v=${version}">

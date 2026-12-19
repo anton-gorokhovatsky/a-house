@@ -1,13 +1,13 @@
 @font-face {
   font-family: 'MTS Extended';
-  src: url('https://static.tildacdn.com/tild3437-3162-4530-b961-616430663737/MTSExtended-Regular.woff') format('woff');
+  src: url('./fonts/MTSExtended-Regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'MTS Compact';
-  src: url('https://static.tildacdn.com/tild3732-3834-4863-b263-373538393432/MTSCompact-Regular.woff') format('woff');
+  src: url('./fonts/MTSCompact-Regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

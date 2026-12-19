@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium, devices, webkit } from 'playwright-core';
-import { cabinetAssets } from '../assets.mjs';
+import { cabinetAssets, contestFonts } from '../assets.mjs';
 import { loginAttemptNonce, loginAttemptTag } from './login-attempt.mjs';
 
 const [site, privateSetup, privateMaterials] = process.argv.slice(2);
@@ -155,6 +155,12 @@ try {
       const fault = { refreshes: 0, unavailable: false, revoked: false, passwordAttempts: [], pdfReads: [] };
       if (!live) await useFixture(context, fault);
       const page = await context.newPage();
+      const fontRequests = new Set();
+      page.on('request', request => {
+        if (request.resourceType() === 'font' || /\.woff2?$/.test(new URL(request.url()).pathname)) {
+          fontRequests.add(request.url());
+        }
+      });
       if (!live) await page.addInitScript(() => {
         const create = URL.createObjectURL.bind(URL);
         URL.createObjectURL = blob => {
@@ -177,6 +183,10 @@ try {
       await page.goto(url + '#work/' + profile.work.id);
       await button('Войти').waitFor();
       await checkLoginTypography(page);
+      const css = await page.locator('link[rel="stylesheet"]').evaluate(link => link.href);
+      assert.equal(new URL(css).origin, new URL(page.url()).origin);
+      assert.deepEqual(fontRequests, new Set(contestFonts.map(file => new URL(file, css).href)),
+        'Load both contest fonts directly from the jury site.');
       if (profile.touch) {
         const original = page.viewportSize();
         await page.setViewportSize({ width: 320, height: 568 });
